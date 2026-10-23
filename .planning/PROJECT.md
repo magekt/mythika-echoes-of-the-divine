@@ -56,17 +56,18 @@ Accepted remaining evidence debt: v2.0 worker/cache activation, legacy-save boot
 
 **Validated requirements:** DMG-01 through DMG-10 (10/10). Final audit reports contract-level green (628/629 tests + UI invariants).
 
-## Current Milestone: v14.0 — Browser Evidence & Verification
+## Current Milestone: v15.0 — Combat Balance & Early-Game Onboarding
 
-**Goal:** Execute the deferred live-browser evidence debt carried from v13.0: run the full live-browser journey matrix (F1–F5 / W1–W5), complete the deferred feature walkthroughs (affinity meter, bond scenes, combat log/Toast, duo button, feed/train taps, aura lines, variant tease, gift picker), and verify mobile FPS / dense-map / reduced-motion walkthroughs plus worker/cache activation — leaving a save-compatible, Firebase-free vanilla Canvas game with resolved browser-evidence contracts.
+**Goal:** Rebalance early combat so it is not trivially one-sided, and add a scripted first-battle tutorial that teaches core combat systems (skills/ailments, Guard, HP potions, spirit beasts) — leaving early-zone play meaningful, tutorialized, and economically coherent while preserving save compatibility and the vanilla Canvas architecture.
 
 **Target features:**
-- Live-browser journey matrix F1–F5 (phone) and W1–W5 (desktop)
-- Deferred feature walkthroughs: affinity meter, bond scenes, combat log/Toast, duo button, feed/train taps, aura lines, variant tease, gift picker
-- Mobile FPS / dense-map / reduced-motion walkthroughs
-- Existing-worker cache activation and legacy-save browser boot evidence
+- Re-tune Aryavarta enemies (HP, damage, gold, XP) so the first 3–5 fights require skills/items/guard
+- Add a scripted first-battle tutorial teaching melee, Bleed skill, Guard, and HP potion use
+- Adjust gold rewards and early item costs so the first zone offers 1–2 meaningful equipment upgrades
+- Flatten level 1→2 XP so leveling feels earned
+- Replace flat +HP zone-progress rewards with percentage-based or completion-gated bonuses
 
-**Key context:** Preserve vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA architecture; save-compatible; Firebase fully removed; no new zones/element types; every verification run individually; phase numbering continues from v13.0 (last phase 71 → v14.0 starts at phase 72).
+**Key context:** Preserve vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA architecture; save-compatible; Firebase fully removed; no new zones/element types; balance changes stay in data/tuning constants; no combat-rule rewrites; phase numbering continues from v14.0 (last phase 75 → v15.0 starts at phase 76).
 
 ## Shipped Milestone v10.0 — Shared Library Foundations
 
@@ -251,4 +252,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-10-23 — Milestone v14.0 started (Browser Evidence & Verification)*
+*Last updated: 2026-10-23 — Milestone v15.0 started (Combat Balance & Early-Game Onboarding)*
