@@ -9,7 +9,7 @@ const ZONES = {
     boss: { id: 'rakshasa', name: 'Rakshasa Chieftain', level: 8, hpMul: 3 },
     explorationMax: 100,
     rewards: {
-      percentage: { hp: 1 },
+      percentage: { hp: 0.5, xp: 3, gold: 2 },
       completion: { hp: 12, str: 1, def: 1, gold: 35, karma: 1 }
     },
     bgColor: '#0a1a20'
