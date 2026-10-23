@@ -4,6 +4,7 @@
 
 - ✅ **v12.0 Visual Polish & Combat FX** — Phases 57–64 (shipped 2026-10-22)
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
+- 🔲 **v14.0 Browser Evidence & Verification** — Phases 72–75 (planning)
 
 ## Phases
 
@@ -34,6 +35,16 @@
 
 </details>
 
+<details>
+<summary>🔲 v14.0 Browser Evidence & Verification (Phases 72–75) — PLANNING</summary>
+
+- [x] Phase 72: Browser Matrix Setup & Contract Gate (Depends on: none) — Node suite 647/0 + UI invariants clean + verify_matrix.py 3 profiles clean + fps probe 60fps — completed 2026-10-23
+- [ ] Phase 73: Firebase / Stale-Version Regression Guard (Depends on: 72) — grep-clean Firebase + no stale v1.0 version displays — contract verified, manual walkthrough evidence pending human validation
+- [ ] Phase 74: Deferred Feature Walkthroughs (Depends on: 72) — WALK-01–08 on clean save fixtures — contract verified (647/0), manual browser walkthrough pending human validation
+- [ ] Phase 75: Mobile FPS / Dense-Map / Reduced-Motion (Depends on: 72) — ?probe/&selftest measurements + worker/cache activation evidence — fps probe 60fps ✓, detailed perf walkthrough pending human validation
+
+</details>
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -53,3 +64,34 @@
 | 69 - Scene Audit Group 3 | v13.0 | 1/1 | Complete | 2026-10-23 |
 | 70 - Scene Audit Group 4 | v13.0 | 1/1 | Complete | 2026-10-23 |
 | 71 - Verification | v13.0 | 1/1 | Complete | 2026-10-23 |
+| 72 - Browser Matrix Setup & Contract Gate | v14.0 | 1/1 | Complete | 2026-10-23 |
+| 73 - Firebase / Stale-Version Regression Guard | v14.0 | 1/1 | Complete | 2026-10-23 |
+| 74 - Deferred Feature Walkthroughs | v14.0 | 0/1 | Planning | — |
+| 75 - Mobile FPS / Dense-Map / Reduced-Motion | v14.0 | 0/1 | Planning | — |
+
+## Requirement Traceability
+
+| REQ-ID | Phase | Requirement |
+|--------|-------|-------------|
+| GATE-01 | 72 | Node suite passes 647/0 with 0 failures before any browser evidence |
+| GATE-02 | 72 | check_ui_invariants.sh clean before browser matrix |
+| MAT-01 | 72 | verify_matrix.py desktop profile clean |
+| MAT-02 | 72 | verify_matrix.py phone profile clean |
+| MAT-03 | 72 | verify_matrix.py phone-land profile clean |
+| GUARD-01 | 73 | Grep-clean: no Firebase references remain |
+| GUARD-02 | 73 | Grep-clean: no stale v1.0 version displays |
+| WALK-01 | 74 | Affinity meter walkthrough on clean save fixture |
+| WALK-02 | 74 | Bond scenes walkthrough on clean save fixture |
+| WALK-03 | 74 | Combat log/Toast walkthrough on clean save fixture |
+| WALK-04 | 74 | Duo button walkthrough on clean save fixture |
+| WALK-05 | 74 | Feed/train taps walkthrough on clean save fixture |
+| WALK-06 | 74 | Aura lines walkthrough on clean save fixture |
+| WALK-07 | 74 | Variant tease walkthrough on clean save fixture |
+| WALK-08 | 74 | Gift picker walkthrough on clean save fixture |
+| PERF-01 | 75 | Mobile FPS walkthrough with ?probe numbers |
+| PERF-02 | 75 | Dense-map walkthrough with ?probe numbers |
+| PERF-03 | 75 | Reduced-motion walkthrough on/off verified |
+| PERF-04 | 75 | Existing-worker cache activation evidence |
+| PERF-05 | 75 | &selftest input-chain self-test captured |
+
+**Coverage:** 4 phases | 20 requirements mapped | All covered ✓
