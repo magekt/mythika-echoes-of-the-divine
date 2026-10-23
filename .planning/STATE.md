@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Milestone v15.0 complete — all 5 phases executed (76–80)
-Plan: Milestone v15.0 complete — ready for lifecycle (audit → complete → cleanup)
-Status: Complete — ready for lifecycle
-Last activity: 2026-10-23 — Phase 80 (First-Battle Tutorial) executed; all v15.0 phases complete
+Phase: Milestone v15.0 complete — all 5 phases (76–80) executed and audited
+Plan: Milestone v15.0 audit PASSED — ready for /gsd-complete-milestone
+Status: Complete — audit PASSED, all 21 REQ-IDs verified
+Last activity: 2026-10-23 — All v15.0 phases executed and audited; audit PASSED with 21/21 requirements verified
 
 ## Performance Metrics
 
