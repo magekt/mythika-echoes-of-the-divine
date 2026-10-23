@@ -98,7 +98,7 @@ const ITEMS = {
     rudraksha:      { name: 'Rudraksha Mala',    type: 'accessory', mag: 15, cost: 0, unique: true, desc: 'Shiva\'s sacred beads' }
   },
   consumables: {
-    hpPotion:     { name: 'HP Potion',      type: 'consumable', heal: 30,  cost: 15,  desc: 'Restores 30 HP' },
+    hpPotion:     { name: 'HP Potion',      type: 'consumable', heal: 30,  cost: 10,  desc: 'Restores 30 HP' },
     mpPotion:     { name: 'MP Potion',      type: 'consumable', heal: 15,  cost: 12,  desc: 'Restores 15 MP' },
     revivalLeaf:  { name: 'Revival Leaf',   type: 'consumable', revive: 50, cost: 100, desc: 'Revives with 50% HP' },
     greaterHPPotion:{name:'Greater HP Potion',type:'consumable', heal: 100, cost: 80,  desc: 'Restores 100 HP' },
@@ -217,9 +217,9 @@ const EquipmentSystem = {
   }
 };
 
-function generateLoot(zoneId, enemyLevel) {
+function generateLoot(zoneId, enemyLevel, guaranteed = false) {
   const loot = [];
-  const dropChance = 0.35;
+  const dropChance = guaranteed ? 1.0 : 0.35;
   
   if (Math.random() > dropChance) return loot;
   
