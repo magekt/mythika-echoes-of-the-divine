@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-10-23T10:43:22.059Z"
 last_activity: 2026-10-23
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-10-23 — Milestone v15.0 started
+Phase: Roadmap defined (5 phases, Phase 76 next)
+Plan: Phase 76 — Enemy Retune & Combat Balance
+Status: Planning
+Last activity: 2026-10-23 — Milestone v15.0 roadmap created (Phases 76–80)
 
 ## Performance Metrics
 
@@ -94,6 +94,7 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 - Phase numbering continues from v12.0 (ended at Phase 64) → v13.0 phases 65–71
 - Title version number v1.0 → v13.0 (the only stale version display across all 26 scenes)
 - v14.0 automation ceiling: contract suite + browser matrix + fps probe + regression guards fully automated; detailed feature/perf walkthroughs require human browser interaction
+- v15.0 scope: combat balance & early-game onboarding (no new zones/element types, no combat-rule rewrites; balance changes stay in data/tuning constants); phase numbering continues from v14.0 (last phase 75 → v15.0 phases 76–80)
 
 ### Blockers
 
@@ -101,10 +102,10 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Session Continuity
 
-**Last Action**: Phases 72 & 73 executed — contract gate 647/0 + invariants clean + browser matrix 3/3 clean + fps probe 60fps + regression guards grep-clean
-**Next Action**: Human validation of Phase 74 walkthroughs (WALK-01–08) and Phase 75 perf details (PERF-02–05), then resume autonomous execution
-**Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/REQUIREMENTS.md
+**Last Action**: Milestone v15.0 roadmap created (Phases 76–80); requirements committed (21 REQ-IDs); research complete
+**Next Action**: Phase 76 — Enemy Retune & Combat Balance (CBT-01–06)
+**Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/REQUIREMENTS.md, .planning/research/*
 
 ## Operator Next Steps
 
-- Validate Phase 74 feature walkthroughs and Phase 75 perf details in a real browser, then resume with /gsd-autonomous
+- Run /gsd-discuss-phase 76 or /gsd-plan-phase 76 to begin Phase 76 execution

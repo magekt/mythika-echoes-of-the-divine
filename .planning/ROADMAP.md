@@ -5,6 +5,7 @@
 - ✅ **v12.0 Visual Polish & Combat FX** — Phases 57–64 (shipped 2026-10-22)
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
+- 🔲 **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (planning)
 
 ## Phases
 
@@ -36,12 +37,23 @@
 </details>
 
 <details>
-<summary>🔲 v14.0 Browser Evidence & Verification (Phases 72–75) — PLANNING</summary>
+<summary>✅ v14.0 Browser Evidence & Verification (Phases 72–75) — SHIPPED 2026-10-23 (phases 74/75 deferred residual evidence debt)</summary>
 
 - [x] Phase 72: Browser Matrix Setup & Contract Gate (Depends on: none) — Node suite 647/0 + UI invariants clean + verify_matrix.py 3 profiles clean + fps probe 60fps — completed 2026-10-23
 - [x] Phase 73: Firebase / Stale-Version Regression Guard (Depends on: 72) — grep-clean Firebase + no stale v1.0 version displays — completed 2026-10-23
 - [~] Phase 74: Deferred Feature Walkthroughs (Depends on: 72) — WALK-01–08 on clean save fixtures — contract-verified at Node level; detailed browser walkthroughs deferred as accepted residual evidence debt
 - [~] Phase 75: Mobile FPS / Dense-Map / Reduced-Motion (Depends on: 72) — ?probe/&selftest measurements + worker/cache activation evidence — fps probe 60fps ✓; detailed perf walkthroughs deferred as accepted residual evidence debt
+
+</details>
+
+<details>
+<summary>🔲 v15.0 Combat Balance & Early-Game Onboarding (Phases 76–80) — PLANNING</summary>
+
+- [ ] Phase 76: Enemy Retune & Combat Balance (Depends on: none) — CBT-01–06: Aryavarta enemies survive 2–3 hits; named boss not weaker than trash; Gandiva gated; meaningful early hit; ailments apply early
+- [ ] Phase 77: Gold Economy & Early Item Costs (Depends on: 76) — GLD-01–03: gold rewards 10–15g/kill; potion cost 8–10g or starting gold 100; guaranteed early equipment drop
+- [ ] Phase 78: XP Curve & Leveling (Depends on: 76) — XP-01–04: ~100 XP level 2; ~150 level 3; per-kill XP 15–20 zone-1; 35+ XP bosses
+- [ ] Phase 79: Zone-Progress Rewards (Depends on: 76) — ZPR-01–02: percentage-based/completion-gated HP; replace flat +HP
+- [ ] Phase 80: First-Battle Tutorial (Depends on: 76) — TUT-01–06: TourSystem scripted tutorial: melee → Bleed → Guard → HP potion; progressive system unlock
 
 </details>
 
@@ -68,6 +80,11 @@
 | 73 - Firebase / Stale-Version Regression Guard | v14.0 | 1/1 | Complete | 2026-10-23 |
 | 74 - Deferred Feature Walkthroughs | v14.0 | 1/1 | Complete (deferred residual) | 2026-10-23 |
 | 75 - Mobile FPS / Dense-Map / Reduced-Motion | v14.0 | 1/1 | Complete (deferred residual) | 2026-10-23 |
+| 76 - Enemy Retune & Combat Balance | v15.0 | 0/1 | Planning | — |
+| 77 - Gold Economy & Early Item Costs | v15.0 | 0/1 | Planning | — |
+| 78 - XP Curve & Leveling | v15.0 | 0/1 | Planning | — |
+| 79 - Zone-Progress Rewards | v15.0 | 0/1 | Planning | — |
+| 80 - First-Battle Tutorial | v15.0 | 0/1 | Planning | — |
 
 ## Requirement Traceability
 
@@ -93,5 +110,26 @@
 | PERF-03 | 75 | Reduced-motion walkthrough on/off verified |
 | PERF-04 | 75 | Existing-worker cache activation evidence |
 | PERF-05 | 75 | &selftest input-chain self-test captured |
+| CBT-01 | 76 | Bandit survives at least 2 hero melee hits at level 1 |
+| CBT-02 | 76 | Rakshasa survives at least 2 hero melee hits at level 1 |
+| CBT-03 | 76 | `Progression.applyDifficulty()` does not down-scale named bosses below trash-mob difficulty |
+| CBT-04 | 76 | Gandiva's full effectiveness gated behind weapon level or milestone |
+| CBT-05 | 76 | Early enemy hit is meaningful (5–10% of player HP pool) |
+| CBT-06 | 76 | Ailments (Bleed/Stun/Burn/Freeze) apply with noticeable frequency in early combat |
+| GLD-01 | 77 | Early combat gold rewards increased to 10–15g per kill |
+| GLD-02 | 77 | HP Potion cost reduced to 8–10g or starting gold increased to 100 |
+| GLD-03 | 77 | Guaranteed equipment drop from the first 2–3 kills |
+| XP-01 | 78 | ~100 XP required for level 2 |
+| XP-02 | 78 | ~150 XP required for level 3 |
+| XP-03 | 78 | Per-kill XP reduced to 15–20 for zone-1 mobs |
+| XP-04 | 78 | 35+ XP reserved for bosses/mini-bosses |
+| ZPR-01 | 79 | Flat +HP zone-progress rewards replaced with percentage-based HP or HP + XP + gold mix |
+| ZPR-02 | 79 | Zone-progress HP bonuses capped or tied to zone completion (100%) |
+| TUT-01 | 80 | First battle scripted via `TourSystem.start('firstBattle')` teaching melee attack |
+| TUT-02 | 80 | First battle teaches Gandiva Shot / Bleed skill use |
+| TUT-03 | 80 | First battle teaches Guard against a telegraphed enemy attack |
+| TUT-04 | 80 | First battle teaches HP potion use when low on health |
+| TUT-05 | 80 | Systems unlocked progressively (skills fight 2, items fight 3, spirit beast fight 4) with tutorial toasts |
+| TUT-06 | 80 | Tutorial does not break existing tour flow for non-first-battle cases |
 
-**Coverage:** 4 phases | 20 requirements mapped | All covered ✓
+**Coverage:** 5 phases | 21 requirements mapped | All covered ✓
