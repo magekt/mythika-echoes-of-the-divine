@@ -526,6 +526,11 @@ Combat.performAttack = function(attacker, defender, skill, damageMultiplier) {
   defender.hp -= dmg;
   if (defender.hp < 0) defender.hp = 0;
 
+  // Basic attacks have a chance to apply the attacker's innate ailment
+  if (!skill && attacker.ailment && defender.hp > 0 && Math.random() < 0.15) {
+    this.applyAilment(defender, attacker.ailment, 2);
+  }
+
   if (skill && skill.ailment && defender.hp > 0) {
     const durationBonus = attacker.ailmentDurationBonus || 0;
     this.applyAilment(defender, skill.ailment, 2 + durationBonus);

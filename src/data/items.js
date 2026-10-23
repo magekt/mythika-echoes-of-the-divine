@@ -69,7 +69,7 @@ const ITEMS = {
     bow:      { name: 'Hunter\'s Bow',       type: 'weapon', subtype: 'bow',    atk: 5,  cost: 50 },
     mace:     { name: 'Iron Mace',           type: 'weapon', subtype: 'mace',   atk: 7,  cost: 60 },
     spear:    { name: 'Bronze Spear',        type: 'weapon', subtype: 'spear',  atk: 6,  cost: 55 },
-    gandiva:  { name: 'Gandiva',             type: 'weapon', subtype: 'bow',    atk: 12, cost: 0, unique: true },
+    gandiva:  { name: 'Gandiva',             type: 'weapon', subtype: 'bow',    atk: 8,  cost: 0, unique: true },
     gada:     { name: 'Gada',                type: 'weapon', subtype: 'mace',   atk: 15, cost: 0, unique: true },
     vel:      { name: 'Vel',                 type: 'weapon', subtype: 'spear',  atk: 13, cost: 0, unique: true },
     longbow:  { name: 'Longbow of Vayu',     type: 'weapon', subtype: 'bow',    atk: 20, cost: 500, desc: 'Wind-imbued bow' },

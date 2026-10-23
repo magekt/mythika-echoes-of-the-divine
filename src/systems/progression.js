@@ -69,11 +69,14 @@ Progression.applyDifficulty = function(enemies) {
   const rewardMul = (1 + (challenge - 1) * 0.5) * (1 + (zoneDiff - 1) * 0.3);
 
   for (const e of enemies) {
-    e.maxHp = Math.floor(e.maxHp * challenge * zoneDiff);
+    // Named bosses are never down-scaled below their base difficulty —
+    // a Rakshasa must never be weaker than a Bandit.
+    const bossFloor = e.isBoss ? 1.0 : Math.max(zoneDiff, 1.0);
+    e.maxHp = Math.floor(e.maxHp * challenge * bossFloor);
     e.hp = e.maxHp;
-    e.str = Math.floor(e.str * challenge * zoneDiff);
-    e.mag = Math.floor(e.mag * challenge * zoneDiff);
-    e.def = Math.floor(e.def * (0.8 + zoneDiff * 0.2));
+    e.str = Math.floor(e.str * challenge * bossFloor);
+    e.mag = Math.floor(e.mag * challenge * bossFloor);
+    e.def = Math.floor(e.def * (0.8 + bossFloor * 0.2));
     e.xp = Math.floor(e.xp * rewardMul);
     e.gold = Math.floor(e.gold * rewardMul);
   }

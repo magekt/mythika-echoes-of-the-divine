@@ -20,12 +20,12 @@ const ENEMY_ABILITIES = {
 };
 
 const ENEMIES = {
-  bandit:      { name: 'Bandit',          hp: 30,  str: 8,  agi: 5,  mag: 2,  def: 4,  ailment: 'none',    xp: 30,  gold: 5,  minLvl: 1, abilities: ['bite'] },
-  wolf:        { name: 'Wolf',            hp: 25,  str: 9,  agi: 7,  mag: 1,  def: 4,  ailment: 'none',    xp: 40,  gold: 3,  minLvl: 2, abilities: ['bite', 'howl'] },
+  bandit:      { name: 'Bandit',          hp: 74,  str: 12, agi: 5,  mag: 2,  def: 4,  ailment: 'none',    xp: 30,  gold: 5,  minLvl: 1, abilities: ['bite'] },
+  wolf:        { name: 'Wolf',            hp: 40,  str: 11, agi: 7,  mag: 1,  def: 4,  ailment: 'none',    xp: 40,  gold: 3,  minLvl: 2, abilities: ['bite', 'howl'] },
   giantSpider: { name: 'Giant Spider',    hp: 40,  str: 10, agi: 6,  mag: 4,  def: 5,  ailment: 'visha',   xp: 50,  gold: 6,  minLvl: 4, abilities: ['poisonBite', 'webSpray'] },
-  rakshasa:    { name: 'Rakshasa',        hp: 55,  str: 12, agi: 8,  mag: 7,  def: 7,  ailment: 'none',    xp: 80,  gold: 10, minLvl: 6, abilities: ['crush', 'lifeDrain'] },
-  wildBoar:    { name: 'Wild Boar',       hp: 50,  str: 11, agi: 4,  mag: 1,  def: 6,  ailment: 'none',    xp: 36,  gold: 4,  minLvl: 2, abilities: ['bite', 'crush'] },
-  snake:       { name: 'Cobra',           hp: 22,  str: 6,  agi: 8,  mag: 3,  def: 3,  ailment: 'visha',   xp: 44,  gold: 4,  minLvl: 3, abilities: ['poisonBite', 'venomSpit'] },
+  rakshasa:    { name: 'Rakshasa',        hp: 70,  str: 14, agi: 8,  mag: 7,  def: 7,  ailment: 'none',    xp: 80,  gold: 10, minLvl: 6, abilities: ['crush', 'lifeDrain'] },
+  wildBoar:    { name: 'Wild Boar',       hp: 65,  str: 13, agi: 4,  mag: 1,  def: 6,  ailment: 'none',    xp: 36,  gold: 4,  minLvl: 2, abilities: ['bite', 'crush'] },
+  snake:       { name: 'Cobra',           hp: 35,  str: 8,  agi: 8,  mag: 3,  def: 3,  ailment: 'visha',   xp: 44,  gold: 4,  minLvl: 3, abilities: ['poisonBite', 'venomSpit'] },
   wraith:      { name: 'Wraith',          hp: 45,  str: 6,  agi: 9,  mag: 12, def: 5,  ailment: 'shila',   xp: 35,  gold: 8,  minLvl: 5, abilities: ['shadowBolt', 'soulSiphon'] },
   darkElf:     { name: 'Dark Elf',        hp: 65,  str: 11, agi: 14, mag: 10, def: 6,  ailment: 'visha',   xp: 50,  gold: 12, minLvl: 8, abilities: ['poisonBite', 'shadowBolt'] },
   shadowMage:  { name: 'Shadow Mage',     hp: 48,  str: 5,  agi: 10, mag: 14, def: 4,  ailment: 'shila',   xp: 42,  gold: 10, minLvl: 7, abilities: ['shadowBolt', 'lifeDrain'] },
@@ -76,7 +76,10 @@ const ZONE_ENEMIES = {
 function createEnemyState(id, level, zoneTier) {
   const e = ENEMIES[id];
   const zoneMult = zoneTier || 1;
-  const scale = (1 + (level - e.minLvl) * 0.18) * zoneMult;
+  // Never scale enemies DOWN below their base stats — a level-1 player
+  // fighting a minLvl-6 Rakshasa must not find it weaker than a Bandit.
+  const levelScale = 1 + Math.max(0, level - e.minLvl) * 0.18;
+  const scale = levelScale * zoneMult;
   return {
     id: id, name: e.name,
     hp: Math.floor(e.hp * scale),
