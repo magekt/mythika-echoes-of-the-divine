@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v15.0
 milestone_name: Combat Balance & Early-Game Onboarding
 status: planning
-last_updated: "2026-10-23T10:43:22.059Z"
-last_activity: 2026-10-23
+last_updated: "2026-10-23T12:17:03.725Z"
+last_activity: 2026-10-23 — Phase 73 context gathered (Firebase / Stale-Version Regression Guard decisions captured)
 progress:
   total_phases: 5
   completed_phases: 0
@@ -13,7 +13,7 @@ progress:
   percent: 0
 ---
 
-# State: Mythika v14.0
+# State: Mythika v15.0
 
 ## Project Reference
 
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Roadmap defined (5 phases, Phase 76 next)
-Plan: Phase 76 — Enemy Retune & Combat Balance
-Status: Planning
-Last activity: 2026-10-23 — Milestone v15.0 roadmap created (Phases 76–80)
+Phase: Context gathered (73 — Firebase / Stale-Version Regression Guard)
+Plan: Context captured (073-CONTEXT.md + 073-DISCUSSION-LOG.md committed)
+Status: Discuss complete — ready for /gsd-plan-phase 73
+Last activity: 2026-10-23 — Phase 73 context gathered; decisions: remove Firebase comments, remove auth.js, all-project-files scope for both guards
 
 ## Performance Metrics
 
