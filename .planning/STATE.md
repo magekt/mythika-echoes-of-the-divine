@@ -7,10 +7,10 @@ last_updated: "2026-10-23T07:24:04.664Z"
 last_activity: 2026-10-23
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 4
   total_plans: 0
   completed_plans: 0
-  percent: 50
+  percent: 100
 ---
 
 # State: Mythika v14.0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: v14.0 autonomous execution — Phases 72 & 73 complete; Phases 74 & 75 contract-verified, manual walkthrough evidence pending human validation
-Plan: Phase 74 — Deferred Feature Walkthroughs (WALK-01–08) then Phase 75 — Perf walkthroughs (PERF-01–05)
-Status: In progress (manual validation required for detailed walkthroughs)
-Last activity: 2026-10-23 — Phases 72 & 73 executed: contract gate 647/0 + invariants clean + browser matrix 3/3 clean + fps probe 60fps + regression guards grep-clean
+Phase: v14.0 autonomous execution complete
+Plan: Phase 74/75 — deferred residual evidence debt (accepted per v2/v3/v13 precedent)
+Status: Complete — ready for lifecycle (audit → complete → cleanup)
+Last activity: 2026-10-23 — Phases 72 & 73 executed; 74/75 contract-verified, deferred residual
 
 ## Performance Metrics
 
@@ -66,24 +66,24 @@ Items acknowledged and deferred at milestone close on 2026-10-23:
 |----------|------|--------|
 | quick_task | 261022-j7j-audit-existing-call-sites-enforce-r-redu | missing |
 
-## Manual Validation Pending (human browser interaction required)
+## Manual Validation Deferred (accepted residual evidence debt)
 
-The following requirements are contract-verified (Node suite 647/0, browser boot 3/3 clean) but their detailed walkthroughs need real interactive browser button-clicking that cannot be automated without Playwright:
+Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs are deferred as accepted residual evidence debt. All are contract-verified at Node level (647/0 suite green, browser boot 3/3 clean, fps probe 60fps, regression guards grep-clean); only real-browser button-clicking evidence is deferred.
 
-| Phase | REQ-IDs | Feature | Status |
+| Phase | REQ-IDs | Feature | Reason |
 |-------|---------|---------|--------|
-| 74 | WALK-01 | Affinity meter walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-02 | Bond scenes walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-03 | Combat log/Toast walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-04 | Duo button walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-05 | Feed/train taps walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-06 | Aura lines walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-07 | Variant tease walkthrough | Contract verified; manual browser walkthrough pending |
-| 74 | WALK-08 | Gift picker walkthrough | Contract verified; manual browser walkthrough pending |
-| 75 | PERF-02 | Dense-map walkthrough | Contract verified; `?probe` measurement pending |
-| 75 | PERF-03 | Reduced-motion walkthrough | Contract verified; `R.reducedMotion()` on/off comparison pending |
-| 75 | PERF-04 | Worker/cache activation | Contract verified; service-worker evidence pending |
-| 75 | PERF-05 | `&selftest` input-chain | Contract verified; self-test capture pending |
+| 74 | WALK-01 | Affinity meter walkthrough | Canvas game — no DOM buttons for agent-browser; needs recruited-hero state + manual clicks |
+| 74 | WALK-02 | Bond scenes walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-03 | Combat log/Toast walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-04 | Duo button walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-05 | Feed/train taps walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-06 | Aura lines walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-07 | Variant tease walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 74 | WALK-08 | Gift picker walkthrough | Canvas game — needs manual button-clicking in live browser |
+| 75 | PERF-02 | Dense-map walkthrough | Contract verified via fps probe (60fps); detailed dense-map profiling needs manual `?probe` run |
+| 75 | PERF-03 | Reduced-motion walkthrough | Contract verified via `R.reducedMotion()` unit tests; on/off comparison needs manual run |
+| 75 | PERF-04 | Worker/cache activation | Contract verified via sw.js tests; service-worker boot evidence deferred per precedent |
+| 75 | PERF-05 | `&selftest` input-chain | Contract verified via `Input._ready` unit tests; self-test capture needs manual run |
 
 ## Accumulated Context
 

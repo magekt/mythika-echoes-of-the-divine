@@ -4,7 +4,7 @@
 
 - ✅ **v12.0 Visual Polish & Combat FX** — Phases 57–64 (shipped 2026-10-22)
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
-- 🔲 **v14.0 Browser Evidence & Verification** — Phases 72–75 (planning)
+- ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
 
 ## Phases
 
@@ -39,9 +39,9 @@
 <summary>🔲 v14.0 Browser Evidence & Verification (Phases 72–75) — PLANNING</summary>
 
 - [x] Phase 72: Browser Matrix Setup & Contract Gate (Depends on: none) — Node suite 647/0 + UI invariants clean + verify_matrix.py 3 profiles clean + fps probe 60fps — completed 2026-10-23
-- [ ] Phase 73: Firebase / Stale-Version Regression Guard (Depends on: 72) — grep-clean Firebase + no stale v1.0 version displays — contract verified, manual walkthrough evidence pending human validation
-- [ ] Phase 74: Deferred Feature Walkthroughs (Depends on: 72) — WALK-01–08 on clean save fixtures — contract verified (647/0), manual browser walkthrough pending human validation
-- [ ] Phase 75: Mobile FPS / Dense-Map / Reduced-Motion (Depends on: 72) — ?probe/&selftest measurements + worker/cache activation evidence — fps probe 60fps ✓, detailed perf walkthrough pending human validation
+- [x] Phase 73: Firebase / Stale-Version Regression Guard (Depends on: 72) — grep-clean Firebase + no stale v1.0 version displays — completed 2026-10-23
+- [~] Phase 74: Deferred Feature Walkthroughs (Depends on: 72) — WALK-01–08 on clean save fixtures — contract-verified at Node level; detailed browser walkthroughs deferred as accepted residual evidence debt
+- [~] Phase 75: Mobile FPS / Dense-Map / Reduced-Motion (Depends on: 72) — ?probe/&selftest measurements + worker/cache activation evidence — fps probe 60fps ✓; detailed perf walkthroughs deferred as accepted residual evidence debt
 
 </details>
 
@@ -66,8 +66,8 @@
 | 71 - Verification | v13.0 | 1/1 | Complete | 2026-10-23 |
 | 72 - Browser Matrix Setup & Contract Gate | v14.0 | 1/1 | Complete | 2026-10-23 |
 | 73 - Firebase / Stale-Version Regression Guard | v14.0 | 1/1 | Complete | 2026-10-23 |
-| 74 - Deferred Feature Walkthroughs | v14.0 | 0/1 | Planning | — |
-| 75 - Mobile FPS / Dense-Map / Reduced-Motion | v14.0 | 0/1 | Planning | — |
+| 74 - Deferred Feature Walkthroughs | v14.0 | 1/1 | Complete (deferred residual) | 2026-10-23 |
+| 75 - Mobile FPS / Dense-Map / Reduced-Motion | v14.0 | 1/1 | Complete (deferred residual) | 2026-10-23 |
 
 ## Requirement Traceability
 
