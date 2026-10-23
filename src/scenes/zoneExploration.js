@@ -26,6 +26,9 @@ const zoneExplorationScene = Scene.create({
     if (typeof ZoneRewardSystem !== 'undefined') ZoneRewardSystem.normalize();
     this.data.zoneId = G.state.currentZone;
     this.data.zone = ZONES[this.data.zoneId];
+    // Reset kill count for new zone entry (Phase 77: guaranteed first-kill drops)
+    if (!G.state.zoneKillCount) G.state.zoneKillCount = {};
+    G.state.zoneKillCount[this.data.zoneId] = 0;
     // Defensive: a stale/missing currentZone must not crash the scene.
     if (!this.data.zone) {
       Notify.show('No zone selected — returning to the map.', 2, R.colors.red);
