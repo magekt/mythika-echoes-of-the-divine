@@ -4,7 +4,7 @@ milestone: v15.0
 milestone_name: Combat Balance & Early-Game Onboarding
 status: planning
 last_updated: "2026-10-23T12:17:03.725Z"
-last_activity: 2026-10-23 — Phase 73 context gathered (Firebase / Stale-Version Regression Guard decisions captured)
+last_activity: 2026-10-23 — Milestone v15.0 complete (all 5 phases 76–80 executed)
 progress:
   total_phases: 5
   completed_phases: 5
@@ -19,7 +19,7 @@ progress:
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v14.0 — Browser Evidence & Verification (planning). Roadmap defined (Phases 72–75); next is Phase 72 — Browser Matrix Setup & Contract Gate.
+**Current Focus**: v15.0 — Combat Balance & Early-Game Onboarding (complete). All 5 phases (76–80) executed: enemy retune, gold economy, XP curve, zone-progress rewards, first-battle tutorial. Milestone ready for lifecycle (audit → complete → cleanup).
 
 **Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D, localStorage, PWA. No frameworks, bundlers, WebGL, or ES modules. Firebase fully removed.
 
