@@ -1,5 +1,22 @@
 # Milestones
 
+## v14.0 Browser Evidence & Verification (Shipped: 2026-10-23)
+
+**Phases completed:** 4 phases, 4 plans (72–75; 74/75 deferred residual evidence debt)
+
+**Key accomplishments:**
+
+- Phase 72 — Browser Matrix Setup & Contract Gate: Node suite 647/0 pass + `check_ui_invariants.sh` clean + `verify_matrix.py --budget 6000` all 3 Chrome-family profiles (desktop, phone, phone-land) booted clean + `?probe` fps probe measured 60fps (≥30).
+- Phase 73 — Firebase / Stale-Version Regression Guard: grep-clean confirmed zero `firebase` references in `src/`; `firebase-config.js`, `firebase-config.template.js`, `authScene.js` deleted; no `v1.0` version displays across all 26 scenes.
+- Phase 74 — Deferred Feature Walkthroughs (WALK-01–08): contract-verified at Node level (647/0 suite green); detailed browser button-clicking walkthroughs deferred as accepted residual evidence debt per v2/v3/v13 precedent (immediate-mode Canvas has no DOM targets for automated clicking).
+- Phase 75 — Mobile FPS / Dense-Map / Reduced-Motion (PERF-01–05): `?probe` fps probe 60fps; `R.reducedMotion()` unit tests green; sw.js PWA tests green; `Input._ready` unit tests green; detailed perf walkthroughs deferred as accepted residual evidence debt.
+
+**Date:** 2026-10-23
+
+**Archive:** [ROADMAP](milestones/v14.0-ROADMAP.md), [REQUIREMENTS](milestones/v14.0-REQUIREMENTS.md), [AUDIT](milestones/v14.0-MILESTONE-AUDIT.md)
+
+---
+
 ## v13.0 Screen-by-Scene Audit & Firebase Removal (Shipped: 2026-10-23)
 
 **Phases completed:** 0 phases, 0 plans, 0 tasks
