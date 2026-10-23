@@ -22,7 +22,8 @@ Progression.addXP = function(hero, amount) {
 };
 
 Progression.xpForLevel = function(lvl) {
-  if (lvl <= 1) return 40;
+  if (lvl <= 1) return 100;   // ~100 XP for level 2
+  if (lvl <= 2) return 150;   // ~150 XP for level 3
   if (lvl <= 10) return Math.floor(45 * Math.pow(lvl, 1.2));
   if (lvl <= 20) return Math.floor(65 * Math.pow(lvl, 1.4));
   if (lvl <= 30) return Math.floor(100 * Math.pow(lvl, 1.5));
