@@ -56,16 +56,17 @@ Accepted remaining evidence debt: v2.0 worker/cache activation, legacy-save boot
 
 **Validated requirements:** DMG-01 through DMG-10 (10/10). Final audit reports contract-level green (628/629 tests + UI invariants).
 
-## Current Milestone: v13.0 — Screen-by-Scene Audit & Firebase Removal
+## Current Milestone: v14.0 — Browser Evidence & Verification
 
-**Goal:** Audit every screen/scene one by one for outdated details (version numbers on each scene, all other details), update everything across all screens, and remove all Firebase instances — leaving a save-compatible, Firebase-free vanilla Canvas game with consistent screen details.
+**Goal:** Execute the deferred live-browser evidence debt carried from v13.0: run the full live-browser journey matrix (F1–F5 / W1–W5), complete the deferred feature walkthroughs (affinity meter, bond scenes, combat log/Toast, duo button, feed/train taps, aura lines, variant tease, gift picker), and verify mobile FPS / dense-map / reduced-motion walkthroughs plus worker/cache activation — leaving a save-compatible, Firebase-free vanilla Canvas game with resolved browser-evidence contracts.
 
 **Target features:**
-- Scene-by-scene audit and detail updates (starting with version numbers on each scene)
-- Remove all Firebase instances from codebase
-- Verify each screen one-by-one after updates
+- Live-browser journey matrix F1–F5 (phone) and W1–W5 (desktop)
+- Deferred feature walkthroughs: affinity meter, bond scenes, combat log/Toast, duo button, feed/train taps, aura lines, variant tease, gift picker
+- Mobile FPS / dense-map / reduced-motion walkthroughs
+- Existing-worker cache activation and legacy-save browser boot evidence
 
-**Key context:** Preserve vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA architecture; save-compatible; no new zones/element types; Firebase fully removed; every screen verified individually.
+**Key context:** Preserve vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA architecture; save-compatible; Firebase fully removed; no new zones/element types; every verification run individually; phase numbering continues from v13.0 (last phase 71 → v14.0 starts at phase 72).
 
 ## Shipped Milestone v10.0 — Shared Library Foundations
 
@@ -250,4 +251,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-10-23 — Milestone v13.0 complete (Screen-by-Scene Audit & Firebase Removal)*
+*Last updated: 2026-10-23 — Milestone v14.0 started (Browser Evidence & Verification)*
