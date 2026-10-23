@@ -7,9 +7,13 @@ const TourSystem = {
 
   CALLS: [
     "Tap the enemy to begin your first battle",
-    "Tap Attack to strike the enemy on your turn",
-    "Turns alternate — watch the turn indicator",
-    "Claim your rewards when the battle ends",
+    "Tap 'Melee Attack' to strike the enemy on your turn",
+    "Use 'Gandiva Shot' to apply Bleed to the enemy",
+    "Tap 'Guard' to reduce incoming damage",
+    "Use 'HP Potion' when your health is low",
+    "Skills unlock as you fight more battles",
+    "Items unlock after your second battle",
+    "Spirit beasts join you after your third battle",
     "Explore the zone to find more encounters"
   ],
 
@@ -19,6 +23,10 @@ const TourSystem = {
     if ((G.state.combatCount || 0) > 0) return false;
     this.active = tourId;
     this.step = 0;
+    // Initialize tutorial state tracking
+    G.state.tourSeen = G.state.tourSeen || {};
+    G.state.tourSeen.tutorialStep = 0;
+    G.state.tourSeen.tutorialFlags = G.state.tourSeen.tutorialFlags || {};
     return true;
   },
 
@@ -29,12 +37,33 @@ const TourSystem = {
 
   advance: function() {
     if (!this.active) return;
+    // Check if the required action for the current step has been completed
+    const requiredFlag = this.getRequiredFlag(this.step);
+    if (requiredFlag && !G.state.tourSeen.tutorialFlags[requiredFlag]) {
+      return; // Don't advance until the required action is taken
+    }
     this.step++;
     if (this.step >= this.CALLS.length) {
       G.state.tourSeen = G.state.tourSeen || {};
       G.state.tourSeen.firstBattle = true;
       this.stop();
     }
+  },
+
+  getRequiredFlag: function(step) {
+    const flagMap = {
+      1: 'usedMeleeAttack',
+      2: 'usedGandivaShot',
+      3: 'usedGuard',
+      4: 'usedHpPotion'
+    };
+    return flagMap[step];
+  },
+
+  setFlag: function(flagName) {
+    if (!G.state.tourSeen) G.state.tourSeen = {};
+    if (!G.state.tourSeen.tutorialFlags) G.state.tourSeen.tutorialFlags = {};
+    G.state.tourSeen.tutorialFlags[flagName] = true;
   },
 
   isActive: function() {

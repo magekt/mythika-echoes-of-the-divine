@@ -613,6 +613,12 @@ const combatScene = Scene.create({
     if (!actor || actor.type !== 'hero' || !item) return;
     const index = (G.state.inventory || []).indexOf(item);
     if (index < 0 || (item.qty !== undefined && item.qty <= 0)) return;
+    // Track tutorial flag for HP potion usage
+    if (item.name === 'HP Potion') {
+      G.state.tourSeen = G.state.tourSeen || {};
+      if (!G.state.tourSeen.tutorialFlags) G.state.tourSeen.tutorialFlags = {};
+      G.state.tourSeen.tutorialFlags.usedHpPotion = true;
+    }
     applyItemEffect(item, actor.ref);
     Economy.removeItem(index);
     this.data.log.push(actor.ref.name + ' uses ' + item.name + '.');
@@ -627,6 +633,16 @@ const combatScene = Scene.create({
     if (skill && skill.cost) {
       if (hero.mp < skill.cost) return;
       hero.mp -= skill.cost;
+    }
+    // Track tutorial flag for melee attack or Gandiva Shot
+    if (!skill) {
+      G.state.tourSeen = G.state.tourSeen || {};
+      if (!G.state.tourSeen.tutorialFlags) G.state.tourSeen.tutorialFlags = {};
+      G.state.tourSeen.tutorialFlags.usedMeleeAttack = true;
+    } else if (skill.name === 'Gandiva Shot') {
+      G.state.tourSeen = G.state.tourSeen || {};
+      if (!G.state.tourSeen.tutorialFlags) G.state.tourSeen.tutorialFlags = {};
+      G.state.tourSeen.tutorialFlags.usedGandivaShot = true;
     }
     let target = this.data.selectedEnemy;
     if (!target || target.hp <= 0) {
@@ -725,6 +741,10 @@ const combatScene = Scene.create({
     const actor = Combat.getCurrentActor();
     if (!actor || actor.type !== 'hero') return;
     const hero = actor.ref;
+    // Track tutorial flag for Guard usage
+    G.state.tourSeen = G.state.tourSeen || {};
+    if (!G.state.tourSeen.tutorialFlags) G.state.tourSeen.tutorialFlags = {};
+    G.state.tourSeen.tutorialFlags.usedGuard = true;
     Combat.applyBuff(hero, 'defBuff', 1.5, 1);
     this.data.log.push(hero.name + ' defends!');
     this.advanceTurn();
@@ -879,9 +899,14 @@ const combatScene = Scene.create({
       }
       
       const droppedLoot = [];
+      // Track zone kill count for guaranteed first-kill drops (Phase 77)
+      if (!G.state.zoneKillCount) G.state.zoneKillCount = {};
+      if (!G.state.zoneKillCount[G.state.currentZone]) G.state.zoneKillCount[G.state.currentZone] = 0;
       for (const e of this.data.enemies) {
         if (e.hp <= 0) {
-          const items = generateLoot(G.state.currentZone, e.level);
+          G.state.zoneKillCount[G.state.currentZone] = (G.state.zoneKillCount[G.state.currentZone] || 0) + 1;
+          const isFirstFewKills = G.state.zoneKillCount[G.state.currentZone] <= 3;
+          const items = generateLoot(G.state.currentZone, e.level, isFirstFewKills);
           droppedLoot.push(...items);
         }
       }
