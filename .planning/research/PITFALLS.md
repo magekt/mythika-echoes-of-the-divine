@@ -1,175 +1,251 @@
 # Pitfalls Research
 
-**Domain:** Live-browser verification / evidence collection for a vanilla Canvas game.
+**Domain:** Combat balance tuning and early-game onboarding for a vanilla Canvas RPG.
 **Researched:** 2026-10-23
 **Confidence:** HIGH
 
 ## Critical Pitfalls
 
-### Pitfall 1: Stale service worker caches boot state
+### Pitfall 1: One-shot early combat (B-1)
 
 **What goes wrong:**
-An old service worker serves a cached build that still references Firebase or a stale version number, so the browser matrix reports false positives/negatives.
+Level 1 Arjuna (STR 17, Gandiva atk 12) defeats Bandit (35 HP) and Rakshasa (27 HP) in a single melee attack. The first two combats require zero decision-making — no skills, guard, items, or beast abilities used.
 
 **Why it happens:**
-`sw.js` precache is long-lived; AGENTS.md requires clearing/unregistering the service worker before validating changed scripts.
+Enemy HP is too low relative to starting hero damage; `Progression.applyDifficulty()` down-scales named bosses (Rakshasa) below trash mobs (Bandit); Gandiva's full effectiveness is available at level 1.
 
 **How to avoid:**
-Clear or unregister the service worker before running `verify_matrix.py`; confirm the loaded build is current.
+- Retune Aryavarta enemy HP so Bandit/Rakshasa survive 2–3 hero hits.
+- Re-tune `Progression.applyDifficulty()` so named bosses/mini-bosses are not weaker than trash mobs.
+- Gate Gandiva's full effectiveness behind weapon level or milestone.
 
 **Warning signs:**
-Console shows cached resources from a previous build; version number still `v1.0` after audit.
+First two combats end in one hit; player never opens the skill/guard/item/beast UI.
 
 **Phase to address:**
-Phase 72 (Browser matrix setup) — before first matrix run.
+Phase 76 (Enemy retune & combat balance).
 
 ---
 
-### Pitfall 2: Running browser evidence on a red Node suite
+### Pitfall 2: Gold economy constricted vs. upgrade costs (B-2)
 
 **What goes wrong:**
-`verify_matrix.py` passes but `node --test` is red, so the contract is invalid and evidence is meaningless.
+Starting gold 50; combat rewards 4–5g/kill; Chain Mail costs 80g; Longbow of Vayu costs 500g. After 2 kills (~9g), player can buy ~3 HP potions or halfway to Chain Mail. A Longbow needs ~56 kills.
 
 **Why it happens:**
-Teams treat browser matrix as a standalone check rather than the final step in a gated sequence.
+Combat gold rewards are too low relative to early upgrade costs; consumables (HP Potion 15g = 30% of a kill reward) are too expensive to use freely.
 
 **How to avoid:**
-Gate browser matrix on `node --test tests/*.test.js` (647/0) + `check_ui_invariants.sh` clean. Never skip the gate.
+- Increase early combat gold rewards to 10–15g/kill, or add a zone-clear gold bonus.
+- Reduce early consumable cost (HP Potion 8–10g) or increase starting gold to 100.
+- Add a guaranteed equipment drop from the first 2–3 kills.
 
 **Warning signs:**
-Any test failure or invariant violation before `verify_matrix.py` runs.
+Player hoards potions (never uses them); cannot afford Chain Mail after clearing Aryavarta.
 
 **Phase to address:**
-Phase 71 (Contract gate) — prerequisite for all browser work.
+Phase 77 (Gold economy & early item costs).
 
 ---
 
-### Pitfall 3: No real Chrome available for `MYTHIKA_CHROME`
+### Pitfall 3: Front-loaded XP curve (B-3)
 
 **What goes wrong:**
-`verify_matrix.py` cannot launch a browser; evidence is deferred and the milestone can't close on contract.
+35–37 XP per kill; level 2 reached after Bandit + Rakshasa. Max HP jumps 115 → 133 (+18) on a single level from 2 trivial fights.
 
 **Why it happens:**
-No Chrome/Chromium/Edge binary installed, or `MYTHIKA_CHROME` not pointing at it.
+Per-kill XP is too high for zone-1 mobs; level-up HP gain is too large relative to effort.
 
 **How to avoid:**
-Confirm a Chrome-family binary exists and set `MYTHIKA_CHROME` before scheduling matrix work; budget 6000ms per `verify_matrix.py`.
+- Flatten early XP: require ~100 XP for level 2, ~150 for level 3.
+- Reduce per-kill XP to 15–20 for zone-1 mobs; reserve 35+ XP for bosses/mini-bosses.
 
 **Warning signs:**
-`verify_matrix.py` errors on browser launch; `--budget` exceeded without profiles completing.
+Player hits level 2 within the first 2–3 combats; outlevels Aryavarta immediately.
 
 **Phase to address:**
-Phase 72 (Browser matrix setup).
+Phase 78 (XP curve & leveling).
 
 ---
 
-### Pitfall 4: Walkthroughs mutate save state
+### Pitfall 4: Zone-progress HP rewards cause runaway HP inflation (B-4)
 
 **What goes wrong:**
-Manual feature walkthroughs (affinity, gifts, beasts) write to localStorage, corrupting the save-compatibility baseline.
++15 HP per zone-progress commit (2 commits = +30 HP observed). Zone completion: +12 HP, +1 STR, +1 DEF, 35g, 1 karma. Max HP grows 100 → 133 in ~10 minutes.
 
 **Why it happens:**
-Walkthroughs exercise canonical save-mutation APIs; without a fresh/cleared save, state drifts.
+Flat +HP progress rewards scale HP faster than enemy damage, making later fights more one-sided.
 
 **How to avoid:**
-Run walkthroughs against a known-clean save fixture; reset localStorage between walkthroughs; never commit mutated saves.
+- Replace flat +HP progress rewards with smaller percentage-based HP or HP + XP + gold mix.
+- Cap zone-progress HP bonuses or tie them to zone completion (100%) rather than partial progress.
 
 **Warning signs:**
-Save file grows unexpectedly; legacy migration re-runs on a fresh profile.
+Max HP grows faster than enemy damage; later zones feel trivial.
 
 **Phase to address:**
-Phase 74 (Feature walkthroughs).
+Phase 79 (Zone-progress rewards).
 
 ---
 
-### Pitfall 5: Reduced-motion / FPS claims without `?probe` data
+### Pitfall 5: No tutorial for combat systems (B-5)
 
 **What goes wrong:**
-Mobile FPS / dense-map / reduced-motion walkthroughs are reported anecdotally without `?probe` or `&selftest` measurements.
+First combat throws player into melee attack with no introduction to skills (Gandiva Shot/Bleed), Guard, HP potions, or the wolf beast. `TourSystem.start('firstBattle')` exists but isn't used for actionable teaching.
 
 **Why it happens:**
-"No visible stutter" is subjective and not contract-grade evidence.
+No scripted first-battle tutorial; combat depth (reaction windows, signature combos, beast skills, ailments) is invisible in early play.
 
 **How to avoid:**
-Capture `?probe` FPS/script timing and `&selftest` input-chain self-test output for each walkthrough; log numbers.
+- Script the first battle as a tutorial: force Gandiva Shot (Bleed), then Guard against a telegraphed attack, then use an HP potion.
+- Unlock systems progressively (skills at fight 2, items at fight 3, beast at fight 4) with tutorial toasts.
 
 **Warning signs:**
-Walkthrough evidence contains no timing/FPS values.
+Player reaches ashram without ever using a skill, guarding, or using a potion.
 
 **Phase to address:**
-Phase 75 (Mobile FPS / dense-map / reduced-motion).
+Phase 80 (First-battle tutorial).
+
+---
+
+### Pitfall 6: Enemy damage negligible vs. starting defenses (B-6)
+
+**What goes wrong:**
+Bandit counter-attack deals 4 damage to Arjuna (effective DEF ~11 from leather 3 + base 8 + level scaling). At 100–133 HP, this is <5% of the health pool per hit. Even a "missed" guard reaction only results in 4 damage.
+
+**Why it happens:**
+Early enemy STR is too low relative to player DEF/HP; player can facetank everything.
+
+**How to avoid:**
+- Increase early enemy STR or reduce player starting DEF so a hit is meaningful (5–10% of HP).
+- Make ailments (Bleed, Stun, Burn, Freeze) apply more frequently early so players learn to manage them.
+
+**Warning signs:**
+Player takes no meaningful damage in early combat; DEF/armor stats feel irrelevant.
+
+**Phase to address:**
+Phase 76 (Enemy retune & combat balance).
+
+---
+
+### Pitfall 7: Breaking the combat math contract
+
+**What goes wrong:**
+Rewriting `Combat.performAttack` damage formula or adding new stats to "fix" balance.
+
+**Why it happens:**
+Balance tuning is easier via engine changes than data constants, but breaks the stable combat math contract (REQ-024) and invalidates existing combat tests.
+
+**How to avoid:**
+- Tune constants in `src/data/` only; keep `src/engine/combat.js` rules unchanged.
+- Verify REQ-024 readability bands and combat tests pass after changes.
+
+**Warning signs:**
+Combat tests fail; readability bands overlap; `Combat.performAttack` behavior changes.
+
+**Phase to address:**
+All phases (guardrail).
+
+---
+
+### Pitfall 8: Save-shape changes from balance edits
+
+**What goes wrong:**
+Balance data edits accidentally alter `SaveSystem` save shape (e.g., adding new fields to hero/enemy objects that `SaveSystem.hydrate` doesn't expect).
+
+**Why it happens:**
+Data files define object shapes that flow into save state; adding fields without updating migration breaks legacy saves.
+
+**How to avoid:**
+- Keep balance data field shapes consistent with existing save schema.
+- Run `SaveSystem` migration tests; verify legacy/partial/malformed saves still hydrate.
+
+**Warning signs:**
+Save load fails; `SaveSystem.migrate` throws; legacy saves corrupted.
+
+**Phase to address:**
+All phases (guardrail).
+
+---
 
 ## Technical Debt Patterns
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |----------|-------------------|----------------|-----------------|
-| Defer browser evidence to next milestone | Ships milestone faster | Evidence debt compounds (already spans v2/v3/v13) | Never for a verification milestone; only with accepted-residual record. |
-| Skip `check_ui_invariants.sh` | Saves a few minutes | Syntax/script-loading bugs reach browser matrix | Never — invariants gate is required before browser work. |
+| Hardcode balance values in engine | Faster single change | Scattered balance logic; risky retuning | Never — data seam is established |
+| Rewrite combat rules for balance | Perceived control over numbers | Breaks REQ-024 contract; invalidates combat tests | Never |
+| Skip `SaveSystem` migration tests | Saves testing time | Legacy save corruption; data loss | Never |
 
 ## Integration Gotchas
 
 | Integration | Common Mistake | Correct Approach |
 |-------------|----------------|------------------|
-| Chrome launch (`MYTHIKA_CHROME`) | Relying on default system Chrome that may not exist | Explicitly set `MYTHIKA_CHROME` to a verified Chrome/Chromium/Edge binary. |
-| Service worker validation | Validating while old SW controls the page | Clear/unregister SW before each validation run. |
-| Save mutation during walkthroughs | Writing to the player's real localStorage | Use a clean save fixture; reset between walkthroughs. |
+| `src/data/` ↔ `src/engine/combat.js` | Editing engine damage formula instead of data constants | Edit data constants; engine reads them as parameters |
+| `TourSystem` ↔ `combatScene.js` | Building new tutorial UI | Hook into `TourSystem.start('firstBattle')`; reuse existing combat UI |
+| Balance data ↔ `SaveSystem` | Adding new hero/enemy fields without migration | Keep field shapes consistent; test legacy save hydration |
 
 ## Performance Traps
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |------|----------|------------|----------------|
-| Unbounded per-frame allocation in walkthroughs | FPS drops on dense-map states | Use `R.reducedMotion()`, pre-allocated buffers (damage floaters, element bursts) | Mid-range phones; dense-map states. |
-| Service worker caching old assets | Version staleness persists across refreshes | Clear/unregister SW before validation | Every build change. |
+| Per-frame allocation in tutorial toasts | FPS drops during tutorial | Use `R.reducedMotion()`; pre-allocated toasts; zero per-frame allocation | Mid-range phones; tutorial sequences |
+| Unbounded FX in combat | Frame drops during enemy waves | Bounded particle buffers (existing 60-slot circular buffer) | Dense combat states |
 
 ## Security Mistakes
 
 | Mistake | Risk | Prevention |
 |---------|------|------------|
-| Re-introducing Firebase config/secrets | Cloud dependency reintroduced; offline contract broken | Grep-clean for Firebase after every change; `firebase-config.js` remains gitignored. |
-| Committing mutated localStorage saves | Save-compatibility regression | Never commit save files; reset fixture between walkthroughs. |
+| None specific | — | Balance tuning is offline/local; no network or auth surface |
 
 ## UX Pitfalls
 
 | Pitfall | User Impact | Better Approach |
 |---------|-------------|-----------------|
-| Reporting "feels smooth" without `?probe` | No contract-grade performance evidence | Capture FPS/timing via `?probe`; `&selftest` for input chain. |
-| Skipping reduced-motion check | Motion-sensitive users untested | Run each walkthrough with `R.reducedMotion()` on and off. |
+| First fight one-shots player OR is one-shot by player | No learning; combat feels meaningless | Scripted tutorial; enemies survive 2–3 hits |
+| Potions too expensive to use | Consumables hoarded; never used | Reduce potion cost or increase starting gold |
+| Level 2 after 2 kills | Power spike feels unearned | Flatten XP curve; require ~100 XP for level 2 |
 
 ## "Looks Done But Isn't" Checklist
 
-- [ ] **Node suite:** 647/0, 0 fail — verify before browser matrix.
-- [ ] **UI invariants:** `check_ui_invariants.sh` clean — syntax + script loading.
-- [ ] **Browser matrix:** all 3 profiles (desktop, phone, phone-land) clean via `verify_matrix.py --budget 6000`.
-- [ ] **Firebase/stale-version grep:** clean — no Firebase references, no `v1.0` version displays.
-- [ ] **Service worker:** cleared/unregistered before validation — no stale cache.
-- [ ] **Walkthrough evidence:** logged with `?probe`/`&selftest` numbers, not anecdote.
-- [ ] **Save state:** clean fixture; no mutated localStorage committed.
+- [ ] **Enemy retune:** Bandit/Rakshasa survive 2–3 hero hits; named boss not weaker than trash.
+- [ ] **Tutorial:** First battle teaches melee → Bleed → Guard → HP potion via TourSystem.
+- [ ] **Gold:** Early rewards 10–15g/kill or zone-clear bonus; Chain Mail affordable in first zone.
+- [ ] **XP:** ~100 XP for level 2; ~150 for level 3; per-kill XP 15–20 for zone-1 mobs.
+- [ ] **Node suite:** 647/0 + 0 fail after all balance changes.
+- [ ] **UI invariants:** `check_ui_invariants.sh` clean.
+- [ ] **Save compatibility:** Legacy/partial/malformed saves still hydrate; `SaveSystem` migration tests pass.
+- [ ] **Combat contract:** REQ-024 readability bands pass; `Combat.performAttack` unchanged.
 
 ## Recovery Strategies
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---------|---------------|----------------|
-| Stale SW serves old build | LOW | Unregister SW, hard-refresh, re-run matrix. |
-| Red Node suite blocks matrix | MEDIUM | Fix failing tests/invariants, re-run gate, then matrix. |
-| No Chrome binary available | HIGH | Install Chrome/Chromium/Edge, set `MYTHIKA_CHROME`, or defer evidence as accepted residual. |
-| Mutated save state | MEDIUM | Restore clean save fixture, re-run affected walkthroughs. |
+| Enemy HP too high (fights drag) | LOW | Reduce HP by 10–20%; re-test first 3 fights. |
+| Enemy HP too low (one-shot returns) | LOW | Increase HP by 10–20%; re-test. |
+| Gold still too low | LOW | Increase kill reward by 2–5g; re-test affordability. |
+| XP curve still too fast | LOW | Increase level-2 requirement by 25–50%; re-test level timing. |
+| Save migration breaks | MEDIUM | Revert data field shapes; re-run migration tests; restore from git. |
 
 ## Pitfall-to-Phase Mapping
 
 | Pitfall | Prevention Phase | Verification |
 |---------|------------------|--------------|
-| Stale service worker | Phase 72 | SW cleared/unregistered; matrix reports current build. |
-| Red Node suite before matrix | Phase 71 | `node --test` 647/0 + invariants clean before matrix. |
-| No Chrome for `MYTHIKA_CHROME` | Phase 72 | Binary verified; `--budget 6000` profiles complete. |
-| Save mutation during walkthroughs | Phase 74 | Clean fixture; localStorage reset between walkthroughs. |
-| Anecdotal FPS/reduced-motion claims | Phase 75 | `?probe` and `&selftest` numbers logged per walkthrough. |
+| One-shot early combat | Phase 76 | Bandit/Rakshasa survive 2–3 hits; manual play test. |
+| Gold economy constricted | Phase 77 | Chain Mail affordable in Aryavarta; potions used, not hoarded. |
+| Front-loaded XP curve | Phase 78 | Level 2 requires ~100 XP; level 3 ~150 XP; manual play test. |
+| Zone-progress HP inflation | Phase 79 | Max HP growth tied to zone completion; not partial progress. |
+| No combat tutorial | Phase 80 | First battle scripted via TourSystem; player uses skill/guard/potion. |
+| Enemy damage negligible | Phase 76 | Early hit is 5–10% of HP; ailments apply early. |
+| Combat contract broken | All phases | `node --test` 647/0; REQ-024 bands pass; `Combat.performAttack` unchanged. |
+| Save-shape corruption | All phases | `SaveSystem` migration tests pass; legacy saves hydrate. |
 
 ## Sources
 
-- `AGENTS.md` — Verification, Service-worker, Data and Integration Constraints sections.
-- `tools/verify_matrix.py`, `tools/check_ui_invariants.sh`.
-- `.planning/MILESTONES.md` v13.0 — accepted residual evidence debt precedent.
+- `.planning/Balance-And-Corrective.md` — balance issues B-1 through B-6 and correctives.
+- `AGENTS.md` — Verification, Data and Integration Constraints sections.
+- `src/data/heroes.js`, `src/data/enemies.js`, `src/data/items.js`, `src/data/classes.js` — balance data sources.
+- `src/engine/combat.js` — combat math authority.
 
 ---
-*Pitfalls research for: browser-evidence & verification*
+*Pitfalls research for: combat balance & early-game onboarding*
 *Researched: 2026-10-23*
