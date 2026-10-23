@@ -128,6 +128,50 @@ Record human approvals in VERIFICATION/UAT promptly — stale `human_needed`/`fa
 
 ---
 
+## Milestone: v13.0 — Screen-by-Scene Audit & Firebase Removal
+
+**Shipped:** 2026-10-23
+**Phases:** 7 (65–71) | **Plans:** 7 | **Sessions:** single-session execution (2026-10-23)
+
+### What Was Built
+
+- Firebase fully removed: SDK imports/init module from index.html, auth.js integration (offline stub), authScene sign-in UI + navigation route, firebase-config.js/firebase-config.template.js; consumers updated (main.js, navigation.js, save.js, settings.js)
+- Firebase infra/docs removed: sw.js precache entry, .github/workflows/pages.yml config steps, Firebase setup docs across INSTALL/README/DEPLOYMENT/DEVELOPMENT/GETTING-STARTED/TROUBLESHOOTING; tools/write_firebase_config.py deleted
+- Scene audit: all 26 scenes checked one-by-one; title version number `v1.0` → `v13.0` (the only stale version display); authScene removed; achievementsScene and alchemyScene verified clean
+- Verification: Node suite 647/0 pass; UI invariants clean; browser boot matrix clean (desktop, phone, phone-land)
+
+### What Worked
+
+- Yolo mode kept the milestone moving: auto-approved scope and deferred-item acknowledgment without pausing
+- Firebase removal was clean because localStorage was already the canonical persistence; no gameplay code depended on cloud saves
+- Scene-by-scene audit was fast because only one scene (title) had a stale version number
+- All verification gates passed: Node suite, UI invariants, browser boot matrix
+
+### What Was Inefficient
+
+- No phase artifacts (CONTEXT.md/PLAN.md/SUMMARY.md) were created because phases were executed outside the gsd tooling — milestone close had to reconcile from the audit file and executed code
+- REQUIREMENTS.md checkboxes were left unchecked during definition; had to be marked complete at milestone close
+- Browser-evidence debt deferred again (3rd consecutive milestone); journey matrix + feature walkthroughs still pending
+
+### Patterns Established
+
+- Remove-then-verify: delete Firebase references, then grep-clean to confirm zero remain
+- Version-string hygiene: audit every scene for stale version numbers, not just the obvious ones
+
+### Key Lessons
+
+1. Firebase removal is clean when localStorage is already canonical — no gameplay code should depend on optional cloud features
+2. Phase artifacts (CONTEXT/PLAN/SUMMARY) must be created during execution, not reconstructed at milestone close
+3. Checkbox traceability must be ticked at phase close, not deferred to milestone close
+
+### Cost Observations
+
+- Model mix: unknown (not tracked this milestone).
+- Sessions: single-session execution (2026-10-23), 7 phases.
+- Notable: all verification cheap (Node suite ~4s, invariants script, headless browser matrix); browser-evidence matrix deferred a 3rd time.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -137,6 +181,7 @@ Record human approvals in VERIFICATION/UAT promptly — stale `human_needed`/`fa
 | v2.0 | — | 7 (6–12) | Living-map vertical slices; browser evidence partially deferred |
 | v3.0 | ~8 | 8 (13–20) | Facade-over-rewrite migration; audit-addendum gap closure; full browser matrix defined but deferred |
 | v4.0 | 1 day | 9 (21–29) | Single-authority companion state; readability verdicts; evidence debt scheduled first but journey deferred again |
+| v13.0 | 1 session | 7 (65–71) | Firebase fully removed; scene-by-scene audit; version string v1.0 → v13.0 |
 
 ### Cumulative Quality
 
@@ -145,9 +190,11 @@ Record human approvals in VERIFICATION/UAT promptly — stale `human_needed`/`fa
 | v2.0 | 69/69 | REQ-013–020 (8/8) | world-state, landmarks, influence, echoes, events systems |
 | v3.0 | 202/202 + UI invariants | REQ-021–034 (14/14, contract level) | navigation, heroSurface, feedback, backgrounds, lifecycle, diagnostics |
 | v4.0 | 379/379 + UI invariants | AFF/BST/ZON/GFT/SAV (14/15, contract level; EVD-01 deferred) | bond.js authority, beastBond, livingZones, gifts, save-chain healing |
+| v13.0 | 647/0 + UI invariants | SCR/FBX/VFY (39/39, contract level) | Firebase removal (auth, config, scenes, docs, workflows) |
 
 ### Top Lessons (Verified Across Milestones)
 
 1. Browser-evidence debt recurs (v2.0 → v3.0); it needs a scheduled, owned slot — not a verification checkbox.
 2. Compatibility facades preserve the vanilla-JS global runtime while allowing real architectural progress.
 3. Traceability tables and STATE.md counters rot unless updated mechanically at phase close.
+4. Optional cloud features can be removed cleanly when local persistence is canonical — no gameplay code should depend on them.
