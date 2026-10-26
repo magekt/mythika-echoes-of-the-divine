@@ -1,5 +1,9 @@
 {
-  "_meta": { "updated_at": "2026-10-09T11:19:08Z", "source": "AGENTS.md + index.html + repo layout" },
+  "_meta": {
+    "updated_at": "2026-10-23T15:04:15.627Z",
+    "source": "AGENTS.md + index.html + repo layout",
+    "version": 2
+  },
   "runtime": {
     "language": "vanilla ES6 (classic scripts, no modules/bundler)",
     "rendering": "immediate-mode HTML5 Canvas 2D, logical ~400x720, DPR-aware scaling",
@@ -10,8 +14,16 @@
   "entrypoint": {
     "file": "index.html",
     "contract": "synchronous dependency-ordered classic script tags; no defer/async/modules/reorder",
-    "groups": ["engine", "data", "systems", "ui", "scenes", "boot(src/main.js)"],
-    "boot": "src/main.js registers scenes, guards missing globals, gInit starts rAF loop"
+    "groups": [
+      "engine",
+      "data",
+      "systems",
+      "ui",
+      "scenes",
+      "boot(src/main.js)"
+    ],
+    "boot": "src/main.js registers scenes, guards missing globals, gInit starts rAF loop",
+    "loadTracker": "window.__mythikaLoadTracker counts 105 units across engine/data/systems/ui/scenes/boot groups"
   },
   "test_verify": {
     "serve": "python3 -m http.server 3000",
@@ -24,5 +36,9 @@
     "focused": "node --check <file> && git diff --check",
     "diagnostics": "?probe (FPS/script timing), &selftest (input chain), Settings debug toggle"
   },
-  "constraints": ["no framework/bundler/backend", "preserve global API + script order", "touch-first, R.reducedMotion(), R.colors/fonts/radius"]
+  "constraints": [
+    "no framework/bundler/backend",
+    "preserve global API + script order",
+    "touch-first, R.reducedMotion(), R.colors/fonts/radius"
+  ]
 }

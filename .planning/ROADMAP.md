@@ -5,9 +5,7 @@
 - ✅ **v12.0 Visual Polish & Combat FX** — Phases 57–64 (shipped 2026-10-22)
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
-- ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23)
-
-## Phases
+- ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
 
 <details>
 <summary>✅ v12.0 Visual Polish & Combat FX (Phases 57–64) — SHIPPED 2026-10-22</summary>
@@ -43,17 +41,6 @@
 - [x] Phase 73: Firebase / Stale-Version Regression Guard (Depends on: 72) — grep-clean Firebase + no stale v1.0 version displays — completed 2026-10-23
 - [~] Phase 74: Deferred Feature Walkthroughs (Depends on: 72) — WALK-01–08 on clean save fixtures — contract-verified at Node level; detailed browser walkthroughs deferred as accepted residual evidence debt
 - [~] Phase 75: Mobile FPS / Dense-Map / Reduced-Motion (Depends on: 72) — ?probe/&selftest measurements + worker/cache activation evidence — fps probe 60fps ✓; detailed perf walkthroughs deferred as accepted residual evidence debt
-
-</details>
-
-<details>
-<summary>✅ v15.0 Combat Balance & Early-Game Onboarding (Phases 76–80) — SHIPPED 2026-10-23</summary>
-
-- [x] Phase 76: Enemy Retune & Combat Balance (Depends on: none) — CBT-01–06: Aryavarta enemies survive 2–3 hits; named boss not weaker than trash; Gandiva gated; meaningful early hit; ailments apply early — completed 2026-10-23
-- [x] Phase 77: Gold Economy & Early Item Costs (Depends on: 76) — GLD-01–03: gold rewards 10–15g/kill; potion cost 8–10g; guaranteed early equipment drop — completed 2026-10-23
-- [x] Phase 78: XP Curve & Leveling (Depends on: 76) — XP-01–04: ~100 XP level 2; ~150 level 3; per-kill XP 15–20 zone-1; 35+ XP bosses — completed 2026-10-23
-- [x] Phase 79: Zone-Progress Rewards (Depends on: 76) — ZPR-01–02: percentage-based HP + XP + gold; HP tied to zone completion — completed 2026-10-23
-- [x] Phase 80: First-Battle Tutorial (Depends on: 76) — TUT-01–06: TourSystem scripted tutorial: melee → Bleed → Guard → HP potion; progressive system unlock — completed 2026-10-23
 
 </details>
 

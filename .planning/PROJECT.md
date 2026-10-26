@@ -56,18 +56,33 @@ Accepted remaining evidence debt: v2.0 worker/cache activation, legacy-save boot
 
 **Validated requirements:** DMG-01 through DMG-10 (10/10). Final audit reports contract-level green (628/629 tests + UI invariants).
 
-## Current Milestone: v15.0 — Combat Balance & Early-Game Onboarding
+## Shipped Milestone v15.0 — Combat Balance & Early-Game Onboarding
 
-**Goal:** Rebalance early combat so it is not trivially one-sided, and add a scripted first-battle tutorial that teaches core combat systems (skills/ailments, Guard, HP potions, spirit beasts) — leaving early-zone play meaningful, tutorialized, and economically coherent while preserving save compatibility and the vanilla Canvas architecture.
+**Goal (achieved):** Rebalance early combat so it is not trivially one-sided, and add a scripted first-battle tutorial that teaches core combat systems (skills/ailments, Guard, HP potions, spirit beasts) — leaving early-zone play meaningful, tutorialized, and economically coherent while preserving save compatibility and the vanilla Canvas architecture.
 
-**Target features:**
-- Re-tune Aryavarta enemies (HP, damage, gold, XP) so the first 3–5 fights require skills/items/guard
-- Add a scripted first-battle tutorial teaching melee, Bleed skill, Guard, and HP potion use
-- Adjust gold rewards and early item costs so the first zone offers 1–2 meaningful equipment upgrades
-- Flatten level 1→2 XP so leveling feels earned
-- Replace flat +HP zone-progress rewards with percentage-based or completion-gated bonuses
+**Delivered:**
+- Enemy retune: Bandit hp 30→74, str 8→12; Rakshasa hp 55→70, str 12→14; Wolf hp 25→40, str 9→11; Snake hp 22→35, str 6→8; Wild Boar hp 50→65, str 11→13 — all survive 2+ hero melee hits
+- Gandiva base atk 12→8; full effectiveness (atk 12) only reached at weaponLvl 5+ via existing multiplier
+- `Progression.applyDifficulty()` floors zone multiplier at 1.0 for boss enemies; `createEnemyState()` no longer scales down below base when player level < minLvl
+- Early enemy hits deal 5–10% of player HP pool; ailments apply on basic attacks (15% proc chance)
+- Early combat gold rewards increased to 10–15g/kill (Bandit 12g, Wolf 10g, Snake 10g, Wild Boar 10g, Giant Spider 12g)
+- HP Potion cost reduced from 15g to 10g
+- Guaranteed equipment drop from first 2–3 kills in a zone (kill tracking via G.state.zoneKillCount)
+- xpForLevel(1) 40→100; xpForLevel(2) ~103→150
+- Zone-1 mob XP reduced to 15–20 (Bandit 30→15, Wolf 40→15, Snake 44→15, Wild Boar 36→15, Giant Spider 50→15)
+- Boss/mini-boss XP remains 35+ (Rakshasa 80, dragonEmerald 200, etc.)
+- Zone progress rewards changed from flat +HP per percent to percentage-based mix {hp: 0.5, xp: 3, gold: 2}
+- Completion rewards unchanged { hp: 12, str: 1, def: 1, gold: 35, karma: 1 } — HP only at zone completion (100%)
+- First-battle tutorial via TourSystem.start('firstBattle') with 9 steps: melee attack, Gandiva Shot/Bleed skill, Guard, HP potion use, plus progressive unlocks (skills fight 2, items fight 3, spirit beast fight 4)
+- Tutorial state tracking via G.state.tourSeen.tutorialStep and tutorialFlags; advance() checks required flags before advancing
 
-**Key context:** Preserve vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA architecture; save-compatible; Firebase fully removed; no new zones/element types; balance changes stay in data/tuning constants; no combat-rule rewrites; phase numbering continues from v14.0 (last phase 75 → v15.0 starts at phase 76).
+**Validated requirements:** CBT-01 through CBT-06, GLD-01–03, XP-01–04, ZPR-01–02, TUT-01–06 (21/21). Final audit reports contract-level green (692/692 tests + UI invariants).
+
+**Date:** 2026-10-23
+
+## Next Milestone Goals
+
+**TBD** — Next milestone goals will be defined via `/gsd-new-milestone` (questioning → research → requirements → roadmap cycle).
 
 ## Shipped Milestone v10.0 — Shared Library Foundations
 
@@ -252,4 +267,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-10-23 — Milestone v15.0 started (Combat Balance & Early-Game Onboarding)*
+*Last updated: 2026-10-23 — Milestone v15.0 complete (Combat Balance & Early-Game Onboarding)*
