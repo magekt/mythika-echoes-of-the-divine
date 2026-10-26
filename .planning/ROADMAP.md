@@ -6,7 +6,20 @@
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
+- 🔲 **v16.0 3D Rendering Integration** — Phases 81–85 (planning)
 
+<details>
+<summary>🔲 v16.0 3D Rendering Integration (Phases 81–85) — PLANNING</summary>
+
+- [ ] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
+- [ ] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering
+- [ ] Phase 83: 3D Rendering (Depends on: 81) — REN-01–05: zone walls/floor/ceiling; combat enemy sprites; 2D UI preserved; reduced-motion skip
+- [ ] Phase 84: Save Compatibility (Depends on: 81) — SAV-01–03: camera state in save; legacy saves load
+- [ ] Phase 85: Performance (Depends on: 81) — PERF-01–03: ?probe FPS ≥30 on phone; reduced-motion skip; sw.js precache
+
+</details>
+
+## Progress
 <details>
 <summary>✅ v12.0 Visual Polish & Combat FX (Phases 57–64) — SHIPPED 2026-10-22</summary>
 
@@ -72,6 +85,11 @@
 | 78 - XP Curve & Leveling | v15.0 | 1/1 | Complete | 2026-10-23 |
 | 79 - Zone-Progress Rewards | v15.0 | 1/1 | Complete | 2026-10-23 |
 | 80 - First-Battle Tutorial | v15.0 | 1/1 | Complete | 2026-10-23 |
+| 81 - TinyRayCaster Integration | v16.0 | 0/1 | Planning | — |
+| 82 - Browser Matrix | v16.0 | 0/1 | Planning | — |
+| 83 - 3D Rendering | v16.0 | 0/1 | Planning | — |
+| 84 - Save Compatibility | v16.0 | 0/1 | Planning | — |
+| 85 - Performance | v16.0 | 0/1 | Planning | — |
 
 ## Requirement Traceability
 
@@ -118,5 +136,23 @@
 | TUT-04 | 80 | First battle teaches HP potion use when low on health |
 | TUT-05 | 80 | Systems unlocked progressively (skills fight 2, items fight 3, spirit beast fight 4) with tutorial toasts |
 | TUT-06 | 80 | Tutorial does not break existing tour flow for non-first-battle cases |
+| STK-01 | 81 | TinyRayCaster added as single-file JS include in index.html (no npm, no ES modules) |
+| STK-02 | 81 | `src/engine/raycaster.js` adapter wraps TinyRayCaster API; game calls adapter, not TinyRayCaster directly |
+| STK-03 | 81 | TinyRayCaster renders to existing Canvas 2D context (no WebGL, no new canvas element) |
+| STK-04 | 81 | `src/engine/game.js` rAF loop calls raycaster render each frame (3D renders before 2D UI) |
+| MAT-01 | 82 | `tools/verify_matrix.py --budget 6000` desktop profile clean with 3D rendering |
+| MAT-02 | 82 | `tools/verify_matrix.py --budget 6000` phone profile clean with 3D rendering |
+| MAT-03 | 82 | `tools/verify_matrix.py --budget 6000` phone-land profile clean with 3D rendering |
+| REN-01 | 83 | `src/data/zones.js` defines zone geometry data (walls, floor, ceiling colors) for Aryavarta |
+| REN-02 | 83 | Aryavarta zone rendered in 3D (walls, floor, ceiling visible) |
+| REN-03 | 83 | CombatScene renders enemies as 3D sprites in 3D space |
+| REN-04 | 83 | 2D UI layer renders on top of 3D layer (all existing UI components visible) |
+| REN-05 | 83 | `R.reducedMotion()` skips 3D rendering (instant 2D fallback) |
+| SAV-01 | 84 | `G.state.camera` (x, y, angle, fov) added to save state |
+| SAV-02 | 84 | `SaveSystem.hydrate()` initializes camera defaults for legacy saves (no crash) |
+| SAV-03 | 84 | New saves include camera position; legacy v15.0 saves load without error |
+| PERF-01 | 85 | `?probe` FPS probe measures ≥ 30 FPS on phone profile with 3D rendering |
+| PERF-02 | 85 | `R.reducedMotion()` skips 3D rendering entirely (instant 2D fallback) |
+| PERF-03 | 85 | `sw.js` precache includes new `src/engine/raycaster.js` file |
 
-**Coverage:** 5 phases | 21 requirements mapped | All covered ✓
+**Coverage:** 5 phases | 20 requirements mapped | All covered ✓

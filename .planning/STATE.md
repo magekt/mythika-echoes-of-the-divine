@@ -1,36 +1,36 @@
 ---
 gsd_state_version: 1.0
-milestone: v15.0
-milestone_name: Combat Balance & Early-Game Onboarding
+milestone: v16.0
+milestone_name: 3D Rendering Integration
 status: planning
 last_updated: "2026-10-23T12:17:03.725Z"
-last_activity: 2026-10-23 — Milestone v15.0 complete (all 5 phases 76–80 executed)
+last_activity: 2026-10-23 — Milestone v16.0 created (3D Rendering Integration)
 progress:
   total_phases: 5
-  completed_phases: 5
+  completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 100
+  percent: 0
 ---
 
-# State: Mythika v15.0
+# State: Mythika v16.0
 
 ## Project Reference
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v15.0 — Combat Balance & Early-Game Onboarding (complete). All 5 phases (76–80) executed: enemy retune, gold economy, XP curve, zone-progress rewards, first-battle tutorial. Milestone ready for lifecycle (audit → complete → cleanup).
+**Current Focus**: v16.0 — 3D Rendering Integration (planning). Roadmap defined (Phases 81–85); next is Phase 81 — TinyRayCaster Integration.
 
-**Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D, localStorage, PWA. No frameworks, bundlers, WebGL, or ES modules. Firebase fully removed.
+**Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D with 3D raycasting overlay via TinyRayCaster; localStorage, PWA. No frameworks, bundlers, WebGL, ES modules. Firebase fully removed.
 
-**Constraints**: Zero per-frame allocation, R.reducedMotion() gating, save-compatible, no new element types, no new zone IDs, shake scoped to game loop only, no Firebase.
+**Constraints**: Zero per-frame allocation, R.reducedMotion() gating, save-compatible, no new zones/element types (v16.0 adds new tech stack but no new gameplay zones), shake scoped to game loop only, no Firebase.
 
 ## Current Position
 
-Phase: Milestone v15.0 complete — all 5 phases (76–80) executed and audited
-Plan: Milestone v15.0 audit PASSED — ready for /gsd-complete-milestone
-Status: Complete — audit PASSED, all 21 REQ-IDs verified
-Last activity: 2026-10-23 — All v15.0 phases executed and audited; audit PASSED with 21/21 requirements verified
+Phase: Roadmap defined (5 phases, Phase 81 next)
+Plan: Phase 81 — TinyRayCaster Integration
+Status: Planning
+Last activity: 2026-10-23 — Milestone v16.0 created (3D Rendering Integration)
 
 ## Performance Metrics
 
