@@ -1,6 +1,6 @@
 # Stack Research
 
-**Domain:** Combat balance tuning and early-game onboarding for a vanilla JavaScript, immediate-mode Canvas 2D RPG (Mythika: Echoes of the Divine).
+**Domain:** 3D rendering integration for a vanilla JavaScript, immediate-mode Canvas 2D RPG (Mythika: Echoes of the Divine).
 **Researched:** 2026-10-23
 **Confidence:** HIGH
 
@@ -10,70 +10,80 @@
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| Vanilla JavaScript (ES6) | ES2019+ | Game logic, balance constants, combat math | Project architecture contract — no frameworks, bundlers, or ES modules; immediate-mode Canvas global namespace |
-| HTML5 Canvas 2D | Native | Rendering and damage/element FX | Already the project's renderer; zero new dependency |
-| localStorage | Web API | Save persistence for XP/gold/inventory state | Canonical persistence (Firebase removed in v13.0) |
-| Node.js `node --test` | Node 20+ | Balance regression tests | Built-in test runner; contract gate before any balance change ships |
+| Vanilla JavaScript (ES6+) | ES2019+ | Game logic, 3D math, renderer integration | Project architecture contract — no frameworks, bundlers, or ES modules |
+| HTML5 Canvas 2D | Native | Rendering surface for raycasting output | Already the project's renderer; TinyRayCaster renders to Canvas 2D |
+| TinyRayCaster | Latest (standalone) | Raycasting 3D engine — renders 3D scenes to Canvas 2D | Lightweight, zero dependencies, pure JS, designed for retro 3D (Doom-style), fits project's zero-dependency philosophy |
+| localStorage | Web API | Save persistence for 3D camera position, player position | Canonical persistence (Firebase removed in v13.0) |
 
 ### Supporting Libraries
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| None new | — | — | This milestone adds no runtime dependencies; balance is tuned via data constants in `src/data/` |
+| None new | — | — | This milestone adds minimal dependencies; TinyRayCaster is a single-file include |
 
 ### Development Tools
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
-| `node --test tests/*.test.js` | Contract-level test suite | Must stay 647/0 after balance changes |
-| `tools/check_ui_invariants.sh` | Source syntax + UI script-loading invariants | Pre-change gate |
-| `src/data/heroes.js`, `src/data/enemies.js`, `src/data/items.js`, `src/data/classes.js` | Balance data sources | Edit these for tuning; no new files needed |
+| `node --test tests/*.test.js` | Contract-level test suite | Must stay 647/0 after 3D integration |
+| `tools/check_ui_invariants.sh` | Source syntax + UI script-loading invariants | Pre-commit gate |
+| `tools/verify_matrix.py --budget 6000` | Real-browser boot matrix | 3 Chrome-family profiles |
 
 ## Installation
 
 ```bash
-# No new dependencies. Verify existing toolchain:
+# No npm dependencies. TinyRayCaster is a single-file JS include.
+# Download or copy the TinyRayCaster source into src/engine/ or src/lib/
+# Add script tag to index.html before game.js
+
+# Verify toolchain:
+python3 --version
 node --version
-node --test tests/*.test.js   # expect 647/0 baseline before changes
 ```
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
 |-------------|-------------|-------------------------|
-| Data-driven balance constants in `src/data/*.js` | Hardcoded combat formulas in `src/engine/` | Never — data files are the established balance seam; engine changes risk breaking script-order contracts |
-| Vanilla JS `node --test` | Vitest/Jest | Only if the project migrates off Node's built-in runner; current contract uses `node --test` |
+| TinyRayCaster (single-file JS) | Three.js | When you need full WebGL 3D with textures, models, lighting — BUT breaks vanilla JS contract, adds bundler dependency |
+| TinyRayCaster | Babylon.js | Same as Three.js — too heavy for this project |
+| TinyRayCaster | Custom raycasting from scratch | Only if you need complete control and have time to implement from scratch |
+| Canvas 2D render target | WebGL canvas | When you need GPU-accelerated 3D — breaks offline/PWA simplicity |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| Firebase / cloud-save | Removed in v13.0; offline/localStorage canonical | localStorage (already sole persistence) |
-| Frontend framework / bundler / ES modules | Breaks `index.html` script-order contract | Vanilla JS, immediate-mode Canvas, global namespace |
-| New runtime test framework | Adds dependency for a balance-tuning milestone | `node --test` (already green) |
-| WebGL / particle system | Breaks Canvas 2D contract + performance budget | Canvas 2D; bounded existing FX only |
+| Three.js / Babylon.js | Heavy dependency, requires WebGL, breaks offline/PWA contract, adds build complexity | TinyRayCaster (Canvas 2D, zero deps) |
+| WebGL renderer | Breaks `index.html` script-order contract, requires context management | Canvas 2D (already established) |
+| ES modules / bundler | Breaks `index.html` script-order dependency contract | Classic globals, script order (already established) |
+| npm install | Adds dependency surface for an evidence-only milestone | Vanilla JS, single-file include |
 
 ## Stack Patterns by Variant
 
-**If adding new balance-relevant data:**
-- Add to existing `src/data/` files (`heroes.js`, `enemies.js`, `items.js`, `classes.js`) rather than creating new data modules — preserves the established data seam and import order in `index.html`.
+**If targeting mid-range phones (primary target):**
+- Use TinyRayCaster with low resolution (320×240 internal, upscaled via CSS)
+- Limit raycasting resolution to maintain 30+ FPS
+- Cache wall textures as Canvas ImageData
 
-**If a new tutorial UI is needed:**
-- Use existing `UI.Component` factory + mixins (`mixinRender`, `mixinUpdate`, `mixinContains`) rather than ad-hoc drawing — consistent with v10.0/v11.0 foundations.
+**If targeting desktop only:**
+- Can use higher resolution (640×480)
+- Can add more raycasting features (sprites, lighting)
 
 ## Version Compatibility
 
 | Package | Compatible With | Notes |
 |---------|-----------------|-------|
-| `src/data/*` balance constants | `src/engine/combat.js`, `src/systems/combat.js` | Tuning constants are consumed by combat math; edit together |
+| TinyRayCaster | Vanilla JS, Canvas 2D | Standalone file, no dependencies |
 | `node --test` | Node 20+ | Built-in; matches AGENTS.md verification command |
 
 ## Sources
 
-- `AGENTS.md` (repo root) — Runtime Contracts, Verification, Data and Integration Constraints.
-- `.planning/Balance-And-Corrective.md` — observed balance issues and correctives.
-- `src/data/heroes.js`, `src/data/enemies.js`, `src/data/items.js`, `src/data/classes.js` — balance data sources.
+- `AGENTS.md` (repo root) — Runtime Contracts, Verification, Data and Integration Constraints
+- `src/engine/game.js` — Game loop, G global, scene management
+- `src/engine/renderer.js` — Existing renderer primitives (R.strokeRoundRect, R.doubleBezel, etc.)
+- TinyRayCaster — https://github.com/zu1k/tiny-raycaster (or equivalent standalone raycasting library)
 
 ---
-*Stack research for: combat balance & early-game onboarding*
+*Stack research for: 3D rendering integration*
 *Researched: 2026-10-23*

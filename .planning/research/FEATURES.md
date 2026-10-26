@@ -1,6 +1,6 @@
 # Feature Research
 
-**Domain:** Combat balance tuning and early-game onboarding for a vanilla Canvas RPG.
+**Domain:** 3D rendering integration for a vanilla Canvas RPG.
 **Researched:** 2026-10-23
 **Confidence:** HIGH
 
@@ -10,84 +10,91 @@
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| First combat is winnable but not trivial | Players need to learn systems without being steamrolled or bored | MEDIUM | Balance Bandit/Rakshasa so they survive 2–3 hero hits |
-| Clear teaching of skills, ailments, Guard, potions | Combat depth (Bleed, Guard, reaction windows, beasts) exists but is invisible early | MEDIUM | Scripted first-battle tutorial via TourSystem |
-| Predictable gold/XP progression | Players can plan gear purchases and leveling | LOW | Tune gold rewards and XP curve in `src/data/enemies.js` |
-| Save-compatible balance changes | Existing saves must not break | LOW | Edit data constants only; no save-shape changes |
+| 3D rendering of game world | Users expect depth perception in modern games | HIGH | Core v16.0 deliverable |
+| Backward compatibility with 2D | Existing players expect game to still work | MEDIUM | 2D fallback mode required |
+| Save-compatible persistence | Existing saves must not break | LOW | 3D camera/position added to existing save schema |
+| No new dependencies beyond 3D lib | Users don't want complex installs | LOW | TinyRayCaster is single-file |
 
 ### Differentiators (Competitive Advantage)
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Mythology-themed combat tutorial (Bleed, Guard, beast skills) | Distinguishes Mythika from generic idle RPGs | MEDIUM | Reuse TourSystem + existing encounter UI |
-| Data-driven balance constants | Rapid retuning without code changes | LOW | `src/data/` files are the balance seam |
+| 3D dungeon/zones with depth | Differentiates from other 2D RPGs | HIGH | Core v16.0 feature |
+| 3D combat visuals | Combat feedback more visceral | MEDIUM | Damage floaters in 3D space |
+| Canvas 2D + 3D hybrid | Best of both worlds | MEDIUM | UI stays 2D, world renders 3D |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| New zones or enemies for early game | More content feels better | Breaks "no new zones" constraint; delays balance fixes | Re-tune existing Aryavarta enemies instead |
-| Combat-rule rewrite (new stats, new damage formula) | Perceived depth | Breaks stable combat math contract; invalidates existing tests | Tune constants in `src/data/`, not rules |
-| Gear shop / vendor | Deterministic gear progression | Adds UI + economy surface; out of scope | Guaranteed early equipment drops via loot |
+| Full WebGL 3D | Modern graphics | Breaks offline/PWA, adds bundler, complex | Stay with Canvas 2D + raycasting |
+| 3D models/assets | Rich visuals | Asset pipeline complexity, breaks vanilla JS | Procedural raycasting, no models |
+| Full 3D camera control | Player freedom | Complex UI, breaks touch-first design | Fixed camera angles per zone |
 
 ## Feature Dependencies
 
 ```
-Balance constants (src/data/*.js)
-    └──requires──> Combat math (src/engine/combat.js, src/systems/combat.js)
-                       └──requires──> Tutorial TourSystem (first-battle script)
+TinyRayCaster library (single file)
+    └──requires──> Canvas 2D context (already available)
+                       └──requires──> Game loop integration (src/engine/game.js)
 ```
 
 ### Dependency Notes
 
-- **Balance constants require combat math:** Enemy HP/damage and hero STR/DEF are consumed by combat; tune `src/data/` and combat together, then verify with `node --test`.
-- **Tutorial requires TourSystem:** `TourSystem.start('firstBattle')` already exists; the tutorial script must hook into it without breaking existing tour flow.
+- **TinyRayCaster requires Canvas 2D**: Already the project's renderer; no new rendering surface needed
+- **3D rendering requires game loop integration**: Must hook into `src/engine/game.js` rAF loop
+- **3D camera state must be savable**: Add to `src/systems/save.js` save/load cycle
 
 ## MVP Definition
 
 ### Launch With (v1)
 
-- [ ] Aryavarta enemies retuned (Bandit/Rakshasa survive 2–3 hits; named boss not weaker than trash)
-- [ ] First-battle tutorial scripted (melee → Bleed skill → Guard → HP potion)
-- [ ] Early gold rewards increased (10–15g/kill) or zone-clear gold bonus added
-- [ ] Level 1→2 XP raised (~100 XP); per-kill XP reduced to 15–20
-- [ ] Node suite 647/0 + UI invariants clean after changes
+- [ ] TinyRayCaster integrated as single-file dependency in `index.html`
+- [ ] 3D rendering of travelMap zones (walls, floor, ceiling)
+- [ ] 3D combat scene (enemies as sprites in 3D space)
+- [ ] 2D UI layer preserved (all existing UI components render on top)
+- [ ] Node suite 647/0 + UI invariants clean
+- [ ] Save-compatible (camera position saved in existing save format)
 
 ### Add After Validation (v1.x)
 
-- [ ] Guaranteed early equipment drop (first 2–3 kills)
-- [ ] Percentage-based zone-progress HP rewards (replace flat +HP)
-- [ ] Early enemy ailment frequency increased (teach Bleed/Stun/Burn management)
+- [ ] 3D character models (sprites in 3D space)
+- [ ] 3D lighting/shadows
+- [ ] 3D particle effects (element bursts in 3D)
+- [ ] Camera movement controls
 
 ### Future Consideration (v2+)
 
-- [ ] Gear shop / vendor UI
-- [ ] New early-game zones or enemy types
+- [ ] Full 3D world exploration (first-person movement)
+- [ ] WebGL renderer (if Canvas 2D proves insufficient)
+- [ ] 3D models/assets pipeline
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Enemy retune (Aryavarta) | HIGH | MEDIUM | P1 |
-| First-battle tutorial | HIGH | MEDIUM | P1 |
-| Gold reward increase | MEDIUM | LOW | P2 |
-| XP curve flattening | MEDIUM | LOW | P2 |
-| Zone-progress HP reward change | LOW | LOW | P3 |
-| Guaranteed early equipment drop | MEDIUM | MEDIUM | P3 |
+| TinyRayCaster integration | HIGH | HIGH | P1 |
+| 3D travelMap zones | HIGH | HIGH | P1 |
+| 3D combat scene | MEDIUM | MEDIUM | P2 |
+| 2D UI overlay preserved | HIGH | LOW | P1 |
+| Save compatibility | HIGH | LOW | P1 |
 
 ## Competitor Feature Analysis
 
 | Feature | Competitor A | Competitor B | Our Approach |
 |---------|--------------|--------------|--------------|
-| Tutorial combat | Scripted first fight | Unlocked gradually | Scripted first battle via TourSystem + existing encounter UI |
-| Balance transparency | Hidden formulas | Patch notes only | Data-driven constants in `src/data/` (editable, testable) |
+| 3D rendering | Full 3D (WebGL) | 2D only | Canvas 2D + raycasting (hybrid) |
+| Offline play | Yes | Yes | Yes (localStorage, no backend) |
+| No dependencies | Yes | No | Yes (single-file include) |
 
 ## Sources
 
-- `.planning/Balance-And-Corrective.md` — observed balance issues (B-1 through B-6) and correctives.
-- `src/data/heroes.js`, `src/data/enemies.js`, `src/data/items.js`, `src/data/classes.js` — balance data sources.
-- `AGENTS.md` — verification contract (Node suite, UI invariants).
+- `AGENTS.md` — Runtime Contracts, Verification, Data and Integration Constraints
+- `src/engine/game.js` — Game loop architecture
+- `src/engine/renderer.js` — Existing renderer primitives
+- `src/scenes/combatScene.js` — Combat rendering patterns
+- TinyRayCaster — https://github.com/zu1k/tiny-raycaster
 
 ---
-*Feature research for: combat balance & early-game onboarding*
+*Feature research for: 3D rendering integration*
 *Researched: 2026-10-23*

@@ -1,6 +1,6 @@
 # Architecture Research
 
-**Domain:** Combat balance tuning and early-game onboarding for a vanilla Canvas RPG.
+**Domain:** 3D rendering integration for a vanilla Canvas RPG.
 **Researched:** 2026-10-23
 **Confidence:** HIGH
 
@@ -9,171 +9,163 @@
 ### System Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Balance Data Layer (src/data/)               │
-├─────────────────────────────────────────────────────────────────┤
-│  heroes.js   enemies.js   items.js   classes.js                 │
-│  (STR/HP/DEF) (enemy HP/XP/gold) (item costs) (class bonuses)   │
-│  └─────────┴─────────┴─────────┴─────────┘                      │
-│                              │                                   │
-├─────────────────────────────────────────────────────────────────┤
-│                    Combat Math Layer                            │
-├─────────────────────────────────────────────────────────────────┤
-│  src/engine/combat.js  src/systems/combat.js                    │
-│  (performAttack, damage calc, ailments, reaction windows)       │
-│                              │                                   │
-├─────────────────────────────────────────────────────────────────┤
-│                    Tutorial Layer                               │
-├─────────────────────────────────────────────────────────────────┤
-│  TourSystem.start('firstBattle')  →  scripted tutorial steps    │
-│  (melee → Bleed skill → Guard → HP potion)                      │
-│                              │                                   │
-└─────────────────────────────────────────────────────────────────┘
-│  UI (immediate-mode Canvas)  SaveSystem (localStorage)          │
-│  R.colors/R.fonts/R.radius       SaveSystem.hydrate/migrate     │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                    Verification Contract Layer                      │
+├─────────────────────────────────────────────────────────────────────┤
+│  node --test   check_ui_invariants.sh   verify_matrix.py            │
+│  (647/0)       (syntax + UI invariants)   (3-profile browser)       │
+└─────────────────────────────────────────────────────────────────────┘
+                              │
+├─────────────────────────────────────────────────────────────────────┤
+│                    Game Runtime (vanilla Canvas + 3D overlay)       │
+├─────────────────────────────────────────────────────────────────────┤
+│  index.html  src/main.js  src/engine/game.js  src/systems/*         │
+│  (script order) (boot)    (G, rAF, gScene)  (save, combat, …)       │
+│  └──────────┬─────────────┬─────────────────┬─────────────────────┘
+│             │             │                 │
+│      ┌──────┴──────┐ ┌────┴────┐   ┌───────┴───────┐
+│      │ 2D UI Layer │ │ 3D Layer│   │  Save Layer   │
+│      │ (UI comps)  │ │(TinyRay)  │   │ (SaveSystem)  │
+│      └──────┬──────┘ └────┬────┘   └───────┬─────────┘
+│             │             │                 │
+└─────────────┴─────────────┴─────────────────┴─────────────────────┘
+│  localStorage / PWA (sole persistence; Firebase fully removed)      │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
 | Component | Responsibility | Typical Implementation |
 |-----------|----------------|------------------------|
-| `src/data/heroes.js` | Hero base stats (HP, STR, MAG, AGI, DEF), skills, ailments | Data constants; consumed by `createHeroState` |
-| `src/data/enemies.js` | Enemy base stats, XP, gold, minLvl, abilities | Data constants; consumed by `createEnemyState` |
-| `src/data/items.js` | Item costs, rarities, consumables | Data constants; consumed by `Economy` |
-| `src/data/classes.js` | Class start bonuses, elite class bonuses | Data constants; consumed by character creation |
-| `src/engine/combat.js` | Combat math: `performAttack`, damage, reaction windows | Authority for combat numbers; read-only consumers |
-| `TourSystem` | Guided tutorial flow | `TourSystem.start('firstBattle')`; steps with toasts |
-| `SaveSystem` | Save persistence/migration | `SaveSystem.hydrate()`; balance changes must not break saves |
+| `src/engine/game.js` | `G`, rAF loop, `gScene`, `Fade`, error recovery, global timing | Owns boot; integrates 3D render layer into rAF |
+| `src/engine/renderer.js` | `R.colors`, `R.fonts`, `R.radius`, renderer primitives | Existing renderer; 3D layer renders underneath UI |
+| `src/systems/save.js` | Save persistence, migrations, legacy normalization | Adds 3D camera/player position to save state |
+| `src/scenes/*` | Reusable immediate-mode Canvas components | 2D UI renders on top of 3D layer |
+| `TinyRayCaster` | 3D raycasting engine | Renders 3D world to Canvas 2D context |
+| TinyRayCaster adapter | Adapts TinyRayCaster to game loop | Converts game state to raycasting scene |
 
 ## Recommended Project Structure
 
 ```
 src/
-├── data/
-│   ├── heroes.js       # balance: hero stats, skills, ailments
-│   ├── enemies.js      # balance: enemy HP, STR, XP, gold, minLvl
-│   ├── items.js        # balance: item costs, rarities, consumables
-│   ├── classes.js      # balance: class start/elite bonuses
-│   └── ...             # existing data (untouched unless balance-related)
 ├── engine/
-│   ├── combat.js       # combat math authority (do not rewrite rules)
-│   └── game.js         # G, rAF loop, gScene (untouched)
-└── scenes/
-    └── combatScene.js  # combat UI (uses Combat authority; no rule changes)
-tests/
-└── *.test.js           # balance regression tests (647/0 baseline)
+│   ├── game.js           # G, rAF loop, gScene (add 3D render hook)
+│   ├── renderer.js       # R.colors, R.fonts, R.radius (add 3D render slot)
+│   └── raycaster.js      # NEW: TinyRayCaster adapter/wrapper
+├── systems/
+│   └── save.js           # Save persistence (add camera/position state)
+├── scenes/
+│   └── combatScene.js    # Combat UI (3D enemy sprites)
+│   └── zoneExploration.js # Zone exploration (3D world view)
+├── data/
+│   └── zones.js          # Zone data (add 3D wall/floor/ceiling defs)
+└── main.js               # Boot (add TinyRayCaster script tag)
 ```
 
 ### Structure Rationale
 
-- `src/data/**` is the single balance seam — all tuning happens here, not in engine code.
-- `src/engine/combat.js` owns combat math authority; scenes consume it read-only.
-- `TourSystem` owns tutorial flow; the first-battle script hooks into it.
-- Tests live in `tests/*.test.js` and must stay green (647/0) after any balance change.
+- `src/engine/raycaster.js`: Single point of integration for TinyRayCaster; adapts game state to raycasting scene
+- `src/data/zones.js`: 3D zone definitions (wall heights, floor colors, ceiling colors) — data-driven, not hardcoded
+- `src/systems/save.js`: 3D camera position saved as part of existing save state
+- 2D UI layer renders on top of 3D layer; no UI changes needed
 
 ## Architectural Patterns
 
-### Pattern 1: Data-Driven Balance (tuning seam)
+### Pattern 1: Layered Rendering (2D UI over 3D World)
 
-**What:** All combat-relevant numbers live in `src/data/*.js` as constants; engine code reads them at runtime.
+**What:** 3D world renders first (bottom layer), 2D UI renders on top (top layer). Both use Canvas 2D context.
 
-**When to use:** Any balance change (enemy HP, gold rewards, XP per kill, item costs).
+**When to use:** Whenever you need 3D world + 2D UI in the same Canvas.
 
-**Trade-offs:** Requires editing data + engine together; cannot tune at runtime without a reload. Prevents scattering balance logic across the codebase.
+**Trade-offs:** Canvas 2D is not hardware-accelerated; 3D rendering is CPU-bound. Must limit resolution and effect complexity.
 
-### Pattern 2: Combat Authority (read-only consumers)
+### Pattern 2: Data-Driven Zone Definitions
 
-**What:** `src/engine/combat.js` (`Combat.performAttack`, damage calculation, ailment application) is the single authority; `combatScene.js` and other scenes call it but never reimplement combat math.
+**What:** Zone geometry (walls, floor, ceiling) defined in data files, not hardcoded in render code.
 
-**When to use:** All combat damage/ailment/reaction logic.
+**When to use:** Any zone-based game with multiple distinct environments.
 
-**Trade-offs:** Centralizes combat rules; scenes cannot introduce ad-hoc damage formulas. Preserves the stable combat math contract (REQ-024).
+**Trade-offs:** More data files to maintain; easier to add new zones without code changes.
 
-### Pattern 3: Guided Tutorial via TourSystem
+### Pattern 3: Save-Compatible State Extension
 
-**What:** `TourSystem.start('firstBattle')` drives a sequence of scripted steps with toasts and UI hints; each step gates on player action.
+**What:** New state (3D camera position) added to existing save schema without breaking old saves.
 
-**When to use:** First-battle tutorial teaching melee, Bleed skill, Guard, HP potion.
+**When to use:** Any new feature that needs persistence but must not break existing saves.
 
-**Trade-offs:** Reuses existing tour infrastructure; must not break existing tour flow for non-first-battle cases.
+**Trade-offs:** Must handle missing fields gracefully in migration.
 
 ## Data Flow
 
-### Balance Change Flow
+### Render Flow
 
 ```
-[Edit src/data/enemies.js: enemy HP/damage/gold/XP]
+[Game Loop (rAF)]
     ↓
-[Edit src/data/heroes.js: hero STR/DEF if needed]
+[Update: game state, positions, AI]
     ↓
-[node --test tests/*.test.js] → 647/0 required
+[Render 3D: TinyRayCaster draws world to Canvas 2D]
     ↓
-[tools/check_ui_invariants.sh] → clean required
+[Render 2D: UI components draw on top]
     ↓
-[Manual play test: first battle feels meaningful, not one-shot]
-    ↓
-[Commit balance change]
+[Present: ctx.restore(), frame complete]
 ```
 
-### Tutorial Flow
+### Save Flow
 
 ```
-[New game → characterCreate → ashram → travelMap → zoneExploration]
+[Save triggered]
     ↓
-[TourSystem.start('firstBattle') on first combat entry]
+[Serialize: G.state including camera position]
     ↓
-[Step 1: Toast "Use Gandiva Shot (Bleed)" → player uses skill]
+[localStorage: write JSON]
     ↓
-[Step 2: Toast "Guard against the counter" → player guards]
-    ↓
-[Step 3: Toast "Use HP Potion when low" → player uses item]
-    ↓
-[Tutorial complete; normal combat resumes]
+[Load: hydrate including camera position]
 ```
 
 ### State Management
 
-- Save state remains in `src/systems/save.js` (localStorage); balance data changes must not alter save shape.
-- `R.reducedMotion()` respected across tutorial toasts and combat FX; no per-frame allocations.
+- Save state remains in `src/systems/save.js` (localStorage)
+- 3D camera position added to `G.state.camera` (x, y, angle, fov)
+- Save migration handles missing camera field gracefully
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
-|-------|--------------------------|
-| Single developer, local balance tuning | Edit `src/data/` constants; run `node --test` + manual play test |
-| Multiple balance iterations | Keep a `src/data/` diff; each change validated against 647/0 suite |
+|-------|-------------------------|
+| Single developer, local play | Edit `src/data/zones.js` directly; run `node --test` + manual play test |
+| Multiple balance iterations | Keep `src/data/` diff; each change validated against 647/0 suite |
 
 ### Scaling Priorities
 
-1. **First bottleneck:** Combat math contract — balance changes must not break `Combat.performAttack` or `REQ-024` readability bands.
-2. **Second bottleneck:** Save compatibility — balance data changes must not alter `SaveSystem` save shape.
+1. **First bottleneck:** Canvas 2D performance — raycasting is CPU-bound; may need resolution limits on phones
+2. **Second bottleneck:** Save compatibility — must test legacy saves with new camera field
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Hardcoding combat values in engine code
+### Anti-Pattern 1: Rewriting Canvas 2D to WebGL
 
-**What people do:** Putting enemy HP, damage multipliers, or XP values directly in `src/engine/combat.js` or `src/systems/combat.js`.
+**What people do:** Replace Canvas 2D with WebGL for 3D rendering.
 
-**Why it's wrong:** Scatters balance logic; makes retuning risky; breaks the data seam; engine changes are harder to test in isolation.
+**Why it's wrong:** Breaks `index.html` script-order contract, adds bundler dependency, breaks offline/PWA.
 
-**Do this instead:** Keep all balance numbers in `src/data/*.js`; engine code reads them as parameters.
+**Do this instead:** Canvas 2D + raycasting (TinyRayCaster renders to Canvas 2D context).
 
-### Anti-Pattern 2: Rewriting combat rules for balance
+### Anti-Pattern 2: Hand-rolling a 3D engine
 
-**What people do:** Changing `Combat.performAttack` damage formula, adding new stats, or altering combat flow to "fix" balance.
+**What people do:** Write custom 3D math, projection, rasterization from scratch.
 
-**Why it's wrong:** Breaks the stable combat math contract; invalidates existing combat tests (REQ-024 readability bands); high regression risk.
+**Why it's wrong:** High bug surface, hard to test, distracts from game logic.
 
-**Do this instead:** Tune constants in `src/data/`; keep combat rules unchanged.
+**Do this instead:** Use TinyRayCaster (proven, tested, single-file).
 
-### Anti-Pattern 3: Tutorial as separate UI layer
+### Anti-Pattern 3: 3D UI elements
 
-**What people do:** Building a new tutorial UI system instead of reusing `TourSystem`.
+**What people do:** Render UI buttons/text in 3D space.
 
-**Why it's wrong:** Adds dependency surface; duplicates existing tour infrastructure; inconsistent with v10.0/v11.0 UI.Component foundations.
+**Why it's wrong:** Hard to read, breaks touch-first design, accessibility issues.
 
-**Do this instead:** Hook the first-battle script into `TourSystem.start('firstBattle')`.
+**Do this instead:** 2D UI layer on top of 3D world (existing `UI.Component` factory).
 
 ## Integration Points
 
@@ -181,23 +173,24 @@ tests/
 
 | Service | Integration Pattern | Notes |
 |---------|---------------------|-------|
-| None | — | Firebase removed; offline/localStorage only; no network calls in balance tuning |
+| None | — | Firebase removed; offline/localStorage only |
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| `src/data/*.js` ↔ `src/engine/combat.js` | Data constants passed as parameters | Combat reads balance data; does not modify it |
-| `TourSystem` ↔ `combatScene.js` | Tutorial steps gate on combat events | Tutorial uses existing combat UI; no new drawing |
-| `SaveSystem` ↔ balance data | Save shape unaffected by balance constants | Balance changes must not alter save schema |
+| `src/engine/raycaster.js` ↔ TinyRayCaster | TinyRayCaster API | Adapter wraps TinyRayCaster API; game calls adapter, not TinyRayCaster directly |
+| `src/engine/game.js` ↔ `src/engine/raycaster.js` | Method calls | Game loop calls `raycaster.render()` each frame |
+| `src/data/zones.js` ↔ `src/engine/raycaster.js` | Data constants | Zone definitions consumed by raycaster adapter |
 
 ## Sources
 
-- `AGENTS.md` — Runtime Contracts, Verification, Data and Integration Constraints.
-- `.planning/Balance-And-Corrective.md` — balance correctives (B-1 through B-6).
-- `src/data/heroes.js`, `src/data/enemies.js`, `src/data/items.js`, `src/data/classes.js` — balance data sources.
-- `src/engine/combat.js` — combat math authority.
+- `AGENTS.md` — Runtime Contracts, Verification, Data and Integration Constraints
+- `src/engine/game.js` — Game loop architecture
+- `src/engine/renderer.js` — Existing renderer primitives
+- `src/systems/save.js` — Save persistence architecture
+- TinyRayCaster — https://github.com/zu1k/tiny-raycaster
 
 ---
-*Architecture research for: combat balance & early-game onboarding*
+*Architecture research for: 3D rendering integration*
 *Researched: 2026-10-23*
