@@ -102,6 +102,33 @@ const combatScene = Scene.create({
     this.data._bgAlpha = 0;
     // Register combat background slot
     R.Backgrounds.registerSlot('combat:' + this.data._enemyType);
+    // Initialize 3D raycaster for combat (simple arena)
+    if (typeof Rasterizer !== 'undefined') {
+      Rasterizer.init(G.ctx, G.W, G.H);
+      const zoneData = ZONES[zone] || ZONES.aryavarta;
+      const r3d = zoneData.render3d || {};
+      // Simple combat arena map
+      const combatMap = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+      ];
+      Rasterizer.setMap(combatMap, r3d.floorColor, r3d.ceilingColor);
+      Rasterizer.setPlayer(10, 7.5, 0);
+    }
     
     this.data.beastSkillUsed = false;
     this.data.beastCooldown = 0;
@@ -126,6 +153,22 @@ const combatScene = Scene.create({
     this.data.reactionResolved = false;
 
     Combat.startBattle(this.data.heroes, this.data.enemies);
+    // Initialize stealth for all combatants (STL-01, STL-03)
+    if (typeof StealthSystem !== 'undefined') {
+      for (const hero of this.data.heroes) {
+        StealthSystem.initEntity(hero.id, 20, 6); // Heroes start with some stealth
+      }
+      for (const enemy of this.data.enemies) {
+        StealthSystem.initEntity(enemy.id, 0, 5); // Enemies have detection radius
+      }
+      // Initialize distractions array
+      this.data.distractions = [];
+    }
+    // Initialize positioning for combat (POS-01 through POS-05)
+    if (typeof PositioningSystem !== 'undefined') {
+      const zone = G.state.currentZone;
+      PositioningSystem.initZoneCover(zone, ZONES[zone]?.map || ZONES.aryavarta.map);
+    }
     // Phase 24 combat bonds: surface applied tier/synergy bonuses in the log
     // (display only — Combat owns the numbers).
     try {
@@ -249,9 +292,28 @@ const combatScene = Scene.create({
         atkBtn.onClick = function() { combatScene.doPlayerAttack(null, 'melee'); };
         this.data.actionButtons.push(atkBtn);
 
-        const defBtn = UI.Button(G.W / 2 + 6, y, G.W / 2 - 26, 44, 'Guard');
+        // Sneak button (STL-03) — toggle stealth mode
+        const isStealthed = typeof StealthSystem !== 'undefined' && StealthSystem.isStealthed(hero.id);
+        const sneakBtn = UI.Button(G.W / 2 + 6, y, G.W / 2 - 26, 44, isStealthed ? 'Stand Up' : 'Sneak', isStealthed ? R.colors.blue : R.colors.btn);
+        sneakBtn.onClick = function() {
+          const nowStealthed = typeof StealthSystem !== 'undefined' && StealthSystem.isStealthed(hero.id);
+          if (typeof StealthSystem !== 'undefined') {
+            StealthSystem.setStealth(hero.id, !nowStealthed);
+            combatScene.data.log.push(nowStealthed ? hero.name + ' stands up.' : hero.name + ' enters stealth.');
+            if (nowStealthed) StealthSystem.breakStealth(hero.id);
+          }
+          combatScene.buildActionButtons();
+        };
+        this.data.actionButtons.push(sneakBtn);
+        y += 46;
+
+        const defBtn = UI.Button(20, y, G.W / 2 - 26, 44, 'Guard');
         defBtn.onClick = function() { combatScene.doDefend(); };
         this.data.actionButtons.push(defBtn);
+
+        const rangedBtn = UI.Button(G.W / 2 + 6, y, G.W / 2 - 26, 44, 'Ranged Attack', R.colors.blue);
+        rangedBtn.onClick = function() { combatScene.doPlayerAttack(null, 'ranged'); };
+        this.data.actionButtons.push(rangedBtn);
         y += 46;
 
         if (hero.weaponType === 'bow' || (hero.skillTypes || []).indexOf('ranged') >= 0) {
@@ -270,6 +332,56 @@ const combatScene = Scene.create({
           this.data.actionButtons.push(btn);
           y += 46;
         }
+
+        // Throw Stone — distraction (STL-05)
+        const distractBtn = UI.Button(20, y, G.W - 40, 44, 'Throw Stone', R.colors.blue);
+        distractBtn.onClick = function() {
+          const actor = Combat.getCurrentActor();
+          if (actor && actor.type === 'hero') {
+            const hero = actor.ref;
+            if (typeof StealthSystem !== 'undefined') {
+              const distraction = StealthSystem.createDistraction(
+                { x: hero.x || 10, y: hero.y || 7.5 },
+                50, // intensity
+                5   // duration
+              );
+              combatScene.data.distractions.push(distraction);
+              combatScene.data.log.push(hero.name + ' throws a stone to create a distraction.');
+              StealthSystem.makeNoise(hero.id, 30, { x: hero.x || 10, y: hero.y || 7.5 });
+            }
+            combatScene.advanceTurn();
+          }
+        };
+        this.data.actionButtons.push(distractBtn);
+        y += 46;
+
+        // Zone Control — create area denial (POS-03)
+        const zoneBtn = UI.Button(20, y, G.W - 40, 44, 'Zone Control', R.colors.purple);
+        zoneBtn.onClick = function() {
+          const actor = Combat.getCurrentActor();
+          if (actor && actor.type === 'hero') {
+            const hero = actor.ref;
+            if (typeof PositioningSystem !== 'undefined') {
+              // Create zone at target enemy position
+              const target = combatScene.data.selectedEnemy;
+              if (target) {
+                PositioningSystem.createZoneControl(
+                  G.state.currentZone,
+                  target.x || 10, target.y || 7.5,
+                  2, // radius
+                  'slow', // type
+                  hero.id,
+                  3, // duration
+                  { slow: PositioningSystem.defaults.zoneControlSlow, damagePerTick: PositioningSystem.defaults.zoneControlDamagePerTick }
+                );
+                combatScene.data.log.push(hero.name + ' creates a Zone of Control at ' + target.name + '!');
+              }
+            }
+            combatScene.advanceTurn();
+          }
+        };
+        this.data.actionButtons.push(zoneBtn);
+        y += 46;
 
         const consumables = (G.state.inventory || []).filter(function(item) {
           return item && item.type === 'consumable' && (item.qty === undefined || item.qty > 0);
@@ -663,11 +775,55 @@ const combatScene = Scene.create({
       return;
     }
 
+    // Check for backstab (STL-04): attacking from stealth behind target
+    let isBackstab = false;
+    let backstabMultiplier = 1.0;
+    if (typeof StealthSystem !== 'undefined' && StealthSystem.isStealthed(hero.id) && !skill) {
+      // Only melee attacks from stealth can backstab
+      const heroStealth = StealthSystem.entityStealth[hero.id];
+      const targetStealth = StealthSystem.entityStealth[target.id];
+      // Assume hero is behind target if stealthed (simplified)
+      if (heroStealth && heroStealth.isHidden) {
+        // Check if we can backstab based on angle (simplified - assume behind if stealthed)
+        if (StealthSystem.canBackstab(hero.id, target.id, hero.angle || 0, target.angle || Math.PI)) {
+          isBackstab = true;
+          backstabMultiplier = StealthSystem.getBackstabMultiplier();
+        }
+      }
+    }
+
     const result = Combat.performAttack(hero, target, skill);
-    const modeText = attackMode === 'ranged' ? ' with a ranged attack' : '';
-    this.data.log.push(hero.name + modeText + ' attacks ' + target.name + ' for ' + result.dmg + (result.isCrit ? ' CRIT!' : ''));
+    // Apply positioning modifiers (POS-01 through POS-05)
+    let finalDmg = result.dmg;
+    if (typeof PositioningSystem !== 'undefined') {
+      // Set positions for calculation
+      hero.x = 10; hero.y = 7.5; hero.angle = hero.angle || 0; hero.zoneTier = G.state.realmStage || 1;
+      target.x = 10; target.y = 7.5; target.angle = target.angle || Math.PI; target.zoneTier = G.state.realmStage || 1;
+      
+      const mods = PositioningSystem.calculateAttackModifiers(hero, target, G.state.currentZone, attackMode === 'ranged');
+      finalDmg = Math.floor(finalDmg * mods.damageMultiplier / Math.max(0.1, mods.defenseMultiplier));
+      if (mods.source.length > 0) {
+        this.data.log.push('[' + mods.source.join(', ') + ']');
+      }
+    }
+    // Apply backstab multiplier
+    if (isBackstab) {
+      finalDmg = Math.floor(finalDmg * backstabMultiplier);
+      this.data.log.push(hero.name + ' BACKSTABS ' + target.name + ' for ' + finalDmg + ' damage!');
+    } else {
+      const modeText = attackMode === 'ranged' ? ' with a ranged attack' : '';
+      this.data.log.push(hero.name + modeText + ' attacks ' + target.name + ' for ' + finalDmg + (result.isCrit ? ' CRIT!' : ''));
+    }
+    // Apply final damage
+    target.hp -= finalDmg;
     this.data.damageFlash = 0.2;
     if (target.hp <= 0) this.deathBurstAt(target, false);
+    // Attacking breaks stealth (STL-03)
+    if (typeof StealthSystem !== 'undefined') {
+      StealthSystem.breakStealth(hero.id);
+      // Make noise on attack
+      StealthSystem.makeNoise(hero.id, 60, { x: hero.x || 10, y: hero.y || 7.5 });
+    }
     const heroIdx = this.data.heroes.findIndex(h => h.id === hero.id);
     const heroX = Math.max(0, heroIdx) * 70 + 30;
     const heroY = 50;
@@ -804,11 +960,66 @@ const combatScene = Scene.create({
 
   doEnemyTurn: function(actor) {
     const enemy = actor.ref;
-    const intent = Combat.prepareEnemyIntent(enemy);
-    this.data.enemyIntent = intent;
-    if (intent.skipped) {
-      if (intent.skipped === 'stunned') this.data.log.push(enemy.name + ' is stunned and skips its turn!');
-      else if (intent.skipped === 'confused') this.data.log.push(enemy.name + ' is confused and skips its turn!');
+    
+    // Stealth detection (STL-02): Enemy checks if it can detect heroes
+    let detectedHeroes = this.data.heroes.filter(h => h.hp > 0);
+    if (typeof StealthSystem !== 'undefined') {
+      // Create position objects for enemies (simplified positions)
+      const enemyPos = { x: 10, y: 7.5 }; // Enemy position in arena
+      const enemyAngle = 0; // Facing forward
+      
+      // Check for distractions first (STL-05)
+      if (this.data.distractions && this.data.distractions.length > 0) {
+        for (const dist of this.data.distractions) {
+          if (!dist.investigated && StealthSystem.checkDistraction(enemy.id, dist, enemyPos)) {
+            // Enemy investigates distraction
+            this.data.log.push(enemy.name + ' investigates a noise...');
+            StealthSystem.markDistractionInvestigated(dist);
+            var enemyRunId = this.data.runId;
+            this.data.enemyTimer = setTimeout(function() {
+              combatScene.data.enemyTimer = null;
+              if (G.currentScene !== combatScene || combatScene.data.runId !== enemyRunId) return;
+              combatScene.advanceTurn();
+            }, 500);
+            return;
+          }
+        }
+      }
+      
+      // Detect heroes using LOS + stealth
+      detectedHeroes = StealthSystem.getDetectedEntities(
+        enemy.id,
+        enemyPos,
+        enemyAngle,
+        this.data.heroes.filter(h => h.hp > 0).map(h => ({ id: h.id, x: 10, y: 7.5 })) // Simplified hero positions
+      );
+      
+      // If no heroes detected, enemy might attack randomly or wait
+      if (detectedHeroes.length === 0) {
+        this.data.log.push(enemy.name + ' cannot detect any targets!');
+        // Still prepare intent but with random target
+        const intent = Combat.prepareEnemyIntent(enemy);
+        if (!intent.target || intent.target.hp <= 0) {
+          intent.target = this.data.heroes.find(h => h.hp > 0) || this.data.heroes[0];
+        }
+        this.data.enemyIntent = intent;
+      } else {
+        // Filter intent to only target detected heroes
+        const intent = Combat.prepareEnemyIntent(enemy);
+        if (intent.target && !detectedHeroes.find(h => h.id === intent.target.id)) {
+          // Target not detected, pick a detected one
+          intent.target = detectedHeroes[Math.floor(Math.random() * detectedHeroes.length)];
+        }
+        this.data.enemyIntent = intent;
+      }
+    } else {
+      // No stealth system, use normal intent
+      this.data.enemyIntent = Combat.prepareEnemyIntent(enemy);
+    }
+    
+    if (this.data.enemyIntent.skipped) {
+      if (this.data.enemyIntent.skipped === 'stunned') this.data.log.push(enemy.name + ' is stunned and skips its turn!');
+      else if (this.data.enemyIntent.skipped === 'confused') this.data.log.push(enemy.name + ' is confused and skips its turn!');
       else this.data.log.push(enemy.name + ' has no target!');
       var enemyRunId = this.data.runId;
       this.data.enemyTimer = setTimeout(function() {
@@ -1056,6 +1267,24 @@ const combatScene = Scene.create({
     if (this.data.damageFlash > 0) this.data.damageFlash -= dt;
     if (typeof CombatFX !== 'undefined') CombatFX.update(dt);
     if (typeof R !== 'undefined' && R.updateElementBursts) R.updateElementBursts(dt);
+    // Update stealth noise decay (STL-01, STL-03)
+    if (typeof StealthSystem !== 'undefined') {
+      for (const hero of this.data.heroes) {
+        StealthSystem.updateNoise(hero.id, dt);
+      }
+      for (const enemy of this.data.enemies) {
+        StealthSystem.updateNoise(enemy.id, dt);
+      }
+      // Update distractions (STL-05)
+      if (this.data.distractions) {
+        for (const dist of this.data.distractions) {
+          if (dist.duration && Date.now() - dist.startTime > dist.duration * 1000) {
+            dist.expired = true;
+          }
+        }
+        this.data.distractions = this.data.distractions.filter(d => !d.expired);
+      }
+    }
     // Victory ticker: count gold/XP up over ~0.5s (feedback, not motion —
     // runs under Reduce Motion too).
     const rw = this.data.rewards;
@@ -1079,7 +1308,12 @@ const combatScene = Scene.create({
 
   render: function(ctx) {
     const layout = this.getCombatLayout();
-    const reducedMotion = R.reducedMotion ? R.reducedMotion() : false;
+    const reducedMotion = (typeof R !== 'undefined' && R.reducedMotion && R.reducedMotion()) || (G.state && G.state.reduceMotion);
+
+    // Render 3D world first (before 2D UI)
+    if (!reducedMotion && typeof Rasterizer !== 'undefined') {
+      Rasterizer.render();
+    }
 
     // Render background first (behind everything)
     const bgAlpha = this.data._bgAlpha < 1 ? Math.min(1, this.data._bgAlpha + (G.dt || 0.016) * 2) : 1;

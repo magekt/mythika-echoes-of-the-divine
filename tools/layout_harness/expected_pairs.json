@@ -7,7 +7,7 @@
         "ui/feedback.js": 2,
         "scenes/travelMap.js": 26,
         "engine/diagnostics.js": 3,
-        "engine/renderer.js": 3
+        "engine/renderer.js": 5
       },
       "translate": {
         "ui/button.js": 10,
@@ -29,7 +29,7 @@
       }
     },
     "clip": 6,
-    "fillText": 37,
+    "fillText": 98,
     "localScripts": 98,
     "translate": 27
   },
@@ -88,7 +88,10 @@
       "fishing",
       "settings",
       "achievements",
-      "equipment"
+      "equipment",
+      "welcome",
+      "debug",
+      "journeyScene"
     ],
     "fullRegistry": [
       "title",

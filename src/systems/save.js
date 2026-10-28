@@ -86,6 +86,10 @@ SaveSystem.migrate = function() {
   } else {
     G.state.world = G.createDefaultState().world;
   }
+  // Camera state for 3D rendering (Phase 84)
+  if (!G.state.camera || typeof G.state.camera !== 'object' || Array.isArray(G.state.camera)) {
+    G.state.camera = { x: 1.5, y: 1.5, angle: 0, fov: Math.PI / 3 };
+  }
   if (typeof BondSystem !== 'undefined' && BondSystem && typeof BondSystem.normalize === 'function') {
     G.state.affinity = BondSystem.normalize(G.state.affinity);
   } else {

@@ -458,6 +458,8 @@ function gLoopFrame(time) {
   G.ctx.save();
   G.ctx.translate(R.shakeX, R.shakeY);
   drawBackground();
+  // 3D world rendering (Phase 81)
+  if (typeof Rasterizer !== 'undefined') Rasterizer.render();
   if (G.currentScene && G.currentScene.render) G.currentScene.render(G.ctx);
   G.ctx.restore();
   R.renderProjectiles(G.ctx);

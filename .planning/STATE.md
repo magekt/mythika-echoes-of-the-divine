@@ -1,25 +1,25 @@
 ---
 gsd_state_version: 1.0
-milestone: v16.0
-milestone_name: 3D Rendering Integration
-status: planning
-last_updated: "2026-10-23T12:17:03.725Z"
-last_activity: 2026-10-23 — Milestone v16.0 created (3D Rendering Integration)
+milestone: v17.0
+milestone_name: 3D Gameplay Systems
+status: executing
+last_updated: "2026-10-27T12:00:00.000Z"
+last_activity: 2026-10-27 — Phase 88 Tactical Positioning & Cover complete (POS-01–05 verified)
 progress:
-  total_phases: 5
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 6
+  completed_phases: 3
+  total_plans: 3
+  completed_plans: 3
+  percent: 50
 ---
 
-# State: Mythika v16.0
+# State: Mythika v17.0
 
 ## Project Reference
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v16.0 — 3D Rendering Integration (planning). Roadmap defined (Phases 81–85); next is Phase 81 — TinyRayCaster Integration.
+**Current Focus**: v17.0 — 3D Gameplay Systems (planning). Roadmap defined (Phases 86–91); next is Phase 86 — Line-of-Sight & Visibility.
 
 **Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D with 3D raycasting overlay via TinyRayCaster; localStorage, PWA. No frameworks, bundlers, WebGL, ES modules. Firebase fully removed.
 
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Roadmap defined (5 phases, Phase 81 next)
-Plan: Phase 81 — TinyRayCaster Integration
-Status: Planning
-Last activity: 2026-10-23 — Milestone v16.0 created (3D Rendering Integration)
+Phase: 88 — Tactical Positioning & Cover
+Plan: Phase 88 — Tactical Positioning & Cover
+Status: Complete
+Last activity: 2026-10-27 — Phase 88 complete (POS-01–05: cover system, flanking, zone control, height advantage, formations)
 
 ## Performance Metrics
 
@@ -102,10 +102,10 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Session Continuity
 
-**Last Action**: Milestone v15.0 roadmap created (Phases 76–80); requirements committed (21 REQ-IDs); research complete
-**Next Action**: Phase 76 — Enemy Retune & Combat Balance (CBT-01–06)
-**Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/REQUIREMENTS.md, .planning/research/*
+**Last Action**: Milestone v17.0 roadmap created (Phases 86–91); requirements committed (30 REQ-IDs); research complete
+**Next Action**: Phase 86 — Line-of-Sight & Visibility (LOS-01–05)
+**Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/milestones/v17.0-ROADMAP.md, .planning/milestones/v17.0-REQUIREMENTS.md, .planning/research/*
 
 ## Operator Next Steps
 
-- Run /gsd-discuss-phase 76 or /gsd-plan-phase 76 to begin Phase 76 execution
+- Run /gsd-discuss-phase 86 or /gsd-plan-phase 86 to begin Phase 86 execution

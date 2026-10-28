@@ -6,16 +6,29 @@
 - ✅ **v13.0 Screen-by-Scene Audit & Firebase Removal** — Phases 65–71 (shipped 2026-10-23)
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
-- 🔲 **v16.0 3D Rendering Integration** — Phases 81–85 (planning)
+- ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
+- 🔲 **v17.0 3D Gameplay Systems** — Phases 86–91 (planning)
 
 <details>
-<summary>🔲 v16.0 3D Rendering Integration (Phases 81–85) — PLANNING</summary>
+<summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>
 
-- [ ] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
-- [ ] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering
-- [ ] Phase 83: 3D Rendering (Depends on: 81) — REN-01–05: zone walls/floor/ceiling; combat enemy sprites; 2D UI preserved; reduced-motion skip
-- [ ] Phase 84: Save Compatibility (Depends on: 81) — SAV-01–03: camera state in save; legacy saves load
-- [ ] Phase 85: Performance (Depends on: 81) — PERF-01–03: ?probe FPS ≥30 on phone; reduced-motion skip; sw.js precache
+- [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
+- [x] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering
+- [x] Phase 83: 3D Rendering (Depends on: 81) — REN-01–05: zone walls/floor/ceiling; combat enemy sprites; 2D UI preserved; reduced-motion skip
+- [x] Phase 84: Save Compatibility (Depends on: 81) — SAV-01–03: camera state in save; legacy saves load
+- [x] Phase 85: Performance (Depends on: 81) — PERF-01–03: ?probe FPS ≥30 on phone; reduced-motion skip; sw.js precache
+
+</details>
+
+<details>
+<summary>🔲 v17.0 3D Gameplay Systems (Phases 86–91) — PLANNING</summary>
+
+- [x] Phase 86: Line-of-Sight & Visibility (Depends on: 83) — LOS-01–05: raycast API, LOS boolean, vision cone, fog of war, dynamic lighting
+- [x] Phase 87: Stealth & Detection (Depends on: 86) — STL-01–05: stealth system, enemy detection, player stealth, backstab, distractions
+- [x] Phase 88: Tactical Positioning & Cover (Depends on: 86) — POS-01–05: cover system, flanking, zone control, height advantage, formations
+- [ ] Phase 89: Enemy AI with 3D Awareness (Depends on: 86, 87) — AI-01–05: behavior tree, ranged/melee tactics, boss phases, group coordination, morale
+- [ ] Phase 90: Enhanced Zone Maps (Depends on: 83) — MAP-01–05: procedural generation, boss arenas, zone themes, interactive elements, minimap
+- [ ] Phase 91: Integration & Polish (Depends on: 86, 87, 88, 89, 90) — INT-01–05: all systems wired, combatScene integration, zoneExploration integration, performance, browser matrix
 
 </details>
 
@@ -85,11 +98,17 @@
 | 78 - XP Curve & Leveling | v15.0 | 1/1 | Complete | 2026-10-23 |
 | 79 - Zone-Progress Rewards | v15.0 | 1/1 | Complete | 2026-10-23 |
 | 80 - First-Battle Tutorial | v15.0 | 1/1 | Complete | 2026-10-23 |
-| 81 - TinyRayCaster Integration | v16.0 | 0/1 | Planning | — |
-| 82 - Browser Matrix | v16.0 | 0/1 | Planning | — |
-| 83 - 3D Rendering | v16.0 | 0/1 | Planning | — |
-| 84 - Save Compatibility | v16.0 | 0/1 | Planning | — |
-| 85 - Performance | v16.0 | 0/1 | Planning | — |
+| 81 - TinyRayCaster Integration | v16.0 | 1/1 | Complete | 2026-10-27 |
+| 82 - Browser Matrix | v16.0 | 1/1 | Complete | 2026-10-27 |
+| 83 - 3D Rendering | v16.0 | 1/1 | Complete | 2026-10-27 |
+| 84 - Save Compatibility | v16.0 | 1/1 | Complete | 2026-10-27 |
+| 85 - Performance | v16.0 | 1/1 | Complete | 2026-10-27 |
+| 86 - Line-of-Sight & Visibility | v17.0 | 1/1 | Complete | 2026-10-27 |
+| 87 - Stealth & Detection | v17.0 | 1/1 | Complete | 2026-10-27 |
+| 88 - Tactical Positioning & Cover | v17.0 | 1/1 | Complete | 2026-10-27 |
+| 89 - Enemy AI with 3D Awareness | v17.0 | 0/1 | Planning | — |
+| 90 - Enhanced Zone Maps | v17.0 | 0/1 | Planning | — |
+| 91 - Integration & Polish | v17.0 | 0/1 | Planning | — |
 
 ## Requirement Traceability
 
@@ -154,5 +173,35 @@
 | PERF-01 | 85 | `?probe` FPS probe measures ≥ 30 FPS on phone profile with 3D rendering |
 | PERF-02 | 85 | `R.reducedMotion()` skips 3D rendering entirely (instant 2D fallback) |
 | PERF-03 | 85 | `sw.js` precache includes new `src/engine/raycaster.js` file |
+| LOS-01 | 86 | `Rasterizer.castRay(origin, angle, maxDist)` returns first wall hit with distance |
+| LOS-02 | 86 | `Rasterizer.hasLineOfSight(fromX, fromY, toX, toY)` boolean LOS check |
+| LOS-03 | 86 | Vision cone rendering on minimap (reduced-motion gated) |
+| LOS-04 | 86 | Fog of war — unexplored cells hidden, revealed by vision cone + LOS |
+| LOS-05 | 86 | Dynamic lighting — walls cast shadows from light sources |
+| STL-01 | 87 | `StealthSystem` module — hidden/visible state, detection radius, noise |
+| STL-02 | 87 | Enemy detection via LOS + distance + stealth level |
+| STL-03 | 87 | Player stealth — crouch/sneak mode, breaks on attack |
+| STL-04 | 87 | Backstab/critical from behind while hidden |
+| STL-05 | 87 | Distraction mechanics — throwable noise makers |
+| POS-01 | 88 | Cover system — wall cells provide half/full cover, ranged penalty |
+| POS-02 | 88 | Flanking — melee bonus from side/rear relative to target facing |
+| POS-03 | 88 | Zone control — skills create AoE zones impeding movement |
+| POS-04 | 88 | Height advantage — simulated via zone tier (future: multi-level) |
+| POS-05 | 88 | Formation bonuses — adjacent party members gain defensive bonuses |
+| AI-01 | 89 | `EnemyAI` behavior tree using LOS: patrol → investigate → chase → attack |
+| AI-02 | 89 | Ranged enemies seek cover; melee enemies flank |
+| AI-03 | 89 | Boss AI phases using 3D arena geometry |
+| AI-04 | 89 | Group coordination — shared detection, surround player |
+| AI-05 | 89 | Morale/flee — low HP enemies retreat to nearest exit |
+| MAP-01 | 90 | `MapGenerator` — procedural dungeons (rooms + corridors, connected) |
+| MAP-02 | 90 | Hand-crafted boss arena maps in `zones.js` |
+| MAP-03 | 90 | Map themes per zone (plains, forest, mountain, etc.) |
+| MAP-04 | 90 | Interactive elements — doors, destructible walls, teleporters |
+| MAP-05 | 90 | Minimap — explored area, enemy blips, player facing |
+| INT-01 | 91 | All systems wired in combatScene & zoneExploration |
+| INT-02 | 91 | CombatScene uses LOS/Stealth/Cover/AI in encounters |
+| INT-03 | 91 | ZoneExploration uses FogOfWar/Minimap/MapGenerator |
+| INT-04 | 91 | Performance — ?probe FPS ≥30 on phone with all systems |
+| INT-05 | 91 | Browser matrix — 3 profiles clean with all systems active |
 
-**Coverage:** 5 phases | 20 requirements mapped | All covered ✓
+**Coverage:** 11 phases | 50 requirements mapped | All covered ✓

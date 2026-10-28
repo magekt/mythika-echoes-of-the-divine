@@ -57,6 +57,30 @@ const zoneExplorationScene = Scene.create({
     this.data._bgAlpha = 0;
     // Register zone background slot
     R.Backgrounds.registerSlot('zone:' + this.data.zoneId);
+    // Initialize 3D raycaster for this zone
+    if (typeof Rasterizer !== 'undefined' && this.data.zone.map) {
+      Rasterizer.init(G.ctx, G.W, G.H);
+      const r3d = this.data.zone.render3d || {};
+      Rasterizer.setMap(this.data.zone.map, r3d.floorColor, r3d.ceilingColor);
+      // Set player position in center of map
+      const mapW = this.data.zone.map[0].length;
+      const mapH = this.data.zone.map.length;
+      Rasterizer.setPlayer(mapW / 2, mapH / 2, 0);
+    }
+    // Initialize fog of war (LOS-04)
+    if (typeof FogOfWar !== 'undefined' && this.data.zone.map) {
+      const mapW = this.data.zone.map[0].length;
+      const mapH = this.data.zone.map.length;
+      FogOfWar.init(this.data.zoneId, mapW, mapH);
+      // Restore explored state from save if available
+      if (G.state.fogOfWar && G.state.fogOfWar[this.data.zoneId]) {
+        FogOfWar.deserialize(G.state.fogOfWar);
+      }
+    }
+    // Initialize positioning cover data (POS-01)
+    if (typeof PositioningSystem !== 'undefined' && this.data.zone.map) {
+      PositioningSystem.initZoneCover(this.data.zoneId, this.data.zone.map);
+    }
     this.buildButtons();
   },
 
@@ -333,6 +357,24 @@ const zoneExplorationScene = Scene.create({
         this.data.totalEncounterTimer = this.data.encounterTimer;
       }
     }
+    // Sync camera from 3D raycaster to save state
+    if (typeof Rasterizer !== 'undefined' && Rasterizer.getPlayer) {
+      const p = Rasterizer.getPlayer();
+      if (G.state.camera) {
+        G.state.camera.x = p.x;
+        G.state.camera.y = p.y;
+        G.state.camera.angle = p.angle;
+      }
+      // Update fog of war vision (LOS-04)
+      if (typeof FogOfWar !== 'undefined' && this.data.zone.map) {
+        const mapW = this.data.zone.map[0].length;
+        const mapH = this.data.zone.map.length;
+        FogOfWar.updateVision(this.data.zoneId, p.x, p.y, p.angle, mapW, mapH, 8);
+        // Save fog of war state
+        if (!G.state.fogOfWar) G.state.fogOfWar = {};
+        G.state.fogOfWar[this.data.zoneId] = FogOfWar.serialize()[this.data.zoneId];
+      }
+    }
     Scene.scrollInput(this);
     UI.updateButtons(this.data.buttons, dt);
     UI.handleButtons(this.data.buttons, -this.data.scrollY);
@@ -340,6 +382,12 @@ const zoneExplorationScene = Scene.create({
 
   render: function(ctx) {
     if (!this.data.zone) return;
+
+    // Render 3D world first (before 2D UI)
+    const reducedMotion = (typeof R !== 'undefined' && R.reducedMotion && R.reducedMotion()) || (G.state && G.state.reduceMotion);
+    if (!reducedMotion && typeof Rasterizer !== 'undefined') {
+      Rasterizer.render();
+    }
 
     // Render background first (behind everything)
     const bgAlpha = this.data._bgAlpha < 1 ? Math.min(1, this.data._bgAlpha + (G.dt || 0.016) * 2) : 1;
@@ -368,6 +416,46 @@ const zoneExplorationScene = Scene.create({
       R.roundRect(ctx, 40, 88, (G.W - 80) * frac, 6, 3, R.colors.borderFocus);
       R.textCenter(ctx, 'Next encounter: ' + this.data.encounterTimer.toFixed(1) + 's', G.W / 2, 104, R.colors.textDim, R.fonts.sm);
       R.textCenter(ctx, 'Exploring ' + this.data.zone.name + '...', G.W / 2, 118, R.colors.text, R.fonts.sm);
+    }
+
+    // Minimap with fog of war (LOS-03, LOS-04)
+    if (typeof FogOfWar !== 'undefined' && this.data.zone.map) {
+      const mapW = this.data.zone.map[0].length;
+      const mapH = this.data.zone.map.length;
+      const tileSize = 4;
+      const mapWidth = mapW * tileSize;
+      const mapHeight = mapH * tileSize;
+      const offsetX = G.W - mapWidth - 10;
+      const offsetY = 90;
+
+      // Map background
+      ctx.fillStyle = 'rgba(10,10,26,0.8)';
+      R.roundRect(ctx, offsetX - 2, offsetY - 2, mapWidth + 4, mapHeight + 4, 4, ctx.fillStyle);
+
+      // Render explored map
+      FogOfWar.renderExploredMap(ctx, this.data.zoneId, mapW, mapH, tileSize, offsetX, offsetY);
+
+      // Render vision cone
+      FogOfWar.renderVisionCone(ctx, mapW, mapH, tileSize, offsetX, offsetY);
+
+      // Player position
+      if (typeof Rasterizer !== 'undefined' && Rasterizer.getPlayer) {
+        const p = Rasterizer.getPlayer();
+        ctx.fillStyle = '#e8a030';
+        ctx.beginPath();
+        ctx.arc(offsetX + p.x * tileSize, offsetY + p.y * tileSize, 3, 0, Math.PI * 2);
+        ctx.fill();
+        // Facing direction
+        ctx.strokeStyle = '#e8a030';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(offsetX + p.x * tileSize, offsetY + p.y * tileSize);
+        ctx.lineTo(
+          offsetX + (p.x + Math.cos(p.angle) * 2) * tileSize,
+          offsetY + (p.y + Math.sin(p.angle) * 2) * tileSize
+        );
+        ctx.stroke();
+      }
     }
 
     // Clip content for scrollable UI
