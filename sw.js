@@ -62,6 +62,7 @@ const ASSETS = [
   'src/systems/stealth.js',
   'src/systems/positioning.js',
   'src/systems/enemyAI.js',
+  'src/systems/mapGenerator.js',
   'src/systems/narrative_echoes.js',
   'src/systems/world_events.js',
   'src/data/encounters.js',

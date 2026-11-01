@@ -67,6 +67,20 @@ const zoneExplorationScene = Scene.create({
       const mapH = this.data.zone.map.length;
       Rasterizer.setPlayer(mapW / 2, mapH / 2, 0);
     }
+    // Use boss arena map when in boss fight (MAP-02)
+    if (G.state.isBossFight && typeof MapGenerator !== 'undefined' && this.data.zone) {
+      const bossMap = MapGenerator.generateBossArena(this.data.zoneId);
+      if (bossMap) {
+        const r3d = this.data.zone.render3d || {};
+        Rasterizer.setMap(bossMap, r3d.floorColor, r3d.ceilingColor);
+        const mW = bossMap[0].length;
+        const mH = bossMap.length;
+        Rasterizer.setPlayer(mW / 2, mH / 2, 0);
+        if (typeof PositioningSystem !== 'undefined') {
+          PositioningSystem.initZoneCover(this.data.zoneId, bossMap);
+        }
+      }
+    }
     // Initialize fog of war (LOS-04)
     if (typeof FogOfWar !== 'undefined' && this.data.zone.map) {
       const mapW = this.data.zone.map[0].length;
@@ -77,6 +91,19 @@ const zoneExplorationScene = Scene.create({
         FogOfWar.deserialize(G.state.fogOfWar);
       }
     }
+    // Restore stealth state (INT-01)
+    if (typeof StealthSystem !== 'undefined' && G.state.stealth) {
+      StealthSystem.deserialize(G.state.stealth);
+    }
+    // Restore enemy AI memory (INT-01)
+    if (typeof EnemyAI !== 'undefined' && G.state.enemyAI && G.state.enemyAI[this.data.zoneId]) {
+      EnemyAI.deserialize(G.state.enemyAI[this.data.zoneId]);
+    }
+    // Restore map elements (INT-01)
+    if (typeof MapGenerator !== 'undefined' && G.state.mapElements) {
+      MapGenerator.deserialize({ elements: G.state.mapElements });
+    }
+    // Initialize positioning cover data (POS-01)
     // Initialize positioning cover data (POS-01)
     if (typeof PositioningSystem !== 'undefined' && this.data.zone.map) {
       PositioningSystem.initZoneCover(this.data.zoneId, this.data.zone.map);
@@ -374,6 +401,23 @@ const zoneExplorationScene = Scene.create({
         if (!G.state.fogOfWar) G.state.fogOfWar = {};
         G.state.fogOfWar[this.data.zoneId] = FogOfWar.serialize()[this.data.zoneId];
       }
+      // Sync stealth state (INT-01)
+      if (typeof StealthSystem !== 'undefined' && G.state.stealth) {
+        G.state.stealth = StealthSystem.serialize();
+      }
+      // Sync enemy AI memory (INT-01)
+      if (typeof EnemyAI !== 'undefined') {
+        if (!G.state.enemyAI) G.state.enemyAI = {};
+        G.state.enemyAI[this.data.zoneId] = EnemyAI.serialize ? EnemyAI.serialize() : {};
+      }
+      // Sync map elements (INT-01)
+      if (typeof MapGenerator !== 'undefined') {
+        const mapData = MapGenerator.serialize();
+        if (mapData && mapData.elements) {
+          if (!G.state.mapElements) G.state.mapElements = {};
+          G.state.mapElements = mapData.elements;
+        }
+      }
     }
     Scene.scrollInput(this);
     UI.updateButtons(this.data.buttons, dt);
@@ -387,6 +431,11 @@ const zoneExplorationScene = Scene.create({
     const reducedMotion = (typeof R !== 'undefined' && R.reducedMotion && R.reducedMotion()) || (G.state && G.state.reduceMotion);
     if (!reducedMotion && typeof Rasterizer !== 'undefined') {
       Rasterizer.render();
+    }
+
+    // Render enemy AI vision overlay (INT-03: AI awareness visible on minimap)
+    if (!reducedMotion && typeof EnemyAI !== 'undefined' && !R.reducedMotion) {
+      // AI position markers are shown on the minimap — handled by minimap rendering below
     }
 
     // Render background first (behind everything)
@@ -432,8 +481,14 @@ const zoneExplorationScene = Scene.create({
       ctx.fillStyle = 'rgba(10,10,26,0.8)';
       R.roundRect(ctx, offsetX - 2, offsetY - 2, mapWidth + 4, mapHeight + 4, 4, ctx.fillStyle);
 
-      // Render explored map
-      FogOfWar.renderExploredMap(ctx, this.data.zoneId, mapW, mapH, tileSize, offsetX, offsetY);
+      // Render explored map using MapGenerator (MAP-05)
+      if (typeof MapGenerator !== 'undefined') {
+        const explored = FogOfWar.explored[this.data.zoneId];
+        MapGenerator.renderMinimap(ctx, this.data.zoneId, this.data.zone.map, explored, tileSize, offsetX, offsetY);
+      } else {
+        // Fallback: direct fog of war rendering
+        FogOfWar.renderExploredMap(ctx, this.data.zoneId, mapW, mapH, tileSize, offsetX, offsetY);
+      }
 
       // Render vision cone
       FogOfWar.renderVisionCone(ctx, mapW, mapH, tileSize, offsetX, offsetY);

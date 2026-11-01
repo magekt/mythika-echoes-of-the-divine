@@ -228,7 +228,13 @@ function createDefaultGameState() {
       narrativeEchoes: {},
       events: { active: {}, resolved: {} },
       transitions: {}
-    }
+    },
+    // v17.0 3D Gameplay Systems
+    camera: { x: 1.5, y: 1.5, angle: 0, fov: Math.PI / 3 },
+    fogOfWar: {},
+    stealth: {},
+    enemyAI: {},
+    mapElements: {}
   };
 }
 

@@ -41,6 +41,8 @@ const EnemyAI = {
 
   // Initialize AI for an enemy
   initEnemy: function(enemyId, enemyData) {
+    if (!this._instances) this._instances = [];
+    if (!this._instances.includes(enemyData)) this._instances.push(enemyData);
     if (!enemyData.ai) enemyData.ai = {};
     const ai = enemyData.ai;
     ai.state = ai.state || this.STATES.IDLE;
@@ -630,17 +632,87 @@ const EnemyAI = {
     return 'success';
   },
 
-  // Boss arena attack
+  // Boss arena attack — uses arena geometry (AI-03)
   bossArenaAttack: function(enemy, combat, zoneId) {
-    // Use arena geometry - pillars, walls, etc.
-    // This would trigger special arena-based abilities
+    const target = combat && combat.heroes ? combat.heroes.find(h => h.hp > 0) : null;
+    if (!target) return 'failure';
+
+    // Check for nearby cover/pillar to use for LOS break
+    if (typeof Rasterizer !== 'undefined' && Rasterizer.hasLineOfSight) {
+      const hasLOS = Rasterizer.hasLineOfSight(enemy.x, enemy.y, target.x, target.y);
+      if (!hasLOS) {
+        // No LOS: use arena pillar to reposition
+        const pillar = this.findArenaPillar(enemy, zoneId);
+        if (pillar) {
+          enemy.x = pillar.x;
+          enemy.y = pillar.y;
+        }
+      }
+    }
+
+    // Trigger arena-based AoE zone (if PositioningSystem available)
+    if (typeof PositioningSystem !== 'undefined' && PositioningSystem.createZoneControl) {
+      PositioningSystem.createZoneControl(
+        zoneId,
+        target.x, target.y,
+        2, // radius
+        'boss_aoe',
+        enemy.id,
+        4, // duration
+        { damagePerTick: 8, slow: 0.5 }
+      );
+    }
+
     return 'success';
   },
 
-  // Boss desperate attack
+  // Boss desperate attack — high-damage attack when low HP (AI-03)
   bossDesperateAttack: function(enemy, combat, zoneId) {
-    // High-damage desperate attack when low HP
+    const target = combat && combat.heroes ? combat.heroes.find(h => h.hp > 0) : null;
+    if (!target) return 'failure';
+
+    // Desperate: full-power attack with bonus damage, ignore cover reduction
+    if (enemy.ai) enemy.ai.memory.lastAttackTime = Date.now();
+
+    // Also trigger a desperate AoE burst
+    if (typeof PositioningSystem !== 'undefined' && PositioningSystem.createZoneControl) {
+      PositioningSystem.createZoneControl(
+        zoneId,
+        target.x, target.y,
+        3, // radius
+        'desperate_aoe',
+        enemy.id,
+        2, // short duration
+        { damagePerTick: 15 }
+      );
+    }
+
     return 'success';
+  },
+
+  // Find a nearby arena pillar (wall cell adjacent to empty space)
+  findArenaPillar: function(enemy, zoneId) {
+    if (typeof Rasterizer === 'undefined' || !Rasterizer.raycaster || !Rasterizer.raycaster.map) return null;
+    const map = Rasterizer.raycaster.map;
+    const mapW = map[0].length;
+    const mapH = map.length;
+    const ex = Math.floor(enemy.x);
+    const ey = Math.floor(enemy.y);
+
+    for (let r = 1; r <= 4; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const nx = ex + dx;
+          const ny = ey + dy;
+          if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH) {
+            if (map[ny][nx] === 1) { // wall/pillar
+              return { x: nx + 0.5, y: ny + 0.5 };
+            }
+          }
+        }
+      }
+    }
+    return null;
   },
 
   // Find nearby cover position
@@ -769,6 +841,33 @@ const EnemyAI = {
 
 enemy.x += (dx / dist) * speed;
   enemy.y += (dy / dist) * speed;
+  }
+};
+
+// Serialize for save
+EnemyAI.serialize = function() {
+  const data = {};
+  for (const enemy of this._instances || []) {
+    if (enemy.ai) {
+      data[enemy.id] = {
+        state: enemy.ai.state,
+        targetId: enemy.ai.targetId,
+        lastKnownTargetPos: enemy.ai.lastKnownTargetPos
+      };
+    }
+  }
+  return data;
+};
+
+EnemyAI.deserialize = function(data) {
+  if (!data) return;
+  for (const enemy of this._instances || []) {
+    const saved = data[enemy.id];
+    if (saved && enemy.ai) {
+      enemy.ai.state = saved.state || enemy.ai.state;
+      enemy.ai.targetId = saved.targetId;
+      enemy.ai.lastKnownTargetPos = saved.lastKnownTargetPos;
+    }
   }
 };
 

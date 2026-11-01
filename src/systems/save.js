@@ -90,6 +90,18 @@ SaveSystem.migrate = function() {
   if (!G.state.camera || typeof G.state.camera !== 'object' || Array.isArray(G.state.camera)) {
     G.state.camera = { x: 1.5, y: 1.5, angle: 0, fov: Math.PI / 3 };
   }
+  // fogOfWar state: heal missing/corrupt per-zone arrays
+  if (!G.state.fogOfWar || typeof G.state.fogOfWar !== 'object' || Array.isArray(G.state.fogOfWar)) {
+    G.state.fogOfWar = {};
+  }
+  // enemyAI memory: heal missing/corrupt per-enemy objects
+  if (!G.state.enemyAI || typeof G.state.enemyAI !== 'object' || Array.isArray(G.state.enemyAI)) {
+    G.state.enemyAI = {};
+  }
+  // stealth state: heal missing/corrupt
+  if (!G.state.stealth || typeof G.state.stealth !== 'object' || Array.isArray(G.state.stealth)) {
+    G.state.stealth = {};
+  }
   if (typeof BondSystem !== 'undefined' && BondSystem && typeof BondSystem.normalize === 'function') {
     G.state.affinity = BondSystem.normalize(G.state.affinity);
   } else {

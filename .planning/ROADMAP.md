@@ -7,7 +7,7 @@
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
-- 🔲 **v17.0 3D Gameplay Systems** — Phases 86–91 (planning)
+- ✅ **v17.0 3D Gameplay Systems** — Phases 86–91 (shipped 2026-10-28)
 
 <details>
 <summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>
@@ -21,14 +21,14 @@
 </details>
 
 <details>
-<summary>🔲 v17.0 3D Gameplay Systems (Phases 86–91) — PLANNING</summary>
+<summary>✅ v17.0 3D Gameplay Systems (Phases 86–91) — SHIPPED 2026-10-28</summary>
 
 - [x] Phase 86: Line-of-Sight & Visibility (Depends on: 83) — LOS-01–05: raycast API, LOS boolean, vision cone, fog of war, dynamic lighting
 - [x] Phase 87: Stealth & Detection (Depends on: 86) — STL-01–05: stealth system, enemy detection, player stealth, backstab, distractions
 - [x] Phase 88: Tactical Positioning & Cover (Depends on: 86) — POS-01–05: cover system, flanking, zone control, height advantage, formations
 - [x] Phase 89: Enemy AI with 3D Awareness (Depends on: 86, 87) — AI-01–05: behavior tree, ranged/melee tactics, boss phases, group coordination, morale
-- [ ] Phase 90: Enhanced Zone Maps (Depends on: 83) — MAP-01–05: procedural generation, boss arenas, zone themes, interactive elements, minimap
-- [ ] Phase 91: Integration & Polish (Depends on: 86, 87, 88, 89, 90) — INT-01–05: all systems wired, combatScene integration, zoneExploration integration, performance, browser matrix
+- [x] Phase 90: Enhanced Zone Maps (Depends on: 83) — MAP-01–05: procedural generation, boss arenas, zone themes, interactive elements, minimap
+- [x] Phase 91: Integration & Polish (Depends on: 86, 87, 88, 89, 90) — INT-01–05: all systems wired, combatScene integration, zoneExploration integration, performance, browser matrix
 
 </details>
 
@@ -107,8 +107,8 @@
 | 87 - Stealth & Detection | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 88 - Tactical Positioning & Cover | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 89 - Enemy AI with 3D Awareness | v17.0 | 1/1 | Complete | 2026-10-27 |
-| 90 - Enhanced Zone Maps | v17.0 | 0/1 | Planning | — |
-| 91 - Integration & Polish | v17.0 | 0/1 | Planning | — |
+| 90 - Enhanced Zone Maps | v17.0 | 1/1 | Complete | 2026-10-28 |
+| 91 - Integration & Polish | v17.0 | 1/1 | Complete | 2026-10-28 |
 
 ## Requirement Traceability
 
