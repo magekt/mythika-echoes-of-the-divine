@@ -61,6 +61,7 @@ const ASSETS = [
   'src/systems/fogOfWar.js',
   'src/systems/stealth.js',
   'src/systems/positioning.js',
+  'src/systems/enemyAI.js',
   'src/systems/narrative_echoes.js',
   'src/systems/world_events.js',
   'src/data/encounters.js',

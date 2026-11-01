@@ -169,6 +169,12 @@ const combatScene = Scene.create({
       const zone = G.state.currentZone;
       PositioningSystem.initZoneCover(zone, ZONES[zone]?.map || ZONES.aryavarta.map);
     }
+    // Initialize Enemy AI with 3D awareness (AI-01–05)
+    if (typeof EnemyAI !== 'undefined') {
+      for (const enemy of this.data.enemies) {
+        EnemyAI.initEnemy(enemy.id, enemy);
+      }
+    }
     // Phase 24 combat bonds: surface applied tier/synergy bonuses in the log
     // (display only — Combat owns the numbers).
     try {
@@ -1284,6 +1290,10 @@ const combatScene = Scene.create({
         }
         this.data.distractions = this.data.distractions.filter(d => !d.expired);
       }
+    }
+    // Update Enemy AI with 3D awareness (AI-01–05)
+    if (typeof EnemyAI !== 'undefined' && this.data.turnState === 'enemyTurn') {
+      EnemyAI.updateAll(Combat, G.state.currentZone, dt);
     }
     // Victory ticker: count gold/XP up over ~0.5s (feedback, not motion —
     // runs under Reduce Motion too).

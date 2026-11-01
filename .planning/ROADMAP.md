@@ -26,7 +26,7 @@
 - [x] Phase 86: Line-of-Sight & Visibility (Depends on: 83) — LOS-01–05: raycast API, LOS boolean, vision cone, fog of war, dynamic lighting
 - [x] Phase 87: Stealth & Detection (Depends on: 86) — STL-01–05: stealth system, enemy detection, player stealth, backstab, distractions
 - [x] Phase 88: Tactical Positioning & Cover (Depends on: 86) — POS-01–05: cover system, flanking, zone control, height advantage, formations
-- [ ] Phase 89: Enemy AI with 3D Awareness (Depends on: 86, 87) — AI-01–05: behavior tree, ranged/melee tactics, boss phases, group coordination, morale
+- [x] Phase 89: Enemy AI with 3D Awareness (Depends on: 86, 87) — AI-01–05: behavior tree, ranged/melee tactics, boss phases, group coordination, morale
 - [ ] Phase 90: Enhanced Zone Maps (Depends on: 83) — MAP-01–05: procedural generation, boss arenas, zone themes, interactive elements, minimap
 - [ ] Phase 91: Integration & Polish (Depends on: 86, 87, 88, 89, 90) — INT-01–05: all systems wired, combatScene integration, zoneExploration integration, performance, browser matrix
 
@@ -106,7 +106,7 @@
 | 86 - Line-of-Sight & Visibility | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 87 - Stealth & Detection | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 88 - Tactical Positioning & Cover | v17.0 | 1/1 | Complete | 2026-10-27 |
-| 89 - Enemy AI with 3D Awareness | v17.0 | 0/1 | Planning | — |
+| 89 - Enemy AI with 3D Awareness | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 90 - Enhanced Zone Maps | v17.0 | 0/1 | Planning | — |
 | 91 - Integration & Polish | v17.0 | 0/1 | Planning | — |
 

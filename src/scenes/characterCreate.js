@@ -3,7 +3,6 @@ const characterCreateScene = Scene.create({
   data: {
     step: 0,
     selectedClass: null,
-    selectedElite: null,
     selectedHero: 'arjuna',
     heroName: 'Arjuna',
     buttons: [],
@@ -15,7 +14,6 @@ const characterCreateScene = Scene.create({
   enter: function() {
     this.data.step = 0;
     this.data.selectedClass = null;
-    this.data.selectedElite = null;
     this.data.selectedHero = 'arjuna';
     this.data.heroName = 'Arjuna';
     this.data.buttons = [];
@@ -52,7 +50,7 @@ const characterCreateScene = Scene.create({
   render: function(ctx) {
     R.textCenter(ctx, 'Create Your Legend', G.W / 2, 22, R.colors.orange, R.fonts.lg);
 
-    const steps = ['Path', 'Hero', 'Elite'];
+    const steps = ['Path', 'Hero'];
     for (let i = 0; i < steps.length; i++) {
       const cx = 45 + i * 88;
       const isCurrent = i === this.data.step;
@@ -85,31 +83,6 @@ const characterCreateScene = Scene.create({
       const icon = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' }[this.data.selectedClass] || '';
       R.textCenter(ctx, (cls ? cls.name : '?') + ' path selected', G.W / 2, 80, R.colors.blueLight, R.fonts.sm);
       R.textCenter(ctx, 'Choose your hero', G.W / 2, 98, R.colors.text, R.fonts.md);
-    } else if (this.data.step === 2) {
-      const hero = HEROES[this.data.selectedHero];
-      const cls = CLASS_DATA[this.data.selectedClass];
-      if (hero && cls) {
-        R.roundRect(ctx, 20, 76, G.W - 40, 72, 8, R.colors.panel);
-        ctx.strokeStyle = 'rgba(232,160,48,0.3)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(28, 76); ctx.lineTo(G.W - 28, 76);
-        ctx.quadraticCurveTo(G.W - 20, 76, G.W - 20, 84);
-        ctx.lineTo(G.W - 20, 140);
-        ctx.quadraticCurveTo(G.W - 20, 148, G.W - 28, 148);
-        ctx.lineTo(28, 148);
-        ctx.quadraticCurveTo(20, 148, 20, 140);
-        ctx.lineTo(20, 84);
-        ctx.quadraticCurveTo(20, 76, 28, 76);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.fillStyle = R.colors.orange;
-        ctx.fillRect(20, 76, 4, 72);
-        R.text(ctx, hero.name + ' \u2014 ' + hero.title, 36, 94, R.colors.orange, R.fonts.md);
-        R.text(ctx, cls.name + ' Path', 36, 112, R.colors.blueLight, R.fonts.sm);
-        R.text(ctx, 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def, 36, 130, R.colors.text, R.fonts.sm);
-      }
-      R.textCenter(ctx, 'Choose your Elite Class', G.W / 2, 166, R.colors.orange, R.fonts.md);
     }
 
     for (const b of this.data.buttons) b.render(ctx);
@@ -246,80 +219,15 @@ const characterCreateScene = Scene.create({
     this.data.scrollY = 0;
     const hero = HEROES[this.data.selectedHero];
     const cls = CLASS_DATA[this.data.selectedClass];
-    const eliteClasses = cls ? cls.eliteClasses : [];
 
     let y = 182;
 
-    for (const ec of eliteClasses) {
-      const bonus = ec.bonus;
-      const bonusParts = [];
-      if (bonus.dmgPct) bonusParts.push('+' + bonus.dmgPct + '% DMG');
-      if (bonus.hpPct) bonusParts.push('+' + bonus.hpPct + '% HP');
-      if (bonus.agi) bonusParts.push('+' + bonus.agi + ' AGI');
-      if (bonus.hp) bonusParts.push('+' + bonus.hp + ' HP');
-      if (bonus.critPct) bonusParts.push('+' + bonus.critPct + '% CRIT');
-      if (bonus.partyHpPct) bonusParts.push('Party +' + bonus.partyHpPct + '% HP');
-      if (bonus.elementalDmgPct) bonusParts.push('+' + bonus.elementalDmgPct + '% ELEM');
-      if (bonus.ailmentDuration) bonusParts.push('+' + bonus.ailmentDuration + ' turn ailment');
-      if (bonus.defPct) bonusParts.push('+' + bonus.defPct + '% DEF');
-      if (bonus.regenHpPct) bonusParts.push(bonus.regenHpPct + '% HP/turn');
-      if (bonus.mpPct) bonusParts.push('+' + bonus.mpPct + '% MP');
-      if (bonus.mpRegen) bonusParts.push('+' + bonus.mpRegen + ' MP/turn');
-      if (bonus.spellDmgPct) bonusParts.push('+' + bonus.spellDmgPct + '% spell (1x)');
-      if (bonus.magicMilestone) bonusParts.push('+1 Magic Milestone');
-      if (bonus.dualCast) bonusParts.push('Dual Cast');
-      if (bonus.healDualCast) bonusParts.push('Dual Heal Cast');
-      if (bonus.firstCrit2x) bonusParts.push('First Crit 2x');
-      const bonusStr = bonusParts.length > 0 ? '\u2726 ' + bonusParts.join(' \u2022 ') : '';
-
-      const btn = UI.Button(20, y, G.W - 40, 62, '', R.colors.panel);
-      btn._ec = ec;
-      btn.render = function(ctx) {
-        const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-        const isSelected = characterCreateScene.data.selectedElite && characterCreateScene.data.selectedElite.id === this._ec.id;
-        const bg = isSelected ? 'rgba(232,160,48,0.12)' : R.colors.panel;
-        R.roundRect(ctx, bx, by, bw, bh, 8, bg);
-        ctx.strokeStyle = isSelected ? R.colors.orange : 'rgba(232,160,48,0.25)';
-        ctx.lineWidth = isSelected ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(bx + 8, by); ctx.lineTo(bx + bw - 8, by);
-        ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + 8);
-        ctx.lineTo(bx + bw, by + bh - 8);
-        ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - 8, by + bh);
-        ctx.lineTo(bx + 8, by + bh);
-        ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - 8);
-        ctx.lineTo(bx, by + 8);
-        ctx.quadraticCurveTo(bx, by, bx + 8, by);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.fillStyle = isSelected ? R.colors.orange : 'rgba(232,160,48,0.4)';
-        ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
-        R.text(ctx, ec.name, bx + 18, by + 16, R.colors.orange, R.fonts.md);
-        R.text(ctx, ec.desc, bx + 18, by + 32, R.colors.text, R.fonts.sm);
-        if (bonusStr) {
-          R.text(ctx, bonusStr, bx + 18, by + 48, R.colors.blueLight, R.fonts.sm);
-        }
-      };
-      btn.onClick = function() {
-        characterCreateScene.data.selectedElite = this._ec;
-        const hero = HEROES[characterCreateScene.data.selectedHero];
-        const cls = CLASS_DATA[characterCreateScene.data.selectedClass];
-        UI.Modal.confirm('Confirm Creation', 'Create ' + hero.name + ' as ' + cls.name + ' with ' + this._ec.name + '?', function(ok){ if(ok) characterCreateScene.confirmCreate(); });
-      };
-      this.data.buttons.push(btn);
-      y += 70;
-    }
-
-    y += 6;
-    const skip = UI.Button(60, y, 280, 36, '\u2192  Skip Elite (choose later)', R.colors.btn);
-    skip.onClick = function() {
-      characterCreateScene.data.selectedElite = null;
-      const hero = HEROES[characterCreateScene.data.selectedHero];
-      const cls = CLASS_DATA[characterCreateScene.data.selectedClass];
-      UI.Modal.confirm('Confirm Creation', 'Create ' + hero.name + ' as ' + cls.name + ' (no Elite)?', function(ok){ if(ok) characterCreateScene.confirmCreate(); });
+    const confirm = UI.BtnGold(60, y, 280, 44, 'Begin Journey', R.colors.btnGold);
+    confirm.onClick = function() {
+      characterCreateScene.confirmCreate();
     };
-    this.data.buttons.push(skip);
-    y += 46;
+    this.data.buttons.push(confirm);
+    y += 54;
 
     const back = UI.Button(60, y, 280, 36, '\u2190  Back', R.colors.btn);
     back.onClick = function() {
@@ -345,23 +253,6 @@ const characterCreateScene = Scene.create({
       if (sb.mag) hero.mag += sb.mag;
       if (sb.agi) hero.agi += sb.agi;
       if (sb.def) hero.def += sb.def;
-    }
-    if (this.data.selectedElite) {
-      hero.eliteClassId = this.data.selectedElite.id;
-      hero.eliteClassName = this.data.selectedElite.name;
-      const bonus = this.data.selectedElite.bonus;
-      if (bonus.hpPct) hero.maxHp = Math.floor(hero.maxHp * (1 + bonus.hpPct / 100));
-      if (bonus.dmgPct) hero.str = Math.floor(hero.str * (1 + bonus.dmgPct / 100));
-      if (bonus.agi) hero.agi += bonus.agi;
-      if (bonus.hp) hero.maxHp += bonus.hp;
-      if (bonus.critPct) hero.baseCrit = (hero.baseCrit || 10) + bonus.critPct;
-      if (bonus.partyHpPct) hero.partyHpBuff = bonus.partyHpPct;
-      if (bonus.elementalDmgPct) hero.elementalDmgPct = bonus.elementalDmgPct;
-      if (bonus.ailmentDuration) hero.ailmentDurationBonus = bonus.ailmentDuration;
-      if (bonus.defPct) hero.def = Math.floor(hero.def * (1 + bonus.defPct / 100));
-      if (bonus.regenHpPct) hero.regenHpPct = bonus.regenHpPct;
-      if (bonus.mpPct) { hero.maxMp = Math.floor(hero.maxMp * (1 + bonus.mpPct / 100)); hero.mp = hero.maxMp; }
-      if (bonus.mpRegen) hero.mpRegen = bonus.mpRegen;
     }
     hero.hp = hero.maxHp;
     hero.mp = hero.maxMp;
