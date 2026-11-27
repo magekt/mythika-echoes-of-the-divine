@@ -4,13 +4,13 @@ milestone: v17.0
 milestone_name: 3D Gameplay Systems
 status: completed
 last_updated: "2026-11-27T19:15:40.913Z"
-last_activity: "2026-10-28 — Phase 91 complete (INT-01–05: all systems wired, combat integration, zone exploration, performance, browser matrix)"
+last_activity: "2026-10-28 — Phase 92 complete (AI-03: bossArenaAttack() and bossDesperateAttack() with direct combat damage, once-per-battle desperate flag, AI state persistence wired into combatScene lifecycle)"
 progress:
   total_phases: 19
-  completed_phases: 11
-  total_plans: 11
-  completed_plans: 13
-  percent: 58
+  completed_phases: 14
+  total_plans: 13
+  completed_plans: 14
+  percent: 74
 ---
 
 # State: Mythika v17.0

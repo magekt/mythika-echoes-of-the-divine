@@ -29,7 +29,7 @@
 - [x] Phase 89: Enemy AI with 3D Awareness (Depends on: 86, 87) — AI-01–05: behavior tree, ranged/melee tactics, boss phases, group coordination, morale
 - [x] Phase 90: Enhanced Zone Maps (Depends on: 83) — MAP-01–05: procedural generation, boss arenas, zone themes, interactive elements, minimap
 - [x] Phase 91: Integration & Polish (Depends on: 86, 87, 88, 89, 90) — INT-01–05: all systems wired, combatScene integration, zoneExploration integration, performance, browser matrix
-- [ ] Phase 92: Complete Boss AI Desperate Phase (Depends on: 89) — AI-03: implement bossArenaAttack() and bossDesperateAttack(); closes boss desperate phase gap
+- [x] Phase 92: Complete Boss AI Desperate Phase (Depends on: 89) — AI-03: implement bossArenaAttack() and bossDesperateAttack(); closes boss desperate phase gap — completed 2026-10-28
 - [ ] Phase 93: Sync Enemy Visual Positions to Raycaster Map (Depends on: 86, 87, 88) — closes combatScene.js → zoneExploration.js position sync gap; fixes stealth→detection→backstab flow
 - [ ] Phase 94: Persist Enemy AI State to Save System (Depends on: 89, 91) — closes enemyAI.js → save.js persistence gap; wires serialize()/deserialize() into combatScene lifecycle
 - [ ] Phase 95: Add Unit Tests for v17.0 Systems (Depends on: 86, 87, 88, 89) — adds tests/raycaster.test.js, tests/stealth.test.js, tests/positioning.test.js, tests/enemyAI.test.js
@@ -115,7 +115,7 @@
 | 89 - Enemy AI with 3D Awareness | v17.0 | 1/1 | Complete | 2026-10-27 |
 | 90 - Enhanced Zone Maps | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 91 - Integration & Polish | v17.0 | 1/1 | Complete | 2026-10-28 |
-| 92 - Complete Boss AI Desperate Phase | v17.0 | 0/3 | Gap Closure | |
+| 92 - Complete Boss AI Desperate Phase | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 93 - Sync Enemy Visual Positions to Raycaster Map | v17.0 | 0/3 | Gap Closure | |
 | 94 - Persist Enemy AI State to Save System | v17.0 | 0/2 | Gap Closure | |
 | 95 - Add Unit Tests for v17.0 Systems | v17.0 | 0/4 | Gap Closure | |
