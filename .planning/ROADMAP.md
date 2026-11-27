@@ -7,7 +7,7 @@
 - ✅ **v14.0 Browser Evidence & Verification** — Phases 72–75 (shipped 2026-10-23; phases 74/75 deferred residual evidence debt)
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
-- ✅ **v17.0 3D Gameplay Systems** — Phases 86–91 (shipped 2026-10-28)
+- ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
 
 <details>
 <summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>

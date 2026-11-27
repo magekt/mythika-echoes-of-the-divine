@@ -1,5 +1,31 @@
 # Milestones
 
+## v17.0 3D Gameplay Systems (Shipped: 2026-11-27)
+
+**Phases completed:** 19 phases, 19 plans, 0 tasks
+
+**Key accomplishments:**
+
+- Status:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Status:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+- Completed:
+
+---
+
 ## v14.0 Browser Evidence & Verification (Shipped: 2026-10-23)
 
 **Phases completed:** 4 phases, 4 plans (72–75; 74/75 deferred residual evidence debt)
