@@ -174,6 +174,9 @@ const combatScene = Scene.create({
       for (const enemy of this.data.enemies) {
         EnemyAI.initEnemy(enemy.id, enemy);
       }
+      // Restore AI state from save (Phase 92 — AI state persistence)
+      if (!G.state.enemyAI) G.state.enemyAI = {};
+      EnemyAI.deserialize(G.state.enemyAI);
     }
     // Phase 24 combat bonds: surface applied tier/synergy bonuses in the log
     // (display only — Combat owns the numbers).
@@ -1294,6 +1297,8 @@ const combatScene = Scene.create({
     // Update Enemy AI with 3D awareness (AI-01–05)
     if (typeof EnemyAI !== 'undefined' && this.data.turnState === 'enemyTurn') {
       EnemyAI.updateAll(Combat, G.state.currentZone, dt);
+      // Persist AI state to save (Phase 92 — AI state persistence)
+      G.state.enemyAI = EnemyAI.serialize();
     }
     // Victory ticker: count gold/XP up over ~0.5s (feedback, not motion —
     // runs under Reduce Motion too).

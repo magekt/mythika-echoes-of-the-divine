@@ -53,6 +53,9 @@ const EnemyAI = {
     ai.coverPosition = null;
     ai.flankPosition = null;
     ai.lastAIUpdate = 0;
+    ai.turnCount = 0;
+    ai.lastArenaAttackTurn = 0;
+    ai.desperateUsed = false;
     ai.memory = {
       lastSeenTarget: null,
       lastSeenTargetTime: 0,
@@ -637,6 +640,12 @@ const EnemyAI = {
     const target = combat && combat.heroes ? combat.heroes.find(h => h.hp > 0) : null;
     if (!target) return 'failure';
 
+    // Rate limit: max once per 3 AI turns
+    const currentTurn = enemy.ai && enemy.ai.lastArenaAttackTurn !== undefined ? enemy.ai.lastArenaAttackTurn : 0;
+    if (enemy.ai && enemy.ai.turnCount !== undefined && enemy.ai.turnCount - currentTurn < 3) {
+      return 'failure';
+    }
+
     // Check for nearby cover/pillar to use for LOS break
     if (typeof Rasterizer !== 'undefined' && Rasterizer.hasLineOfSight) {
       const hasLOS = Rasterizer.hasLineOfSight(enemy.x, enemy.y, target.x, target.y);
@@ -663,6 +672,12 @@ const EnemyAI = {
       );
     }
 
+    // Direct damage to hero (1.5x base attack)
+    if (typeof Combat !== 'undefined' && Combat.performEnemyAbility) {
+      Combat.performEnemyAbility(enemy, target, { name: 'arena_attack', dmg: 1.5 });
+    }
+    if (enemy.ai) enemy.ai.lastArenaAttackTurn = enemy.ai.turnCount !== undefined ? enemy.ai.turnCount : 0;
+
     return 'success';
   },
 
@@ -670,6 +685,9 @@ const EnemyAI = {
   bossDesperateAttack: function(enemy, combat, zoneId) {
     const target = combat && combat.heroes ? combat.heroes.find(h => h.hp > 0) : null;
     if (!target) return 'failure';
+
+    // Once per battle — skip if already used
+    if (enemy.ai && enemy.ai.desperateUsed) return 'failure';
 
     // Desperate: full-power attack with bonus damage, ignore cover reduction
     if (enemy.ai) enemy.ai.memory.lastAttackTime = Date.now();
@@ -686,6 +704,14 @@ const EnemyAI = {
         { damagePerTick: 15 }
       );
     }
+
+    // Direct damage to hero (2.0x base attack, ignores cover)
+    if (typeof Combat !== 'undefined' && Combat.performEnemyAbility) {
+      Combat.performEnemyAbility(enemy, target, { name: 'desperate_attack', dmg: 2.0 });
+    }
+
+    // Mark desperate as used for this battle
+    if (enemy.ai) enemy.ai.desperateUsed = true;
 
     return 'success';
   },
@@ -796,6 +822,9 @@ const EnemyAI = {
 
       if (!enemy.ai) this.initEnemy(enemy.id, enemy);
 
+      // Increment turn counter for rate limiting
+      enemy.ai.turnCount = (enemy.ai.turnCount || 0) + 1;
+
       // Check morale
       if (this.checkMorale(enemy)) {
         enemy.ai.state = this.STATES.RETREAT;
@@ -852,7 +881,8 @@ EnemyAI.serialize = function() {
       data[enemy.id] = {
         state: enemy.ai.state,
         targetId: enemy.ai.targetId,
-        lastKnownTargetPos: enemy.ai.lastKnownTargetPos
+        lastKnownTargetPos: enemy.ai.lastKnownTargetPos,
+        desperateUsed: enemy.ai.desperateUsed
       };
     }
   }
@@ -867,6 +897,7 @@ EnemyAI.deserialize = function(data) {
       enemy.ai.state = saved.state || enemy.ai.state;
       enemy.ai.targetId = saved.targetId;
       enemy.ai.lastKnownTargetPos = saved.lastKnownTargetPos;
+      enemy.ai.desperateUsed = saved.desperateUsed !== undefined ? saved.desperateUsed : false;
     }
   }
 };
