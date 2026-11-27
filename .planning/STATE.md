@@ -4,13 +4,13 @@ milestone: v17.0
 milestone_name: 3D Gameplay Systems
 status: completed
 last_updated: "2026-11-27T19:15:40.913Z"
-last_activity: "2026-10-28 — Phase 93 complete (position sync: enemies/heroes render at AI-tracked map positions, LOS-gated backstab, flanking with synced positions)"
+last_activity: "2026-10-28 — Phase 94 complete (enemyAI state persistence: migrate() init/validation, desperateUsed reset per battle, save/reload round-trip tests)"
 progress:
   total_phases: 19
-  completed_phases: 15
+  completed_phases: 16
   total_plans: 13
-  completed_plans: 15
-  percent: 79
+  completed_plans: 16
+  percent: 84
 ---
 
 # State: Mythika v17.0
