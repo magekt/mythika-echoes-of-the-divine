@@ -56,6 +56,8 @@ const EnemyAI = {
     ai.turnCount = 0;
     ai.lastArenaAttackTurn = 0;
     ai.desperateUsed = false;
+    ai.renderX = enemyData.x || 0;
+    ai.renderY = enemyData.y || 0;
     ai.memory = {
       lastSeenTarget: null,
       lastSeenTargetTime: 0,

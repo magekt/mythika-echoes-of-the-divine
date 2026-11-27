@@ -85,6 +85,11 @@ const combatScene = Scene.create({
     const musicMap = { aryavarta: 'combat_dark', dandaka: 'combat_dark', meru: 'combat_dark', patala: 'combat_dark', svarga: 'combat_boss' };
     Audio.playAmbient(musicMap[zone] || 'combat_dark');
     this.data.heroes = JSON.parse(JSON.stringify(G.state.party.filter(h => h.hp > 0)));
+    for (const h of this.data.heroes) {
+      h.ai = h.ai || {};
+      h.ai.renderX = h.x || 10;
+      h.ai.renderY = h.y || 7.5;
+    }
     this.data.enemies = JSON.parse(JSON.stringify(G.state.currentEnemies || []));
     if (this.data.enemies.length === 0) {
       this.data.log.push('No enemies found — returning to Ashram.');
@@ -791,10 +796,12 @@ const combatScene = Scene.create({
       // Only melee attacks from stealth can backstab
       const heroStealth = StealthSystem.entityStealth[hero.id];
       const targetStealth = StealthSystem.entityStealth[target.id];
-      // Assume hero is behind target if stealthed (simplified)
       if (heroStealth && heroStealth.isHidden) {
-        // Check if we can backstab based on angle (simplified - assume behind if stealthed)
-        if (StealthSystem.canBackstab(hero.id, target.id, hero.angle || 0, target.angle || Math.PI)) {
+        // Backstab requires LOS to target (can't backstab through walls) — Phase 93
+        const hasLOS = typeof Rasterizer !== 'undefined' && Rasterizer.hasLineOfSight
+          ? Rasterizer.hasLineOfSight(hero.x, hero.y, target.x, target.y)
+          : true;
+        if (hasLOS && StealthSystem.canBackstab(hero.id, target.id, hero.angle || 0, target.angle || Math.PI)) {
           isBackstab = true;
           backstabMultiplier = StealthSystem.getBackstabMultiplier();
         }
@@ -802,13 +809,9 @@ const combatScene = Scene.create({
     }
 
     const result = Combat.performAttack(hero, target, skill);
-    // Apply positioning modifiers (POS-01 through POS-05)
+    // Apply positioning modifiers (POS-01 through POS-05) using synced map positions — Phase 93
     let finalDmg = result.dmg;
     if (typeof PositioningSystem !== 'undefined') {
-      // Set positions for calculation
-      hero.x = 10; hero.y = 7.5; hero.angle = hero.angle || 0; hero.zoneTier = G.state.realmStage || 1;
-      target.x = 10; target.y = 7.5; target.angle = target.angle || Math.PI; target.zoneTier = G.state.realmStage || 1;
-      
       const mods = PositioningSystem.calculateAttackModifiers(hero, target, G.state.currentZone, attackMode === 'ranged');
       finalDmg = Math.floor(finalDmg * mods.damageMultiplier / Math.max(0.1, mods.defenseMultiplier));
       if (mods.source.length > 0) {
@@ -1398,25 +1401,40 @@ const combatScene = Scene.create({
       R.textCenter(ctx, Math.floor(selectedEnemy.hp) + '/' + selectedEnemy.maxHp, content.x + content.w / 2, content.y + 56, R.colors.white, R.fonts.sm);
     }
     
-    let hx = 12;
-    const heroStep = this.data.heroes.length <= 3 ? 90 : 68;   // keep 4-5 hero bars on-canvas
-    const hy = 62;
     for (const h of this.data.heroes) {
-      UI.HeroSurface.renderCompact(ctx, hx, hy - 4, heroStep - 8, 62, h);
+      // Sync hero render position to map position with interpolation (Phase 93)
+      const hai = h.ai || {};
+      const hTargetX = h.x !== undefined ? h.x : 10;
+      const hTargetY = h.y !== undefined ? h.y : 7.5;
+      hai.renderX = hai.renderX !== undefined ? hai.renderX : hTargetX;
+      hai.renderY = hai.renderY !== undefined ? hai.renderY : hTargetY;
+      const hdx = hTargetX - hai.renderX;
+      const hdy = hTargetY - hai.renderY;
+      const hdist = Math.sqrt(hdx * hdx + hdy * hdy);
+      if (hdist > 0.1) {
+        const hstep = Math.min(hdist, 2.0 * G.dt);
+        hai.renderX += (hdx / hdist) * hstep;
+        hai.renderY += (hdy / hdist) * hstep;
+      } else {
+        hai.renderX = hTargetX;
+        hai.renderY = hTargetY;
+      }
+      const hScreenX = Math.min(400, Math.max(0, hai.renderX * 20));
+      const hScreenY = Math.min(400, Math.max(0, hai.renderY * 20));
+
+      UI.HeroSurface.renderCompact(ctx, hScreenX - 12, hScreenY - 4, 82, 62, h);
       const col = h.hp > 0 ? R.colors.text : R.colors.textDim;
-      R.drawHero(ctx, h.id, hx + 12, hy, 22);
-      R.textCenter(ctx, h.name, hx + 12, hy + 30, col, R.fonts.sm);
+      R.drawHero(ctx, h.id, hScreenX, hScreenY, 22);
+      R.textCenter(ctx, h.name, hScreenX, hScreenY + 30, col, R.fonts.sm);
       if (h.hp > 0) {
-        // HP ProgressBar (8px height, gold fill, borderHairline track)
-        const hpBar = UI.ProgressBar(hx + 12, hy + 34, 48, 8, R.colors.gold, R.colors.borderHairline);
+        const hpBar = UI.ProgressBar(hScreenX - 24, hScreenY + 34, 48, 8, R.colors.gold, R.colors.borderHairline);
         hpBar.setProgress(h.hp, h.maxHp);
         hpBar.render(ctx);
-        // MP ProgressBar (8px height, mp fill, borderHairline track)
-        const mpBar = UI.ProgressBar(hx + 12, hy + 40, 48, 8, R.colors.mp, R.colors.borderHairline);
+        const mpBar = UI.ProgressBar(hScreenX - 24, hScreenY + 40, 48, 8, R.colors.mp, R.colors.borderHairline);
         mpBar.setProgress(h.mp, h.maxMp);
         mpBar.render(ctx);
-        R.textCenter(ctx, Math.floor(h.hp) + '/' + h.maxHp, hx + 12 + 24, hy + 48, R.colors.white, R.fonts.sm);
-        R.textCenter(ctx, Math.floor(h.mp) + '/' + h.maxMp, hx + 12 + 24, hy + 54, R.colors.white, R.fonts.sm);
+        R.textCenter(ctx, Math.floor(h.hp) + '/' + h.maxHp, hScreenX, hScreenY + 48, R.colors.white, R.fonts.sm);
+        R.textCenter(ctx, Math.floor(h.mp) + '/' + h.maxMp, hScreenX, hScreenY + 54, R.colors.white, R.fonts.sm);
       }
       const buffStr = [];
       if (h.buffs) {
@@ -1427,29 +1445,45 @@ const combatScene = Scene.create({
       if (buffStr.length || ailStr) {
         ctx.fillStyle = R.colors.textDim;
         ctx.font = R.fonts.sm;
-        R.textCenter(ctx, (buffStr.length ? buffStr.join(' ') : '') + (ailStr ? ' [' + ailStr + ']' : ''), hx + 12, hy + 48, R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, (buffStr.length ? buffStr.join(' ') : '') + (ailStr ? ' [' + ailStr + ']' : ''), hScreenX, hScreenY + 48, R.colors.textDim, R.fonts.sm);
       }
-      hx += heroStep;
     }
 
-    let ex = G.W - 22, ey = 32;
     for (const e of this.data.enemies) {
-      R.drawEnemy(ctx, e.id, ex - 12, ey, 22);
-      R.textCenter(ctx, e.name, ex - 12, ey + 30, e.hp > 0 ? R.colors.red : R.colors.textDim, R.fonts.sm);
+      // Sync render position to map position with interpolation (Phase 93)
+      const ai = e.ai || {};
+      const targetX = e.x !== undefined ? e.x : 0;
+      const targetY = e.y !== undefined ? e.y : 0;
+      ai.renderX = ai.renderX !== undefined ? ai.renderX : targetX;
+      ai.renderY = ai.renderY !== undefined ? ai.renderY : targetY;
+      const dx = targetX - ai.renderX;
+      const dy = targetY - ai.renderY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 0.1) {
+        const step = Math.min(dist, 2.0 * G.dt);
+        ai.renderX += (dx / dist) * step;
+        ai.renderY += (dy / dist) * step;
+      } else {
+        ai.renderX = targetX;
+        ai.renderY = targetY;
+      }
+      const screenX = Math.min(400, Math.max(0, ai.renderX * 20));
+      const screenY = Math.min(400, Math.max(0, ai.renderY * 20));
+
+      R.drawEnemy(ctx, e.id, screenX - 12, screenY, 22);
+      R.textCenter(ctx, e.name, screenX - 12, screenY + 30, e.hp > 0 ? R.colors.red : R.colors.textDim, R.fonts.sm);
       if (e.hp > 0) {
-        // Same ghost trail as hero bars (see above).
         if (typeof e._ghostHp !== 'number' || e.hp > e._ghostHp) e._ghostHp = e.hp;
         e._ghostHp = reducedMotion ? e.hp : e._ghostHp + (e.hp - e._ghostHp) * Math.min(1, G.dt * 6);
-        R.roundRect(ctx, ex - 48, ey + 34, 48, 4, 2, R.colors.damageBarBackground);
+        R.roundRect(ctx, screenX - 48, screenY + 34, 48, 4, 2, R.colors.damageBarBackground);
         const gw = 48 * Math.min(1, Math.max(0, e._ghostHp / e.maxHp));
-        if (gw > 0) R.roundRect(ctx, ex - 48, ey + 34, gw, 4, 2, R.colors.white);
-        R.roundRect(ctx, ex - 48, ey + 34, 48 * Math.min(1, Math.max(0, e.hp / e.maxHp)), 4, 2, R.colors.hp);
+        if (gw > 0) R.roundRect(ctx, screenX - 48, screenY + 34, gw, 4, 2, R.colors.white);
+        R.roundRect(ctx, screenX - 48, screenY + 34, 48 * Math.min(1, Math.max(0, e.hp / e.maxHp)), 4, 2, R.colors.hp);
       }
       const ailStr = e.ailments ? Object.keys(e.ailments).join(',') : '';
       if (ailStr) {
-        R.textCenter(ctx, '[' + ailStr + ']', ex - 12, ey + 44, R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, '[' + ailStr + ']', screenX - 12, screenY + 44, R.colors.textDim, R.fonts.sm);
       }
-      ex -= 90;
     }
     if (this.data.turnState === 'reactionWindow' && this.data.enemyIntent) {
       const intent = this.data.enemyIntent;
