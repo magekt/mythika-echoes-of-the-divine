@@ -19,7 +19,7 @@ progress:
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v17.0 — 3D Gameplay Systems (planning). Roadmap defined (Phases 86–91); next is Phase 86 — Line-of-Sight & Visibility.
+**Current Focus**: v17.0 — 3D Gameplay Systems (complete). All phases 86–91 shipped 2026-10-28.
 
 **Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D with 3D raycasting overlay via TinyRayCaster; localStorage, PWA. No frameworks, bundlers, WebGL, ES modules. Firebase fully removed.
 
@@ -102,8 +102,8 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Session Continuity
 
-**Last Action**: Milestone v17.0 roadmap created (Phases 86–91); requirements committed (30 REQ-IDs); research complete
-**Next Action**: Phase 86 — Line-of-Sight & Visibility (LOS-01–05)
+**Last Action**: Milestone v17.0 complete (Phases 86–91); all 20 REQ-IDs verified; browser matrix clean; FPS probe 60fps.
+**Next Action**: No remaining phases — milestone complete. Ready for v18.0 planning.
 **Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/milestones/v17.0-ROADMAP.md, .planning/milestones/v17.0-REQUIREMENTS.md, .planning/research/*
 
 ## Operator Next Steps

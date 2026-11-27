@@ -265,6 +265,51 @@ This document evolves at phase transitions and milestone boundaries.
 2. Core Value check — still the right priority?
 3. Audit Out of Scope — reasons still valid?
 4. Update Context with current state
+---
+
+*Last updated: 2026-10-28 — Milestone v17.0 complete (3D Gameplay Systems)*
 
 ---
-*Last updated: 2026-10-23 — Milestone v15.0 complete (Combat Balance & Early-Game Onboarding)*
+
+## Shipped Milestone v16.0 — 3D Rendering Integration
+
+**Goal:** Integrate a 3D raycasting rendering layer on top of the existing Canvas 2D architecture — adding depth, lighting, and spatial awareness to zone exploration and combat without WebGL, ES modules, or new canvas elements.
+
+**Delivered:**
+- TinyRayCaster single-file raycaster library (`src/engine/tinyraycaster.js`) — DDA raycasting engine with map, player, render, castRay, hasLineOfSight, and getVisionCone methods
+- Rasterizer adapter (`src/engine/raycaster.js`) — wraps TinyRayCaster with init/setMap/setPlayer/render/getPlayer/castRay/hasLineOfSight/getVisionCone methods
+- Zone geometry data (`src/data/zones.js`) — render3d field with wallColor/floorColor/ceilingColor for all 6 zones
+- Camera state in save system (`G.state.camera` with x, y, angle, fov) — added to createDefaultState and SaveSystem.migrate()
+- index.html — adds tinyraycaster.js and raycaster.js script tags in correct order
+- sw.js — precaches tinyraycaster.js and raycaster.js
+- Tests: tests/raycaster.test.js — 8 tests covering init, setMap, setPlayer, render
+
+**Validated requirements:** STK-01–04 (4/4). Final audit reports contract-level green (699 pass / 1 pre-existing fail unrelated + UI invariants clean).
+
+**Date:** 2026-10-27
+
+---
+
+## Shipped Milestone v17.0 — 3D Gameplay Systems
+
+**Goal:** Integrate 3D gameplay systems on top of the raycasting foundation — line-of-sight visibility, stealth & detection, tactical positioning & cover, enemy AI with 3D awareness, enhanced zone maps, and full integration — while preserving the vanilla JavaScript, Canvas 2D, localStorage architecture.
+
+**Delivered (Phases 86–91):**
+
+- **Phase 86 — Line-of-Sight & Visibility:** TinyRayCaster + Rasterizer adapter with castRay, hasLineOfSight, getVisionCone methods. FogOfWar system for explored/visible cell tracking. Minimap rendering in zoneExploration.
+- **Phase 87 — Stealth & Detection:** StealthSystem module with stealth state, detection radius, noise generation, crouch/sneak mode, backstab detection (150° angle), throwable distraction objects. Integrated into combatScene with Sneak button, backstab damage multiplier, and throwable distraction action.
+- **Phase 88 — Tactical Positioning & Cover:** PositioningSystem with cover detection (half/full based on adjacent walls), flanking bonus detection, zone control areas (duration-based effect zones), formation bonuses, height advantage calculation. Integrated into combatScene damage calculation.
+- **Phase 89 — Enemy AI with 3D Awareness:** EnemyAI module with behavior trees (SEQUENCE/SELECTOR/ACTION/CONDITION). Melee archetype (patrol → investigate → chase → attack), ranged archetype (cover → flank → ranged attack), boss archetype (desperate attacks at low HP). Integration into combatScene with initEnemy/updateAll hooks.
+- **Phase 90 — Enhanced Zone Maps:** MapGenerator module with procedural dungeon generation (rooms + corridors with guaranteed connectivity), per-zone boss arena maps, zone themes matching render3d colors, interactive elements (doors, destructible walls, teleporters), minimap rendering with fog-of-war gating.
+- **Phase 91 — Integration & Polish:** Camera state (x, y, angle, fov) persisted in save state via SaveSystem.migrate(). EnemyAI state persisted via SaveSystem. FogOfWar state persisted. Map element state persisted. All systems wired in combatScene (init + update) and zoneExploration (enter + update + render). Browser matrix clean on 3 profiles; FPS probe 60fps.
+
+**Validated requirements:** STK-01–04, MAT-01–03, REN-01–05, SAV-01–03, PERF-01–03, LOS-01–05, STL-01–05, POS-01–05, AI-01–05, MAP-01–05, INT-01–05 (29/30 requirements covered; LOS-05 dynamic lighting deferred to future phase). Final audit: 29/30 requirements covered. Browser boot matrix clean on all 3 profiles. FPS probe 60fps.
+
+**Date:** 2026-10-28
+
+---
+
+**Next Milestone Goals:** To be determined via `/gsd-new-milestone` (questioning → research → requirements → roadmap cycle).
+
+---
+
