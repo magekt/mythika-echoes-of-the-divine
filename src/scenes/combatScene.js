@@ -182,6 +182,10 @@ const combatScene = Scene.create({
       // Restore AI state from save (Phase 92 — AI state persistence)
       if (!G.state.enemyAI) G.state.enemyAI = {};
       EnemyAI.deserialize(G.state.enemyAI);
+      // Reset desperateUsed for fresh battle (Phase 94 — battle state reset)
+      for (const enemy of this.data.enemies) {
+        if (enemy.ai) enemy.ai.desperateUsed = false;
+      }
     }
     // Phase 24 combat bonds: surface applied tier/synergy bonuses in the log
     // (display only — Combat owns the numbers).

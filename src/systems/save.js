@@ -98,6 +98,20 @@ SaveSystem.migrate = function() {
   if (!G.state.enemyAI || typeof G.state.enemyAI !== 'object' || Array.isArray(G.state.enemyAI)) {
     G.state.enemyAI = {};
   }
+  // Validate per-enemy AI state structure (Phase 94)
+  if (G.state.enemyAI && typeof G.state.enemyAI === 'object') {
+    for (const enemyId of Object.keys(G.state.enemyAI)) {
+      const entry = G.state.enemyAI[enemyId];
+      if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+        delete G.state.enemyAI[enemyId];
+        continue;
+      }
+      if (typeof entry.state !== 'string') entry.state = 'idle';
+      if (entry.targetId == null) entry.targetId = null;
+      if (entry.lastKnownTargetPos == null) entry.lastKnownTargetPos = null;
+      if (typeof entry.desperateUsed !== 'boolean') entry.desperateUsed = false;
+    }
+  }
   // stealth state: heal missing/corrupt
   if (!G.state.stealth || typeof G.state.stealth !== 'object' || Array.isArray(G.state.stealth)) {
     G.state.stealth = {};
@@ -308,3 +322,8 @@ SaveSystem.cloudSave = async function() {
 SaveSystem.cloudLoad = async function() {
   return false;
 };
+
+// Export for Node.js testing
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SaveSystem;
+}
