@@ -34,7 +34,7 @@
 - [x] Phase 94: Persist Enemy AI State to Save System (Depends on: 89, 91) — closes enemyAI.js → save.js persistence gap; wires serialize()/deserialize() into combatScene lifecycle — completed 2026-10-28
 - [x] Phase 95: Add Unit Tests for v17.0 Systems (Depends on: 86, 87, 88, 89) — adds tests/stealth.test.js, tests/positioning.test.js — completed 2026-10-28
 - [x] Phase 96: Add VERIFICATION.md for All v17.0 Phases (Depends on: 86, 87, 88, 89, 90, 91) — closes missing VERIFICATION.md blocker for phases 086–091 — completed 2026-10-28
-- [ ] Phase 97: Add PLAN.md for Phases 090 and 091 (Depends on: 90, 91) — closes missing PLAN.md for phases 090 and 091
+- [x] Phase 97: Add PLAN.md for Phases 090 and 091 (Depends on: 90, 91) — closes missing PLAN.md for phases 090 and 091 — completed 2026-10-28
 
 </details>
 
@@ -120,7 +120,7 @@
 | 94 - Persist Enemy AI State to Save System | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 95 - Add Unit Tests for v17.0 Systems | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 96 - Add VERIFICATION.md for All v17.0 Phases | v17.0 | 1/1 | Complete | 2026-10-28 |
-| 97 - Add PLAN.md for Phases 090 and 091 | v17.0 | 0/2 | Gap Closure | |
+| 97 - Add PLAN.md for Phases 090 and 091 | v17.0 | 1/1 | Complete | 2026-10-28 |
 
 ## Requirement Traceability
 
