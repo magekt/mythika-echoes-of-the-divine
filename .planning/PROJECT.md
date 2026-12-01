@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-01 — Milestone v17.2 started (UI/UX Polish & Responsiveness)*
+*Last updated: 2026-12-01 — Milestone v18.0 started (QA & Ship)*
 
 ---
 
@@ -305,7 +305,18 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v17.5 Deferred Evidence Walkthroughs
+## Current Milestone: v18.0 QA & Ship
+
+**Goal:** Review code for logic flaws, verify with browser-agent across the whole game, then ship the latest version to git and push to master.
+
+**Target features:**
+- Code logic review and flaw detection across all systems
+- Browser-agent verification across all 26 scenes and viewport sizes
+- Git ship and push to master
+
+---
+
+## Shipped Milestone v17.5 Deferred Evidence Walkthroughs
 
 **Goal:** Address deferred browser-evidence debt spanning v2.0/v3.0/v4.0 — complete remaining walkthrough evidence items
 

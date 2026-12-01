@@ -1,14 +1,14 @@
 ---
 gsd_state_version: 1.0
-milestone: v17.5
-milestone_name: Deferred Evidence Walkthroughs
-status: Awaiting next milestone
-last_updated: "2026-12-01T15:59:55.239Z"
-last_activity: 2026-12-01 — Milestone v17.5 completed and archived
+milestone: v18.0
+milestone_name: QA & Ship
+status: planning
+last_updated: "2026-12-01T17:21:23.964Z"
+last_activity: 2026-12-01
 progress:
-  total_phases: 4
+  total_phases: 0
   completed_phases: 0
-  total_plans: 4
+  total_plans: 0
   completed_plans: 0
   percent: 0
 ---
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Milestone v17.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-01 — Milestone v17.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v18.0 started
 
 ## Performance Metrics
 
