@@ -1,33 +1,27 @@
-# Research: STACK — v17.2 Save/Load Persistence Hardening
+# Research — Stack for Save/Load Enhancements (v17.3)
 
-**Research Type:** Stack additions/changes needed for save/load persistence hardening.
+## Existing Stack (DO NOT re-research)
+- Vanilla ES6 JavaScript, HTML5 Canvas 2D, Web Audio API, localStorage, PWA
+- `index.html` loads scripts in dependency order (script order contract)
+- `SaveSystem` singleton in `src/systems/save.js` with methods: save, hydrate, migrate, validateSave, backupSave, exportFile, importFile, delete, hasSave, startAutoSave, stopAutoSave, getSaveInfo, cloudSave, cloudLoad
+- `G.state` global state object created by `createDefaultGameState()` in `src/engine/game.js`
+- `G.state.saveVersion` already present (v17.2 phase 101)
+- `SaveSystem.backupSave()` already implemented (v17.2 phase 102) — copies `SAVE_KEY` to `SAVE_KEY + '.bak'` before save
+- No Firebase, no backend, no ES modules, no bundlers
 
-## Existing Stack (Preserved)
-- Vanilla ES6 JavaScript, HTML5 Canvas 2D immediate-mode rendering
-- `SaveSystem` with `save()`, `hydrate()`, `migrate()` in `src/systems/save.js`
-- `G.state` as single source of truth in `src/engine/game.js`
-- `localStorage` as canonical persistence via `SaveSystem.save()`
-- `G.createDefaultState()` for defaults
+## Stack Additions/Changes Needed for NEW capabilities
+- **No new libraries or dependencies required** — all enhancements build on existing SaveSystem + localStorage
+- **Save file growth management**: Extend `SaveSystem.migrate()` or add `SaveSystem.compactSave()` to prune deprecated/empty fields. Uses only existing JS object operations.
+- **Per-version migration UI**: Add a Settings UI toggle or migration progress display. Uses existing `Settings` UI patterns and `R.reducedMotion()` conventions.
+- **Backup restoration**: Add `SaveSystem.restoreFromBackup()` to restore from `.bak` key. Uses existing `localStorage` API only.
 
-## New Stack Additions Needed for v17.2
+## Integration Points
+- `src/systems/save.js` — extend `migrate()`, add `compactSave()`, add `restoreFromBackup()`
+- `src/engine/game.js` — `createDefaultState()` may need new fields for migration tracking
+- `src/scenes/settings.js` — add migration UI toggle/display if needed
+- `index.html` — no new script tags needed (all in existing save.js)
 
-| Addition | Purpose | Files Affected |
-|----------|---------|----------------|
-| `SaveSystem.validateSave()` | Validate save integrity on load | `src/systems/save.js` |
-| `SaveSystem.repairSave()` | Repair corrupted saves | `src/systems/save.js` |
-| `SaveVersion` enum | Track save format version | `src/engine/game.js` |
-| Save migration pipeline | Version-aware save migration | `src/systems/save.js` |
-
-### Integration Points
-- `src/engine/game.js` — rAF loop, save/load triggers
-- `src/scenes/*.js` — Scenes calling SaveSystem
-- `sw.js` — Service worker precache for save.js
-
-### Contract Gates
-- Versions current
-- Rationale explains WHY each addition is needed
-- Integration considered — all additions use existing global patterns (`R`, `UI`, `G`)
-
----
-
-*File: .planning/research/STACK.md*
+## What NOT to add
+- No Firebase, no cloud sync, no backend
+- No framework, bundler, or ES-module migration
+- No new storage mechanism beyond localStorage

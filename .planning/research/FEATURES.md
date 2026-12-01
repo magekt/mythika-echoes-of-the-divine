@@ -1,39 +1,21 @@
-# Research: FEATURES — v17.2 Save/Load Persistence Hardening
+# Research — Features for Save/Load Enhancements (v17.3)
 
-**Research Type:** Feature table stakes vs differentiators for save/load persistence hardening.
+## Table Stakes (must-haves)
+- **Save backup before write** — already implemented in v17.2 (`SaveSystem.backupSave()` called at start of `save()`). Creates `.bak` copy of previous save before overwriting.
+- **Save validation on load** — already implemented in v17.2 (`SaveSystem.validateSave()` called in `hydrate()`). Rejects malformed saves gracefully.
+- **Version-aware migration** — already implemented in v17.2 (`SaveSystem.migrate()` checks `G.state.saveVersion`, runs v0→v1 healing idempotently, v1→v2 reserved).
 
-## Feature Table
+## Differentiators (new for v17.3)
+- **Save file growth management / compaction**: `SaveSystem.compactSave()` or pruning within `migrate()` to remove deprecated, null, or empty fields from the saved state. Prevents localStorage bloat over long play sessions.
+- **Per-version migration UI**: User-facing display showing migration progress, version transitions (v0→v1, v1→v2, etc.), and optional confirmation before applying structural changes.
+- **Backup restoration**: `SaveSystem.restoreFromBackup()` to restore from the `.bak` key when the main save is corrupt or the user wants to rollback.
 
-| Feature | Table Stakes / Differentiator | Complexity | Dependencies |
-|---------|------------------------------|------------|--------------|
-| Save version tracking | Table stakes | Low | `SaveVersion` enum |
-| Save validation on load | Table stakes | Medium | `SaveSystem.validateSave()` |
-| Save repair on corruption | Differentiator | High | `SaveSystem.repairSave()` |
-| Migration chain | Differentiator | High | Version-aware migration |
-| Save backup before write | Differentiator | Medium | Backup utility |
+## Anti-features (do not add)
+- Cloud save / Firebase (removed in v13.0, offline/localStorage is canonical)
+- Save file compression/encryption (not needed for localStorage scope)
+- Automatic save rotation beyond single `.bak` (adds complexity without clear benefit)
 
-### Feature Details
-
-**Save Version Tracking**
-- Track save format version in `G.state.saveVersion`
-- Allow migration logic to know what version a save is from
-
-**Save Validation on Load**
-- Validate save integrity before hydrating state
-- Check required fields, data types, value ranges
-- Reject malformed saves gracefully
-
-**Save Repair**
-- Auto-repair common corruption (missing fields, wrong types)
-- Fall back to default state if repair fails
-- Log repair actions for debugging
-
-**Save Migration Chain**
-- Version-aware migration from old save formats
-- Transform old save data to new format
-- Chain migrations for multiple version jumps
-
-
----
-
-*File: .planning/research/FEATURES.md*
+## Dependencies on Existing
+- `G.state.saveVersion` (v17.2) — drives version-aware migration decisions
+- `SaveSystem.migrate()` (v17.2) — existing healing chain to extend with compaction
+- `SaveSystem.backupSave()` (v17.2) — existing backup mechanism to potentially extend with restoration

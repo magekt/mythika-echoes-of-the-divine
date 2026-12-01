@@ -1,39 +1,35 @@
-# Research: PITFALLS — v17.2 Save/Load Persistence Hardening
+# Research — Pitfalls for Save/Load Enhancements (v17.3)
 
-**Research Type:** Common mistakes when adding save/load persistence hardening to existing Canvas game.
+## Common Mistakes When Adding These Features
 
-## Common Pitfalls
+### 1. localStorage quota exhaustion (~5MB)
+Save file growth over long play sessions can exceed localStorage quota. Compaction must run before save, not after, to prevent write failures.
+**Prevention:** `compactSave()` runs within `save()` before `localStorage.setItem()`. Monitor save size in `getSaveInfo()`.
 
-| Pitfall | Prevention | Phase |
-|----------|------------|-------|
-| Corrupted save crashes game | Validate before hydrate, catch errors gracefully | Wave 1 |
-| Version mismatch breaks load | Migration chain handles version upgrades | Wave 1 |
-| Partial save write loses data | Write to temp, then atomic replace | Wave 1 |
-| Save file grows unbounded | Prune old/deprecated fields | Wave 2 |
-| Save lock during write | Atomic write prevents corruption | Wave 1 |
+### 2. Backup overwrites previous backup (single .bak only)
+`backupSave()` copies current save to `.bak`, but each save overwrites the previous `.bak`. No backup history.
+**Prevention:** Document this limitation clearly. Consider timestamped backups only if user requests.
 
-### Prevention Strategy
+### 3. Migration runs on every load even when not needed
+`migrate()` is idempotent but still iterates all healing logic on every hydrate(). Minor performance cost on large saves.
+**Prevention:** `migrate()` is already idempotent and fast (simple object checks). Only optimize if profiling shows issues.
 
-**Save Version Tracking**
-- Track save version in `G.state.saveVersion`
-- Allow migration logic to know what version a save is from
+### 4. Corrupt .bak file with no validation
+If `.bak` is corrupt, `restoreFromBackup()` could make things worse.
+**Prevention:** `restoreFromBackup()` should validate the backup with `validateSave()` before restoring, and fall back to default state if invalid.
 
-**Save Validation on Load**
-- Validate save integrity before hydrating state
-- Check required fields, data types, value ranges
-- Reject malformed saves gracefully
+### 5. Migration UI blocking the main thread
+If migration logic grows complex, UI could freeze during hydrate.
+**Prevention:** Keep migration logic synchronous and lightweight (existing pattern). Defer complex structural changes to background or user-initiated actions.
 
-**Save Repair**
-- Auto-repair common corruption (missing fields, wrong types)
-- Fall back to default state if repair fails
-- Log repair actions for debugging
+### 6. Pruning fields that are still referenced by gameplay systems
+`compactSave()` might remove a field that a system expects to exist, causing `undefined` errors.
+**Prevention:** Only prune fields that are provably deprecated (empty objects, null arrays, undefined scalars). Never prune fields with gameplay meaning.
 
-**Save Migration Chain**
-- Version-aware migration from old save formats
-- Transform old save data to new format
-- Chain migrations for multiple version jumps
+### 7. Version drift between saveVersion and actual migration state
+If `saveVersion` is manually edited or corrupted, migration chain could skip needed healing.
+**Prevention:** `validateSave()` should check `saveVersion` is a valid number. `migrate()` should always run v0→v1 healing (idempotent) regardless of version.
 
-
----
-
-*File: .planning/research/PITFALLS.md*
+## Integration Pitfalls
+- Pitfalls specific to adding save/load enhancements to existing system: covered above
+- Integration pitfalls covered: backup before save, compaction before write, validation before restore
