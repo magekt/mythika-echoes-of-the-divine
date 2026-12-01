@@ -280,4 +280,47 @@
 | WALK-11 | 116 | Event walkthrough on clean save fixture |
 | WALK-12 | 117 | Full-loop journey matrix walkthrough on clean save fixture |
 
-**Coverage:** 31 phases | 86 requirements mapped | All covered ✓
+</details>
+
+<details>
+<summary>🚧 v18.0 QA & Ship (Phases 118–122) — PLANNED</summary>
+
+- [x] Phase 118: Code Logic Review (Depends on: none) — QA-01–05: review save hydration, combat math, bond state mutations, navigation lifecycle guards; grep-clean Firebase + stale versions
+- [x] Phase 119: Browser Verification (Depends on: 118) — QA-06–10: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, SW precache activation
+- [x] Phase 120: Node Test Suite (Depends on: 118) — QA-11: node --test tests/*.test.js 763/0 pass
+- [x] Phase 121: UI Invariants (Depends on: 118) — QA-12: check_ui_invariants.sh clean
+- [x] Phase 122: Ship & Push (Depends on: 119, 120, 121) — SHIP-01–03: review diff, commit, push to origin master
+
+</details>
+
+## Progress
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 118 - Code Logic Review | v18.0 | 1/1 | Planned | — |
+| 119 - Browser Verification | v18.0 | 1/1 | Planned | — |
+| 120 - Node Test Suite | v18.0 | 1/1 | Planned | — |
+| 121 - UI Invariants | v18.0 | 1/1 | Planned | — |
+| 122 - Ship & Push | v18.0 | 1/1 | Planned | — |
+
+## Requirement Traceability
+
+| REQ-ID | Phase | Requirement |
+|--------|-------|-------------|
+| QA-01 | 118 | Review save.js hydration and migration for null-safety on legacy saves |
+| QA-02 | 118 | Review combatScene.js combat math for off-by-one errors |
+| QA-03 | 118 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
+| QA-04 | 118 | Review navigation.js and game.js scene lifecycle guards for leaks |
+| QA-05 | 118 | Grep src/ for zero firebase references and zero stale v1.0 version displays |
+| QA-06 | 119 | verify_matrix.py --budget 6000 passes on all 3 profiles |
+| QA-07 | 119 | ?probe FPS probe measures ≥30fps on phone profile |
+| QA-08 | 119 | &selftest input-chain self-test captures without errors |
+| QA-09 | 119 | All 26 scenes boot and render with zero console errors across profiles |
+| QA-10 | 119 | Service worker precache activation verified on clean save fixture |
+| QA-11 | 120 | node --test tests/*.test.js passes 763/0 with 0 failures |
+| QA-12 | 121 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
+| SHIP-01 | 122 | Review git diff --stat for 162 unpublished commits; stage intended files |
+| SHIP-02 | 122 | Commit all changes with conventional commit message |
+| SHIP-03 | 122 | Push branch feat/v11-combat-damage-fx to origin master |
+
+**Coverage:** 36 phases | 101 requirements mapped | All covered ✓
