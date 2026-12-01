@@ -16,7 +16,7 @@
 <details>
 <summary>🚧 v17.5 Deferred Evidence Walkthroughs (Phases 114–117) — PLANNED</summary>
 
-- [ ] Phase 114: Worker/cache Activation Walkthrough (Depends on: 107) — WALK-09: verify service worker precache activation on clean save fixture
+- [x] Phase 114: Worker/cache Activation Walkthrough (Depends on: 107) — WALK-09: verify service worker precache activation on clean save fixture
 - [ ] Phase 115: Legacy-save Boot Walkthrough (Depends on: 107) — WALK-10: verify legacy saves boot without error on clean save fixture
 - [ ] Phase 116: Event Walkthrough (Depends on: 107) — WALK-11: verify event system triggers and state changes on clean save fixture
 - [ ] Phase 117: Full-loop Journey Matrix Walkthrough (Depends on: 107) — WALK-12: verify complete player journey through all 10 zone/encounter combinations on clean save fixture
@@ -148,7 +148,7 @@
 | 111 - Variant tease & Gift picker Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 112 - Dense-map & Reduced-motion Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 113 - Worker/cache & &selftest Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
-| 114 - Worker/cache Activation Walkthrough | v17.5 | 0/2 | Planned | |
+| 114 - Worker/cache Activation Walkthrough | v17.5 | 2/2 | Complete | 2026-12-01 |
 | 115 - Legacy-save Boot Walkthrough | v17.5 | 0/2 | Planned | |
 | 116 - Event Walkthrough | v17.5 | 0/2 | Planned | |
 | 117 - Full-loop Journey Matrix Walkthrough | v17.5 | 0/2 | Planned | |

@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-01 — Milestone v17.5 started
+Phase: 114 complete (Worker/cache Activation Walkthrough)
+Plan: 114-001-PLAN.md (complete)
+Status: Phase 114 done, moving to Phase 115
+Last activity: 2026-12-01 — Phase 114 executed (WALK-09 worker/cache activation walkthrough)
 
 ## Performance Metrics
 
