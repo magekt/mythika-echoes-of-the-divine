@@ -8,8 +8,16 @@
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
 - ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
+- 🚧 **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (planned)
 
 <details>
+<summary>🚧 v17.1 UI/UX Polish & Responsiveness (Phases 98–100) — PLANNED</summary>
+
+- [ ] Phase 98: Touch Targets & Button Feedback (Depends on: none) — UIX-01–03: ≥48px touch targets, touch-optimized hit areas, consistent press feedback
+- [ ] Phase 99: Responsive Viewport Handling (Depends on: none) — UIX-04–06: HUD repositioning at all viewport sizes, adaptive canvas scaling, HUD status indicators visible
+- [ ] Phase 100: Reduced-Motion Enhancements (Depends on: none) — UIX-07–08: reduced-motion instant snap for all UI animations, Settings toggle with SaveSystem persistence
+
+</details>
 <summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>
 
 - [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
@@ -121,6 +129,9 @@
 | 95 - Add Unit Tests for v17.0 Systems | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 96 - Add VERIFICATION.md for All v17.0 Phases | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 97 - Add PLAN.md for Phases 090 and 091 | v17.0 | 1/1 | Complete | 2026-10-28 |
+| 98 - Touch Targets & Button Feedback | v17.1 | 0/3 | Planned | |
+| 99 - Responsive Viewport Handling | v17.1 | 0/3 | Planned | |
+| 100 - Reduced-Motion Enhancements | v17.1 | 0/3 | Planned | |
 
 ## Requirement Traceability
 
@@ -215,5 +226,13 @@
 | INT-03 | 91 | ZoneExploration uses FogOfWar/Minimap/MapGenerator |
 | INT-04 | 91 | Performance — ?probe FPS ≥30 on phone with all systems |
 | INT-05 | 91 | Browser matrix — 3 profiles clean with all systems active |
+| UIX-01 | 98 | ≥48px touch targets on all interactive buttons |
+| UIX-02 | 98 | Touch-optimized button hit areas (hit area may exceed visual bounds) |
+| UIX-03 | 98 | Consistent press feedback on all buttons (spring scale or instant snap under reduced motion) |
+| UIX-04 | 99 | Responsive viewport handling — HUD elements reposition correctly at 400×666 portrait, 720×400 landscape, 400×720 desktop |
+| UIX-05 | 99 | Adaptive canvas scaling — UI elements scale appropriately at non-integer viewport sizes |
+| UIX-06 | 99 | HUD status indicators remain visible and readable across all viewport sizes |
+| UIX-07 | 100 | Reduced-motion instant snap for all UI animations (entrance reveals, spring physics, fades) |
+| UIX-08 | 100 | Reduced-motion toggle in Settings UI (persists via SaveSystem) |
 
-**Coverage:** 11 phases | 50 requirements mapped | All covered ✓
+**Coverage:** 14 phases | 58 requirements mapped | All covered ✓
