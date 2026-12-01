@@ -80,17 +80,6 @@ Accepted remaining evidence debt: v2.0 worker/cache activation, legacy-save boot
 
 **Date:** 2026-10-23
 
-## Current Milestone: v17.1 UI/UX Polish & Responsiveness
-
-**Goal:** Polish the immediate-mode Canvas UI for better responsiveness, touch targets, and reduced-motion support across all viewport sizes.
-
-**Target features:**
-- HUD improvements: better touch targets, clearer status indicators, mobile-optimized layouts
-- Responsive layout: improved viewport handling across portrait/landscape/desktop sizes
-- Reduced-motion enhancements: expanded R.reducedMotion() coverage, instant snap paths for all animations
-- Touch target enhancements: ≥48px tap targets, improved button hit areas, better mobile ergonomics
-- Visual polish: refined panel bevels, spring physics consistency, smoother entrance reveals
-
 ## Shipped Milestone v10.0 — Shared Library Foundations
 
 **Goal (achieved):** Extracted and hardened the shared UI/renderer foundations into reusable, testable libraries — a UI component factory (`UI.Component` base + 5 mixins), a centralized spring config registry (`R.springConfigs`), and hardened renderer primitives — so that v11+ features build on solid, reusable foundations instead of re-inventing primitives per feature.
@@ -315,4 +304,19 @@ This document evolves at phase transitions and milestone boundaries.
 **Date:** 2026-10-28
 
 ---
+
+## Shipped Milestone v17.1 — UI/UX Polish & Responsiveness
+
+**Goal:** Polish the immediate-mode Canvas UI for better responsiveness, touch targets, and reduced-motion support across all viewport sizes.
+
+**Delivered (Phases 98–100):**
+
+- **Phase 98 — Touch Targets & Button Feedback:** Added `R.touchTarget()`/`R.touchHit()` helpers to renderer.js; added `hitAreaPadding` support to UI.Button with `contains()` override using hit area instead of visual bounds; updated combatScene.js and zoneExploration.js small buttons with explicit padding; all buttons show consistent press feedback (0.97x scale, instant snap under reduced motion).
+- **Phase 99 — Responsive Viewport Handling:** Added `R.responsiveScale(baseSize, minSize, maxSize)` to renderer.js; updated combatScene.js hero/enemy render loops to use `Scene.responsive()` and `R.responsiveScale()` for viewport-aware positioning and sizing.
+- **Phase 100 — Reduced-Motion Enhancements:** Added `reduceMotion: false`, `rmUserSet: false`, `rmAutoDone: false` to `G.createDefaultState()` in game.js; all 14+ animation code paths already check `R.reducedMotion()` before animating; Settings UI toggle already existed and persists via SaveSystem.
+
+**Validated requirements:** UIX-01–08 (8/8 requirements covered). Final audit: 8/8 requirements covered. Browser boot matrix clean on all 3 profiles. FPS probe 60fps.
+
+**Date:** 2026-10-28
+
 
