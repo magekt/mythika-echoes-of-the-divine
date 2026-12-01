@@ -1,36 +1,46 @@
-# Requirements — Mythika v17.5 Deferred Evidence Walkthroughs
+# Requirements: Milestone v18.0 QA & Ship
 
-**Version:** Milestone: v17.5 — Deferred Evidence Walkthroughs  
-**Status:** PLANNING
+## QA — Code Logic Review
 
-## Scope Summary
-- Selected: WALK — Deferred Evidence Walkthroughs (new for v17.5)
-- Deferred: none
-- Out of Scope: new zones, new gameplay systems, backend changes, framework migration, DOM button simulation, Playwright/Puppeteer installation
+- [ ] **QA-01**: Review `src/systems/save.js` hydration and migration for null-safety on legacy saves
+- [ ] **QA-02**: Review `src/engine/combatScene.js` combat math (damage, ailments, backstab) for off-by-one errors
+- [ ] **QA-03**: Review `src/systems/bond.js` affinity/combo/gift state mutations for exactly-once behavior
+- [ ] **QA-04**: Review `src/engine/navigation.js` and `src/engine/game.js` scene lifecycle guards for leaks
+- [ ] **QA-05**: Grep `src/` for zero `firebase` references and zero stale `v1.0` version displays
 
-## Validated Requirements (carried forward, unchanged)
-- All LOS / STL / POS / AI / MAP / INT / STK / REN / SAV / PERF / CBT / GLD / XP / ZPR / TUT / SCR / FBX / VFX / MAT / GATE / WALK / PERF / AUD / ART / ONB / LAY / SHP / AFF / BST / ZON / GFT / SAV requirements from v1–v17 remain validated and unchanged.
-- **WALK-01 through WALK-08** — validated in v17.4 (browser walkthroughs)
-- **PERF-02 through PERF-05** — validated in v17.4 (performance walkthroughs)
+## QA — Browser Verification
 
-## Active Requirements
+- [ ] **QA-06**: `tools/verify_matrix.py --budget 6000` passes on all 3 profiles (desktop, phone, phone-land)
+- [ ] **QA-07**: `?probe` FPS probe measures ≥30fps on phone profile (baseline 60fps)
+- [ ] **QA-08**: `&selftest` input-chain self-test captures without errors
+- [ ] **QA-09**: All 26 scenes boot and render with zero console errors across profiles
+- [ ] **QA-10**: Service worker precache activation verified on clean save fixture
 
-### WALK — Browser Walkthroughs (new for v17.5)
-- [ ] **WALK-09**: Worker/cache activation walkthrough on clean save fixture
-- [ ] **WALK-10**: Legacy-save boot walkthrough on clean save fixture
-- [ ] **WALK-11**: Event walkthrough on clean save fixture
-- [ ] **WALK-12**: Full-loop journey matrix (10-combination) walkthrough on clean save fixture
+## QA — Node Test Suite
+
+- [ ] **QA-11**: `node --test tests/*.test.js` passes 763/0 with 0 failures (1 pre-existing skip allowed)
+
+## QA — UI Invariants
+
+- [ ] **QA-12**: `tools/check_ui_invariants.sh` clean — syntax, script loading, UI invariants all pass
+
+## SHIP — Git Ship & Push
+
+- [ ] **SHIP-01**: Review `git diff --stat` for 162 unpublished commits; stage only intended files
+- [ ] **SHIP-02**: Commit all changes with conventional commit message
+- [ ] **SHIP-03**: Push branch `feat/v11-combat-damage-fx` to origin `master`
 
 ## Future Requirements (deferred)
-- None identified
 
-## Out of Scope (explicit exclusions with reasoning)
-- New zones or realm geography — out of scope for v17.5 (deferred evidence walkthroughs only)
-- Backend synchronization, multiplayer, cloud sync, server authority — offline/localStorage is canonical
-- Framework, renderer, bundler, ES-module migration — breaks `index.html` script-order contract
-- New gameplay systems or combat rules — v17.5 is deferred evidence walkthroughs only
-- Playwright/Puppeteer installation — AGENTS.md forbids dependency installs; stdlib only
-- DOM button simulation — Canvas game has no DOM buttons; uses Canvas coordinate injection
+None — all QA categories selected for this milestone.
+
+## Out of Scope
+
+- No new gameplay features, zones, or elements
+- No architecture changes (vanilla JS, Canvas 2D, localStorage preserved)
+- No Firebase reintroduction
+- No new dependencies or tooling
 
 ## Traceability
-- (filled by roadmap — each REQ-ID mapped to exactly one phase)
+
+(empty — filled by roadmap)

@@ -1,25 +1,42 @@
-# Research — Features for Deferred Evidence Walkthroughs (v17.5)
+# Research: QA Features (v18.0)
 
-## Table Stakes (must-haves)
-- Browser boot matrix already exists (verify_matrix.py, 3 profiles)
-- `?probe` gate already exists (performance probe timing)
-- `&selftest` flag already exists (input-chain self-test flag)
-- `walkthrough_inject.js` already exists (Canvas-coordinate injection from v17.4)
+## Feature Categories
 
-## Differentiators (new for v17.5)
-- **WALK-09: Worker/cache activation walkthrough** — Verify service worker precache activation on clean save fixture
-- **WALK-10: Legacy-save boot walkthrough** — Verify legacy saves boot without error on clean fixture
-- **WALK-11: Event walkthrough** — Verify event system triggers and state changes on clean save fixture
-- **WALK-12: Full-loop journey matrix (10-combination)** — Verify complete player journey through all 10 zone/encounter combinations on clean save fixture
+### Code Logic Review (Flaw Detection)
+- Review all `src/` systems for logic flaws: combat math, save hydration, economy, encounter triggers, zone access, navigation gates
+- Check for off-by-one errors, race conditions, null-safety, state mutation bugs
+- Verify all REQ-IDs from previous milestones still hold
 
-## Anti-features (do not add)
-- No Playwright/Puppeteer installation (stdlib only per AGENTS.md)
-- No DOM button simulation (Canvas game has no DOM buttons)
-- No Firebase/backend (removed in v13.0)
+### Browser-Agent Verification
+- Boot matrix: 3 Chrome profiles (desktop 1280x1400, phone 390x844, phone-land 844x390)
+- `?probe` FPS probe: need ≥30fps, currently 60fps
+- `&selftest` input-chain self-test capture
+- All 26 scenes load and render without console errors
+- Service worker precache activation
 
-## Dependencies on Existing
-- `verify_matrix.py` — headless Chrome boot matrix to extend
-- `?probe` — existing performance probe gate
-- `&selftest` — existing input-chain self-test flag
-- `walkthrough_inject.js` — existing Canvas-coordinate injection (v17.4)
-- Canvas 2D immediate-mode rendering — no DOM elements
+### Ship & Push
+- Commit all changed files with conventional commit messages
+- Push branch `feat/v11-combat-damage-fx` to origin
+- Optionally merge to master
+
+## Table Stakes (must do)
+- Node test suite green (763/0)
+- `check_ui_invariants.sh` clean
+- Browser boot matrix 3/3 clean
+- FPS probe ≥30fps
+- Zero `firebase` references
+- Zero stale version displays
+- Git working tree clean after commit
+- Push to origin
+
+## Differentiators (nice to have)
+- Full 26-scene manual browser walkthrough
+- All viewport sizes tested (400x720, 540x900, 720x400, 1024x768, 1440x900)
+- Reduced-motion on/off comparison
+- Dense-map performance profiling
+
+## Anti-Features (explicitly not doing)
+- No new gameplay features
+- No new zones or elements
+- No architecture changes
+- No Firebase reintroduction

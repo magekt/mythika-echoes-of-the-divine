@@ -1,35 +1,31 @@
-# Research — Pitfalls for Deferred Evidence Walkthroughs (v17.5)
+# Research: QA & Ship Pitfalls (v18.0)
 
-## Common Mistakes When Adding These Features
+## Common Pitfalls
 
-### 1. Canvas game has no DOM buttons
-`verify_matrix.py` boots Chrome but Canvas 2D renders everything to a `<canvas>` element. There are no `<button>` elements to click. Walkthrough scripts must simulate input via:
-- Canvas coordinate injection (synthetic MouseEvent at canvas x/y)
-- Or direct G.state manipulation (bypasses UI but verifies state transitions)
+### 1. Committing Unrelated Changes
+**Risk:** The 162 unpublished commits may include work from multiple milestones. Committing everything at once could mix unrelated changes.
+**Mitigation:** Review `git diff --stat` before committing; ensure only intended files are staged.
 
-**Prevention:** Do not attempt `document.querySelector('button')` — will always fail. Use canvas coordinate math or direct state manipulation.
+### 2. Browser Verification Skipped
+**Risk:** Node tests pass but browser boot fails (Chrome-specific issues, service worker, Canvas rendering).
+**Mitigation:** Always run `tools/verify_matrix.py --budget 6000` before shipping; check all 3 profiles.
 
-### 2. ?probe gate is regex-sensitive
-`index.html` uses `/[?&]probe(?:&|$)/` — probe must appear bare or at end of query string. `?probe=1` does NOT match.
+### 3. FPS Regression
+**Risk:** QA changes could introduce per-frame allocation or render cost.
+**Mitigation:** Run `?probe` FPS probe; verify ≥30fps on phone profile; confirm 60fps baseline holds.
 
-**Prevention:** Always use `?probe` bare or `?x=1&probe` trailing, never `?probe=1`.
+### 4. Stale Version Displays
+**Risk:** Title or scenes showing `v1.0` instead of current version.
+**Mitigation:** Grep for `v1.0` across all scenes; confirm no stale version displays (was fixed in v13.0 but re-verify).
 
-### 3. Headless Chrome timing
-Boot beacon `[Mythika] booted dpr=` is emitted asynchronously by `gInit()`. Verification must wait for beacon before asserting state.
+### 5. Firebase References Creep Back
+**Risk:** Firebase was removed in v13.0; any new code must not reintroduce it.
+**Mitigation:** Grep for `firebase` in `src/`; confirm zero references.
 
-**Prevention:** verify_matrix.py already handles this with retry/grep loop. Walkthrough extensions must follow same pattern.
+### 6. Pushing to Wrong Branch
+**Risk:** Working on `feat/v11-combat-damage-fx` but intending to push to `master`.
+**Mitigation:** Confirm target branch before `git push`; user explicitly said "push to master".
 
-### 4. Canvas coordinate space vs CSS coordinate space
-Canvas rendering uses logical coordinates (~400×720) with DPR-aware scaling. Walkthrough clicks must account for devicePixelRatio and viewport scaling.
-
-**Prevention:** Use `G.W`/`G.H` logical coordinates; verify_matrix.py profiles define DPR. Scale click coordinates by DPR when dispatching events.
-
-### 5. Console capture is profile-specific
-Each Chrome profile (desktop, phone, phone-land) may produce different console output due to viewport-specific rendering paths.
-
-**Prevention:** Capture console per-profile; do not assume identical output across desktop/phone/phone-land.
-
-## Integration Pitfalls
-- Canvas coordinate math errors: coordinates must account for DPR and viewport scaling
-- Missing boot beacon wait: walkthrough script may execute before gInit() completes
-- Profile-specific console differences: do not assume identical console output across desktop/phone/phone-land
+### 7. Uncommitted Changes Left Behind
+**Risk:** Working tree not clean after ship; lost work.
+**Mitigation:** `git status` must show clean tree after commit and push.

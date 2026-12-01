@@ -1,28 +1,37 @@
-# Research Summary — Deferred Evidence Walkthroughs (v17.5)
+# Research Summary: QA & Ship (v18.0)
 
-## Stack additions
-No new libraries or dependencies required. All enhancements build on the existing `verify_matrix.py` harness (stdlib-only Python), Canvas 2D rendering, and `?probe` gate. The vanilla JS, Canvas 2D, localStorage, PWA architecture is preserved — no Playwright, no Puppeteer, no Firebase, no bundler.
+## Stack Additions
+None required. All QA tooling already exists:
+- `node --test` suite (763 tests)
+- `tools/check_ui_invariants.sh`
+- `tools/verify_matrix.py --budget 6000` (3 Chrome profiles)
+- `?probe` / `&selftest` browser query params
+- `git` for commit and push
 
-## Feature table stakes
-- Browser boot matrix already exists (verify_matrix.py, 3 profiles)
-- `?probe` gate already exists (performance probe timing, regex `/[?&]probe(?:&|$)/`)
-- `&selftest` flag already exists (input-chain self-test flag)
+## Feature Table Stakes
+- Node suite green: 763/0 pass
+- UI invariants: clean
+- Browser boot matrix: 3/3 profiles clean
+- FPS probe: ≥30fps (baseline 60fps)
+- Zero Firebase references in `src/`
+- Zero stale `v1.0` version displays
+- Git working tree clean
+- Push to origin/master
+
+## Differentiators (optional)
+- Full 26-scene manual browser walkthrough
+- All 5 viewport sizes tested
+- Reduced-motion on/off comparison
+- Dense-map performance profiling
 
 ## Watch Out For
-- **Canvas has no DOM buttons** — walkthrough scripts must simulate input via Canvas coordinate injection or direct G.state manipulation
-- **?probe gate is regex-sensitive** — must be bare `?probe` or trailing (`?x=1&probe`), never `?probe=1`
-- **Headless Chrome timing** — boot beacon `[Mythika] booted dpr=` emitted asynchronously; verification must wait for beacon
-- **Canvas coordinate space** — logical coordinates (~400×720) with DPR-aware scaling; click coordinates must be scaled by devicePixelRatio
-- **Console capture is profile-specific** — desktop/phone/phone-land may produce different console output
+- 162 unpublished commits on `feat/v11-combat-damage-fx` — review before committing
+- Push target is `master` (user-specified), not the feature branch
+- Confirm browser boot passes before pushing
+- Confirm FPS ≥30fps before pushing
+- `git status` clean after ship
 
-## Recommended v17.5 scope
-1. **Extend verify_matrix.py** — add walkthrough page serving for deferred evidence scenarios
-2. **Create walkthrough inject script** — Canvas coordinate injection for WALK-09–12 interactions
-3. **Create walkthrough driver script** — per-profile screenshot and console capture (like layout_harness/driver.js)
-4. **Wire walkthrough page into index.html script order** — before first `src="src/"` game script
-
-## Integration points
-- `tools/verify_matrix.py` — extend for walkthrough evidence capture
-- `index.html` — script loading order for injected walkthrough scripts
-- `src/engine/game.js` — `G.state`, `G.init()` boot beacon
-- `Diagnostics` system — probe groups for timing evidence
+## Integration Points
+- QA gates run before any commit
+- Browser matrix is the final gate before ship
+- All existing architecture constraints preserved (vanilla JS, Canvas 2D, localStorage)
