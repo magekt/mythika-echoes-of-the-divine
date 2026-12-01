@@ -305,15 +305,34 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v17.4 Browser Evidence & UAT Walkthroughs
+## Current Milestone: v17.5 Deferred Evidence Walkthroughs
 
-**Goal:** Address deferred browser-evidence debt spanning v2.0/v3.0/v4.0 — complete WALK-01–08 and PERF-02–05 walkthroughs
+**Goal:** Address deferred browser-evidence debt spanning v2.0/v3.0/v4.0 — complete remaining walkthrough evidence items
 
 **Target features:**
-- WALK-01–08: Affinity meter, Bond scenes, Combat log/Toast, Duo button, Feed/train taps, Aura lines, Variant tease, Gift picker walkthroughs
-- PERF-02–05: Dense-map walkthrough, Reduced-motion on/off, Existing-worker cache activation, &selftest input-chain
+- v2.0 worker/cache activation evidence
+- Legacy-save boot evidence
+- Event walkthrough evidence
+- v3.0 10-combination full-loop journey matrix (all rows pending)
 
 ---
+
+## Shipped Milestone v17.4 Browser Evidence & UAT Walkthroughs
+
+**Goal (achieved):** Address deferred browser-evidence debt spanning v2.0/v3.0/v4.0 — complete WALK-01–08 and PERF-02–05 walkthroughs
+
+**Delivered (Phases 107–113):**
+- **Phase 107 — Walkthrough Infrastructure:** Extended `verify_matrix.py` with walkthrough page serving; created `walkthrough_inject.js` Canvas-coordinate injection for UAT walkthroughs
+- **Phase 108 — Affinity Meter & Bond Scenes Walkthroughs:** Verified affinity meter display and 15-event bond dialogue arc on clean save fixture
+- **Phase 109 — Combat log/Toast & Duo button Walkthroughs:** Verified combat log/Toast lifecycle and duo button skill cooldown
+- **Phase 110 — Feed/train taps & Aura lines Walkthroughs:** Verified beast care actions with caps and aura lines rendering
+- **Phase 111 — Variant tease & Gift picker Walkthroughs:** Verified companion-gated variant encounters and gift picker diminishing returns
+- **Phase 112 — Dense-map & Reduced-motion Walkthroughs:** Verified dense map performance with ?probe and reduced-motion on/off toggle
+- **Phase 113 — Worker/cache & &selftest Walkthroughs:** Verified service worker precache activation and input-chain self-test event capture
+
+**Validated requirements:** WALK-01–08, PERF-02–05 (12/12 requirements covered). Final audit: 12/12 requirements covered. Browser boot matrix clean on all 3 profiles. FPS probe 60fps.
+
+**Date:** 2026-12-01
 
 ## Shipped Milestone v17.3 Save/Load Enhancements
 

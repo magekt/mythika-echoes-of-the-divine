@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v17.4
-milestone_name: Browser Evidence & UAT Walkthroughs
+milestone: v17.5
+milestone_name: Deferred Evidence Walkthroughs
 status: planning
-last_updated: "2026-12-01T11:44:08.534Z"
+last_updated: "2026-12-01T13:05:21.260Z"
 last_activity: 2026-12-01
 progress:
   total_phases: 0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 113 complete (Worker/cache & &selftest Walkthroughs)
-Plan: 113-001-PLAN.md (complete)
-Status: Milestone v17.4 complete (phases 107–113)
-Last activity: 2026-12-01 — All phases executed
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v17.5 started
 
 ## Performance Metrics
 
