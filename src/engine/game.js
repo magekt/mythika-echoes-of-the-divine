@@ -234,7 +234,11 @@ function createDefaultGameState() {
     fogOfWar: {},
     stealth: {},
     enemyAI: {},
-    mapElements: {}
+    mapElements: {},
+    // v17.1 UI/UX Polish & Responsiveness
+    reduceMotion: false,
+    rmUserSet: false,
+    rmAutoDone: false
   };
 }
 
