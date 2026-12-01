@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 109 complete (Combat log/Toast & Duo button Walkthroughs)
-Plan: 109-001-PLAN.md (complete)
-Status: Phase 109 done, moving to Phase 110
-Last activity: 2026-12-01 — Phase 109 executed (WALK-03 combat toast, WALK-04 duo button walkthroughs)
+Phase: 110 complete (Feed/train taps & Aura lines Walkthroughs)
+Plan: 110-001-PLAN.md (complete)
+Status: Phase 110 done, moving to Phase 111
+Last activity: 2026-12-01 — Phase 110 executed (WALK-05 feed/train taps, WALK-06 aura lines walkthroughs)
 
 ## Performance Metrics
 
