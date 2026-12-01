@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 114 complete (Worker/cache Activation Walkthrough)
-Plan: 114-001-PLAN.md (complete)
-Status: Phase 114 done, moving to Phase 115
-Last activity: 2026-12-01 — Phase 114 executed (WALK-09 worker/cache activation walkthrough)
+Phase: 117 complete (Full-loop Journey Matrix Walkthrough)
+Plan: 117-001-PLAN.md (complete)
+Status: Milestone v17.5 complete (phases 114–117)
+Last activity: 2026-12-01 — All phases executed
 
 ## Performance Metrics
 

@@ -181,6 +181,12 @@ const combatScene = Scene.create({
       }
       // Restore AI state from save (Phase 92 — AI state persistence)
       if (!G.state.enemyAI) G.state.enemyAI = {};
+      // Validate save state integrity (Phase 101 — Save version tracking & validation)
+      const validation = SaveSystem.validateSave(G.state);
+      if (!validation.valid) {
+        Notify.show('Save validation failed: ' + validation.reason, 2, R.colors.textDim);
+        return false;
+      }
       EnemyAI.deserialize(G.state.enemyAI);
       // Reset desperateUsed for fresh battle (Phase 94 — battle state reset)
       for (const enemy of this.data.enemies) {
