@@ -11,6 +11,19 @@
 - ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
 - ✅ **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (shipped 2026-12-01)
 - ✅ **v17.3 Save/Load Enhancements** — Phases 103–106 (shipped 2026-12-01)
+- 🚧 **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (planned)
+<details>
+<summary>🚧 v17.4 Browser Evidence & UAT Walkthroughs (Phases 107–113) — PLANNED</summary>
+
+- [ ] Phase 107: Walkthrough Infrastructure (Depends on: none) — WALK-01: extend verify_matrix.py for walkthrough page serving, create Canvas coordinate injection script
+- [ ] Phase 108: Affinity Meter & Bond Scenes Walkthroughs (Depends on: 107) — WALK-01–02: verify affinity meter displays, verify 15-event bond dialogue arc
+- [ ] Phase 109: Combat log/Toast & Duo button Walkthroughs (Depends on: 107) — WALK-03–04: verify combat toast lifecycle, verify duo skill cooldown
+- [ ] Phase 110: Feed/train taps & Aura lines Walkthroughs (Depends on: 107) — WALK-05–06: verify beast care actions with caps, verify aura lines render correctly
+- [ ] Phase 111: Variant tease & Gift picker Walkthroughs (Depends on: 107) — WALK-07–08: verify companion-gated variant encounters, verify gift picker with diminishing returns
+- [ ] Phase 112: Dense-map & Reduced-motion Walkthroughs (Depends on: 107) — PERF-02–03: verify dense map performance with ?probe, verify reduced-motion on/off toggle
+- [ ] Phase 113: Worker/cache & &selftest Walkthroughs (Depends on: 107) — PERF-04–05: verify service worker precache activation, verify input-chain self-test captures events
+
+</details>
 
 - [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
 - [x] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering
@@ -130,6 +143,13 @@
 | 104 - Backup Restoration | v17.3 | 2/2 | Complete | 2026-12-01 |
 | 105 - Migration UI in Settings | v17.3 | 2/2 | Complete | 2026-12-01 |
 | 106 - Migration Progress Tracking | v17.3 | 2/2 | Complete | 2026-12-01 |
+| 107 - Walkthrough Infrastructure | v17.4 | 0/2 | Planned | |
+| 108 - Affinity Meter & Bond Scenes Walkthroughs | v17.4 | 0/2 | Planned | |
+| 109 - Combat log/Toast & Duo button Walkthroughs | v17.4 | 0/2 | Planned | |
+| 110 - Feed/train taps & Aura lines Walkthroughs | v17.4 | 0/2 | Planned | |
+| 111 - Variant tease & Gift picker Walkthroughs | v17.4 | 0/2 | Planned | |
+| 112 - Dense-map & Reduced-motion Walkthroughs | v17.4 | 0/2 | Planned | |
+| 113 - Worker/cache & &selftest Walkthroughs | v17.4 | 0/2 | Planned | |
 
 ## Requirement Traceability
 
@@ -240,5 +260,17 @@
 | SAV-06 | 104 | Backup restoration — restore from .bak key with validateSave() check |
 | UIX-09 | 105 | Migration UI in Settings — display saveVersion, last migration, re-run option |
 | UIX-10 | 106 | Migration progress tracking — G.state._migrationLog array for UI display |
+| WALK-01 | 108 | Affinity meter walkthrough on clean save fixture |
+| WALK-02 | 108 | Bond scenes walkthrough on clean save fixture |
+| WALK-03 | 109 | Combat log/Toast walkthrough on clean save fixture |
+| WALK-04 | 109 | Duo button walkthrough on clean save fixture |
+| WALK-05 | 110 | Feed/train taps walkthrough on clean save fixture |
+| WALK-06 | 110 | Aura lines walkthrough on clean save fixture |
+| WALK-07 | 111 | Variant tease walkthrough on clean save fixture |
+| WALK-08 | 111 | Gift picker walkthrough on clean save fixture |
+| PERF-02 | 112 | Dense-map walkthrough with ?probe numbers |
+| PERF-03 | 112 | Reduced-motion walkthrough on/off verified |
+| PERF-04 | 113 | Existing-worker cache activation evidence |
+| PERF-05 | 113 | &selftest input-chain self-test captured |
 
-**Coverage:** 20 phases | 70 requirements mapped | All covered ✓
+**Coverage:** 27 phases | 82 requirements mapped | All covered ✓
