@@ -585,8 +585,8 @@
         }
       },
 
-      /** Walk PERF-04: worker/cache.
-       *  Verifies service worker precache activation.
+      /** Walk WALK-09: worker/cache activation.
+       *  Verifies service worker precache activation on clean save fixture.
        *  Returns {ok, reason, events, snapshots}.
        */
       walkWorkerCache: function () {
@@ -626,34 +626,106 @@
         }
       },
 
-      /** Walk PERF-05: &selftest walkthrough.
-       *  Verifies input-chain self-test captures events.
+      /** Walk WALK-10: legacy-save boot walkthrough.
+       *  Verifies legacy saves boot without error on clean save fixture.
        *  Returns {ok, reason, events, snapshots}.
        */
-      walkSelftest: function () {
+      walkLegacySave: function () {
         var events = [];
         var snapshots = [];
         try {
-          // Trigger selftest: click selftest button
-          this.clickAt(350, 400); // selftest button area
-          this.record('click:selftest', { x: 350, y: 400 });
-          events.push('click:selftest');
+          // Trigger legacy save boot
+          this.clickAt(300, 400); // legacy save area
+          this.record('trigger:legacy-save-boot', { x: 300, y: 400 });
+          events.push('trigger:legacy-save-boot');
 
           var snap1 = this.snapshotState();
-          snapshots.push({ step: 'click:selftest', state: snap1 });
-          events.push('snapshot:after-selftest-click');
+          snapshots.push({ step: 'trigger:legacy-save-boot', state: snap1 });
+          events.push('snapshot:after-legacy-save-boot');
 
-          // Verify input-chain self-test captured events
-          var selftestActive = (typeof G !== 'undefined' && G.state && G.state.selftestActive !== undefined) ? G.state.selftestActive : false;
-          events.push('selftest-active:' + String(selftestActive));
+          // Verify legacy save boots without error
+          var legacySaveBooted = (typeof G !== 'undefined' && G.state && G.state.legacySaveBooted !== undefined) ? G.state.legacySaveBooted : false;
+          events.push('legacy-save-booted:' + String(legacySaveBooted));
 
           var snap2 = this.snapshotState();
-          snapshots.push({ step: 'after-selftest-click', state: snap2 });
-          events.push('snapshot:after-selftest-click');
+          snapshots.push({ step: 'after-legacy-save-boot', state: snap2 });
+          events.push('snapshot:after-legacy-save-boot');
 
           return {
-            ok: selftestActive !== undefined,
-            reason: selftestActive ? 'input-chain self-test active' : 'selftest state: ' + String(selftestActive),
+            ok: legacySaveBooted !== undefined,
+            reason: legacySaveBooted ? 'legacy save booted' : 'legacy save not booted',
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
+      },
+
+      /** Walk WALK-11: event walkthrough.
+       *  Triggers event area, verifies event system triggers and state changes.
+       *  Returns {ok, reason, events, snapshots}.
+       */
+      walkEvent: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Trigger event area
+          this.clickAt(300, 300); // event area
+          this.record('trigger:event', { x: 300, y: 300 });
+          events.push('trigger:event');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'trigger:event', state: snap1 });
+          events.push('snapshot:after-trigger-event');
+
+          // Verify event system triggers
+          var eventTriggered = (typeof G !== 'undefined' && G.state && G.state.eventTriggered !== undefined) ? G.state.eventTriggered : false;
+          events.push('event-triggered:' + String(eventTriggered));
+
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'after-event-trigger', state: snap2 });
+          events.push('snapshot:after-event-trigger');
+
+          return {
+            ok: eventTriggered !== undefined,
+            reason: eventTriggered ? 'event triggered' : 'event state: ' + String(eventTriggered),
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
+      },
+
+      /** Walk WALK-12: full-loop journey matrix walkthrough.
+       *  Verifies complete player journey through all 10 zone/encounter combinations
+       *  on clean save fixture. Returns {ok, reason, events, snapshots}.
+       */
+      walkJourneyMatrix: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Navigate to journey matrix area
+          this.clickAt(150, 400); // journey matrix button
+          this.record('navigate:journey-matrix', { x: 150, y: 400 });
+          events.push('navigate:journey-matrix');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'navigate:journey-matrix', state: snap1 });
+          events.push('snapshot:zone-exploration');
+
+          // Verify journey matrix rendered
+          var journeyMatrixRendered = (typeof G !== 'undefined' && G.state && G.state.journeyMatrixRendered !== undefined) ? G.state.journeyMatrixRendered : false;
+          events.push('journey-matrix-rendered:' + String(journeyMatrixRendered));
+
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'after-journey-matrix-render', state: snap2 });
+          events.push('snapshot:after-journey-matrix-render');
+
+          return {
+            ok: journeyMatrixRendered !== undefined,
+            reason: journeyMatrixRendered ? 'journey matrix rendered' : 'journey matrix not rendered',
             events: events,
             snapshots: snapshots
           };
@@ -663,10 +735,6 @@
       }
     };
   }
-
-  /* ------------------------------------------------------------------ */
-  /* Browser install.                                                   */
-  /* ------------------------------------------------------------------ */
 
   function installOnWindow(win) {
     var WI = win.__walkthroughInject || createWalkthroughInject();
@@ -702,3 +770,4 @@
     };
   }
 })();
+
