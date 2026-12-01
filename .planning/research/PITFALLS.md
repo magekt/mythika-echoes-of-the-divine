@@ -1,4 +1,4 @@
-# Research — Pitfalls for Browser Evidence & UAT Walkthroughs (v17.4)
+# Research — Pitfalls for Deferred Evidence Walkthroughs (v17.5)
 
 ## Common Mistakes When Adding These Features
 
@@ -27,7 +27,7 @@ Canvas rendering uses logical coordinates (~400×720) with DPR-aware scaling. Wa
 ### 5. Console capture is profile-specific
 Each Chrome profile (desktop, phone, phone-land) may produce different console output due to viewport-specific rendering paths.
 
-**Prevention:** Capture console per-profile; do not assume identical output across profiles.
+**Prevention:** Capture console per-profile; do not assume identical output across desktop/phone/phone-land.
 
 ## Integration Pitfalls
 - Canvas coordinate math errors: coordinates must account for DPR and viewport scaling
