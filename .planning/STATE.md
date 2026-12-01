@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v17.5
 milestone_name: Deferred Evidence Walkthroughs
-status: planning
-last_updated: "2026-12-01T13:05:21.260Z"
-last_activity: 2026-12-01
+status: Awaiting next milestone
+last_updated: "2026-12-01T15:59:55.239Z"
+last_activity: 2026-12-01 — Milestone v17.5 completed and archived
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 117 complete (Full-loop Journey Matrix Walkthrough)
-Plan: 117-001-PLAN.md (complete)
-Status: Milestone v17.5 complete (phases 114–117)
-Last activity: 2026-12-01 — All phases executed
+Phase: Milestone v17.5 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-01 — Milestone v17.5 completed and archived
 
 ## Performance Metrics
 
