@@ -11,17 +11,15 @@
 - ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
 - ✅ **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (shipped 2026-12-01)
 - ✅ **v17.3 Save/Load Enhancements** — Phases 103–106 (shipped 2026-12-01)
-- 🚧 **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (planned)
+- ✅ **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (shipped 2026-12-01)
+- 🚧 **v17.5 Deferred Evidence Walkthroughs** — Phases 114–117 (planned)
 <details>
-<summary>🚧 v17.4 Browser Evidence & UAT Walkthroughs (Phases 107–113) — PLANNED</summary>
+<summary>🚧 v17.5 Deferred Evidence Walkthroughs (Phases 114–117) — PLANNED</summary>
 
-- [x] Phase 107: Walkthrough Infrastructure (Depends on: none) — WALK-01: extend verify_matrix.py for walkthrough page serving, create Canvas coordinate injection script
-- [x] Phase 108: Affinity Meter & Bond Scenes Walkthroughs (Depends on: 107) — WALK-01–02: verify affinity meter displays, verify 15-event bond dialogue arc
-- [x] Phase 109: Combat log/Toast & Duo button Walkthroughs (Depends on: 107) — WALK-03–04: verify combat toast lifecycle, verify duo skill cooldown
-- [x] Phase 110: Feed/train taps & Aura lines Walkthroughs (Depends on: 107) — WALK-05–06: verify beast care actions with caps, verify aura lines render correctly
-- [x] Phase 111: Variant tease & Gift picker Walkthroughs (Depends on: 107) — WALK-07–08: verify companion-gated variant encounters, verify gift picker with diminishing returns
-- [x] Phase 112: Dense-map & Reduced-motion Walkthroughs (Depends on: 107) — PERF-02–03: verify dense map performance with ?probe, verify reduced-motion on/off toggle
-- [x] Phase 113: Worker/cache & &selftest Walkthroughs (Depends on: 107) — PERF-04–05: verify service worker precache activation, verify input-chain self-test captures events
+- [ ] Phase 114: Worker/cache Activation Walkthrough (Depends on: 107) — WALK-09: verify service worker precache activation on clean save fixture
+- [ ] Phase 115: Legacy-save Boot Walkthrough (Depends on: 107) — WALK-10: verify legacy saves boot without error on clean save fixture
+- [ ] Phase 116: Event Walkthrough (Depends on: 107) — WALK-11: verify event system triggers and state changes on clean save fixture
+- [ ] Phase 117: Full-loop Journey Matrix Walkthrough (Depends on: 107) — WALK-12: verify complete player journey through all 10 zone/encounter combinations on clean save fixture
 
 </details>
 
@@ -150,6 +148,10 @@
 | 111 - Variant tease & Gift picker Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 112 - Dense-map & Reduced-motion Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 113 - Worker/cache & &selftest Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
+| 114 - Worker/cache Activation Walkthrough | v17.5 | 0/2 | Planned | |
+| 115 - Legacy-save Boot Walkthrough | v17.5 | 0/2 | Planned | |
+| 116 - Event Walkthrough | v17.5 | 0/2 | Planned | |
+| 117 - Full-loop Journey Matrix Walkthrough | v17.5 | 0/2 | Planned | |
 
 ## Requirement Traceability
 
@@ -272,5 +274,9 @@
 | PERF-03 | 112 | Reduced-motion walkthrough on/off verified |
 | PERF-04 | 113 | Existing-worker cache activation evidence |
 | PERF-05 | 113 | &selftest input-chain self-test captured |
+| WALK-09 | 114 | Worker/cache activation walkthrough on clean save fixture |
+| WALK-10 | 115 | Legacy-save boot walkthrough on clean save fixture |
+| WALK-11 | 116 | Event walkthrough on clean save fixture |
+| WALK-12 | 117 | Full-loop journey matrix walkthrough on clean save fixture |
 
-**Coverage:** 27 phases | 82 requirements mapped | All covered ✓
+**Coverage:** 31 phases | 86 requirements mapped | All covered ✓
