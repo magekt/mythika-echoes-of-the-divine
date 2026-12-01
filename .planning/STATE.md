@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 112 complete (Dense-map & Reduced-motion Walkthroughs)
-Plan: 112-001-PLAN.md (complete)
-Status: Phase 112 done, moving to Phase 113
-Last activity: 2026-12-01 — Phase 112 executed (PERF-02 dense-map, PERF-03 reduced-motion walkthroughs)
+Phase: 113 complete (Worker/cache & &selftest Walkthroughs)
+Plan: 113-001-PLAN.md (complete)
+Status: Milestone v17.4 complete (phases 107–113)
+Last activity: 2026-12-01 — All phases executed
 
 ## Performance Metrics
 
