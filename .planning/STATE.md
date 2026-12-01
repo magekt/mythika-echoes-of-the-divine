@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 105 complete (Migration UI in Settings)
-Plan: 105-001-PLAN.md (complete)
-Status: Phase 105 done, moving to Phase 106
-Last activity: 2026-12-01 — Phase 105 executed (Migration UI added to Settings)
+Phase: 106 complete (Migration Progress Tracking)
+Plan: 106-001-PLAN.md (complete)
+Status: Milestone v17.3 complete (phases 103–106)
+Last activity: 2026-12-01 — All phases executed
 
 ## Performance Metrics
 
