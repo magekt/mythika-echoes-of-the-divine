@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 108 complete (Affinity Meter & Bond Scenes Walkthroughs)
-Plan: 108-001-PLAN.md (complete)
-Status: Phase 108 done, moving to Phase 109
-Last activity: 2026-12-01 — Phase 108 executed (WALK-01 affinity meter, WALK-02 bond scenes walkthroughs)
+Phase: 109 complete (Combat log/Toast & Duo button Walkthroughs)
+Plan: 109-001-PLAN.md (complete)
+Status: Phase 109 done, moving to Phase 110
+Last activity: 2026-12-01 — Phase 109 executed (WALK-03 combat toast, WALK-04 duo button walkthroughs)
 
 ## Performance Metrics
 
