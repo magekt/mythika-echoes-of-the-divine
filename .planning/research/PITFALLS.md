@@ -1,35 +1,35 @@
-# Research — Pitfalls for Save/Load Enhancements (v17.3)
+# Research — Pitfalls for Browser Evidence & UAT Walkthroughs (v17.4)
 
 ## Common Mistakes When Adding These Features
 
-### 1. localStorage quota exhaustion (~5MB)
-Save file growth over long play sessions can exceed localStorage quota. Compaction must run before save, not after, to prevent write failures.
-**Prevention:** `compactSave()` runs within `save()` before `localStorage.setItem()`. Monitor save size in `getSaveInfo()`.
+### 1. Canvas game has no DOM buttons
+`verify_matrix.py` boots Chrome but Canvas 2D renders everything to a `<canvas>` element. There are no `<button>` elements to click. Walkthrough scripts must simulate input via:
+- Canvas coordinate injection (synthetic MouseEvent at canvas x/y)
+- Or direct G.state manipulation (bypasses UI but verifies state transitions)
 
-### 2. Backup overwrites previous backup (single .bak only)
-`backupSave()` copies current save to `.bak`, but each save overwrites the previous `.bak`. No backup history.
-**Prevention:** Document this limitation clearly. Consider timestamped backups only if user requests.
+**Prevention:** Do not attempt `document.querySelector('button')` — will always fail. Use canvas coordinate math or direct state manipulation.
 
-### 3. Migration runs on every load even when not needed
-`migrate()` is idempotent but still iterates all healing logic on every hydrate(). Minor performance cost on large saves.
-**Prevention:** `migrate()` is already idempotent and fast (simple object checks). Only optimize if profiling shows issues.
+### 2. ?probe gate is regex-sensitive
+`index.html` uses `/[?&]probe(?:&|$)/` — probe must appear bare or at end of query string. `?probe=1` does NOT match.
 
-### 4. Corrupt .bak file with no validation
-If `.bak` is corrupt, `restoreFromBackup()` could make things worse.
-**Prevention:** `restoreFromBackup()` should validate the backup with `validateSave()` before restoring, and fall back to default state if invalid.
+**Prevention:** Always use `?probe` bare or `?x=1&probe` trailing, never `?probe=1`.
 
-### 5. Migration UI blocking the main thread
-If migration logic grows complex, UI could freeze during hydrate.
-**Prevention:** Keep migration logic synchronous and lightweight (existing pattern). Defer complex structural changes to background or user-initiated actions.
+### 3. Headless Chrome timing
+Boot beacon `[Mythika] booted dpr=` is emitted asynchronously by `gInit()`. Verification must wait for beacon before asserting state.
 
-### 6. Pruning fields that are still referenced by gameplay systems
-`compactSave()` might remove a field that a system expects to exist, causing `undefined` errors.
-**Prevention:** Only prune fields that are provably deprecated (empty objects, null arrays, undefined scalars). Never prune fields with gameplay meaning.
+**Prevention:** verify_matrix.py already handles this with retry/grep loop. Walkthrough extensions must follow same pattern.
 
-### 7. Version drift between saveVersion and actual migration state
-If `saveVersion` is manually edited or corrupted, migration chain could skip needed healing.
-**Prevention:** `validateSave()` should check `saveVersion` is a valid number. `migrate()` should always run v0→v1 healing (idempotent) regardless of version.
+### 4. Canvas coordinate space vs CSS coordinate space
+Canvas rendering uses logical coordinates (~400×720) with DPR-aware scaling. Walkthrough clicks must account for devicePixelRatio and viewport scaling.
+
+**Prevention:** Use `G.W`/`G.H` logical coordinates; verify_matrix.py profiles define DPR. Scale click coordinates by DPR when dispatching events.
+
+### 5. Console capture is profile-specific
+Each Chrome profile (desktop, phone, phone-land) may produce different console output due to viewport-specific rendering paths.
+
+**Prevention:** Capture console per-profile; do not assume identical output across profiles.
 
 ## Integration Pitfalls
-- Pitfalls specific to adding save/load enhancements to existing system: covered above
-- Integration pitfalls covered: backup before save, compaction before write, validation before restore
+- Canvas coordinate math errors: coordinates must account for DPR and viewport scaling
+- Missing boot beacon wait: walkthrough script may execute before gInit() completes
+- Profile-specific console differences: do not assume identical console output across desktop/phone/phone-land

@@ -1,27 +1,28 @@
-# Research — Architecture for Save/Load Enhancements (v17.3)
+# Research — Architecture for Browser Evidence & UAT Walkthroughs (v17.4)
 
 ## Existing Architecture (DO NOT re-research)
-- `SaveSystem` is a plain object with method properties (not a class, no constructor)
-- `G.state` is the single source of truth for all gameplay state
-- `SaveSystem.hydrate(state)` → validates → creates default state → overlays loaded keys → runs `migrate()` → assigns to `G.state`
-- `SaveSystem.migrate()` — version-aware healing chain, idempotent, sets `G.state.saveVersion = 1` at end
-- `SaveSystem.save()` — calls `backupSave()`, snapshots `G.state`, strips `diagnostics`, writes to `localStorage`
-- All systems use CommonJS `module.exports` + `window.Global` dual export
-- Settings UI toggle persists via `SaveSystem` (existing pattern from v17.1)
+- `verify_matrix.py` boots headless Chrome across 3 device profiles, greps for `[Mythika] booted dpr=` beacon emitted by `gInit()`, saves screenshots per profile
+- `verify_matrix.py --layout` runs layout sweep driver (inject.js + driver.js) for LAY-00
+- `index.html` loads scripts in dependency order; `gInit()` emits boot beacon
+- `Diagnostics` system — probe groups with `probeStart`/`probeEnd`, gated by `?probe`
+- Canvas 2D immediate-mode rendering — no DOM elements, no button elements to click
+- `G.state` global state object; `createDefaultGameState()` creates initial state
 
 ## Integration Points for NEW components
-- **`SaveSystem.compactSave()`** — new method to prune deprecated/empty/null fields from `G.state` before save. Called within `save()` after snapshot, before `localStorage.setItem()`.
-- **`SaveSystem.restoreFromBackup()`** — new method to copy `SAVE_KEY + '.bak'` back to `SAVE_KEY`, then trigger reload. User-facing action in Settings or load failure path.
-- **Migration UI** — minimal Settings addition showing current `saveVersion`, last migration version, and a "Re-run migration" button. Reuses existing Settings UI patterns.
-- **`G.state._migrationLog`** (optional) — array of migration entries for UI display. Appended during `migrate()`.
+- **Walkthrough scripts** — injected via script ORDER (like layout_harness/inject.js) before first `src="src/"` game script; served loopback-only at `/__walkthrough__.html`
+- **Browser evidence capture** — extend `verify_matrix.py` or create `verify_walkthrough.py` to serve walkthrough page, inject interaction script, capture screenshots/console per profile
+- **Interaction simulation** — since Canvas has no DOM buttons, walkthrough scripts must simulate input via Canvas coordinate injection or mouse event dispatch at canvas coordinates
+- **Console capture** — verify_matrix.py already captures console; extend to walkthrough-specific console messages
 
 ## Data Flow Changes
-1. `save()` → `backupSave()` → `compactSave()` (new) → snapshot → `localStorage.setItem()`
-2. `hydrate()` → `validateSave()` → overlay → `migrate()` (version-aware, may append to `_migrationLog`) → `G.state`
-3. Settings → display `saveVersion` + migration log → user triggers `restoreFromBackup()` or re-run migration
+1. Serve walkthrough page (index.html + injected walkthrough script)
+2. Inject walkthrough script via script ORDER (before game scripts)
+3. Walkthrough script simulates user interactions at Canvas coordinates
+4. Capture screenshots and console per profile
+5. Verify expected state changes in G.state after each interaction
 
 ## Build Order Considerations
-1. Add `compactSave()` to `save.js` (lowest risk, pure function)
-2. Add `restoreFromBackup()` to `save.js` (depends on existing `backupSave()`)
-3. Add migration UI to Settings (depends on `#1` and `#2` being stable)
-4. Optional: `_migrationLog` field in `createDefaultState()` (depends on `#3`)
+1. Extend verify_matrix.py or create verify_walkthrough.py (lowest risk)
+2. Create walkthrough inject script (like layout_harness/inject.js)
+3. Create walkthrough driver script (like layout_harness/driver.js)
+4. Wire walkthrough page into index.html script order

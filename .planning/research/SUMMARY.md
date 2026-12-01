@@ -1,28 +1,28 @@
-# Research Summary — Save/Load Enhancements (v17.3)
+# Research Summary — Browser Evidence & UAT Walkthroughs (v17.4)
 
 ## Stack additions
-No new libraries or dependencies required. All enhancements build on the existing SaveSystem singleton (`src/systems/save.js`), `G.state` global state, and localStorage persistence. The vanilla JS, Canvas 2D, localStorage, PWA architecture is preserved — no Firebase, no bundler, no ES modules.
+No new libraries or dependencies required. All enhancements build on the existing `verify_matrix.py` harness (stdlib-only Python), Canvas 2D rendering, and `?probe` gate. The vanilla JS, Canvas 2D, localStorage, PWA architecture is preserved — no Playwright, no Puppeteer, no Firebase, no bundler.
 
 ## Feature table stakes
-- Save backup before write — **already implemented** (v17.2 phase 102: `SaveSystem.backupSave()` called at start of `save()`)
-- Save validation on load — **already implemented** (v17.2 phase 101: `SaveSystem.validateSave()` called in `hydrate()`)
-- Version-aware migration — **already implemented** (v17.2: `SaveSystem.migrate()` checks `G.state.saveVersion`, runs v0→v1 healing idempotently, v1→v2 reserved)
+- Browser boot matrix already exists (verify_matrix.py, 3 profiles: desktop, phone, phone-land)
+- `?probe` gate already exists (performance probe timing, regex `/[?&]probe(?:&|$)/`)
+- `&selftest` flag already exists (input-chain self-test)
 
 ## Watch Out For
-- **localStorage quota (~5MB)** — save file growth over long sessions can exceed quota. Compaction must run *before* `localStorage.setItem()`, not after.
-- **Single .bak only** — `backupSave()` overwrites previous backup each save. No backup history.
-- **Corrupt .bak with no validation** — `restoreFromBackup()` must validate with `validateSave()` before restoring.
-- **Pruning fields still referenced by gameplay** — `compactSave()` must only prune provably deprecated fields (empty objects, null arrays, undefined scalars).
-- **Version drift** — `saveVersion` could be manually edited/corrupted. `validateSave()` should check it's a valid number. `migrate()` v0→v1 healing is idempotent and always runs.
+- **Canvas has no DOM buttons** — walkthrough scripts must simulate input via Canvas coordinate injection or direct G.state manipulation
+- **?probe gate is regex-sensitive** — must be bare `?probe` or trailing (`?x=1&probe`), never `?probe=1`
+- **Headless Chrome timing** — boot beacon `[Mythika] booted dpr=` emitted asynchronously; verification must wait for beacon
+- **Canvas coordinate space** — logical coordinates (~400×720) with DPR-aware scaling; click coordinates must be scaled by devicePixelRatio
+- **Console capture is profile-specific** — desktop/phone/phone-land may produce different console output
 
-## Recommended v17.3 scope
-1. `SaveSystem.compactSave()` — prune deprecated/empty/null fields before save
-2. `SaveSystem.restoreFromBackup()` — restore from `.bak` key with validation
-3. Minimal Settings UI migration display — show `saveVersion`, last migration, re-run option
-4. Optional: `G.state._migrationLog` array for UI migration progress display
+## Recommended v17.4 scope
+1. **Extend verify_matrix.py** — add walkthrough page serving with injected interaction script
+2. **Create walkthrough inject script** — Canvas coordinate injection for WALK-01–08 interactions
+3. **Create walkthrough driver** — per-profile screenshot and console capture (like layout_harness/driver.js)
+4. **Wire walkthrough page into index.html script order** — before first `src="src/"` game script
 
 ## Integration points
-- `src/systems/save.js` — extend `save()` to call `compactSave()`, add `restoreFromBackup()`, extend `migrate()` with optional `_migrationLog`
-- `src/engine/game.js` — optional `_migrationLog` field in `createDefaultState()`
-- `src/scenes/settings.js` — migration UI toggle/display (existing Settings patterns)
-- `index.html` — no new script tags needed
+- `tools/verify_matrix.py` — extend for walkthrough evidence capture
+- `index.html` — script loading order for injected walkthrough scripts
+- `src/engine/game.js` — `G.state`, `G.init()` boot beacon
+- `Diagnostics` system — probe groups for timing evidence

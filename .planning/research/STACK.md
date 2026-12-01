@@ -1,27 +1,27 @@
-# Research — Stack for Save/Load Enhancements (v17.3)
+# Research — Stack for Browser Evidence & UAT Walkthroughs (v17.4)
 
 ## Existing Stack (DO NOT re-research)
 - Vanilla ES6 JavaScript, HTML5 Canvas 2D, Web Audio API, localStorage, PWA
 - `index.html` loads scripts in dependency order (script order contract)
-- `SaveSystem` singleton in `src/systems/save.js` with methods: save, hydrate, migrate, validateSave, backupSave, exportFile, importFile, delete, hasSave, startAutoSave, stopAutoSave, getSaveInfo, cloudSave, cloudLoad
-- `G.state` global state object created by `createDefaultGameState()` in `src/engine/game.js`
-- `G.state.saveVersion` already present (v17.2 phase 101)
-- `SaveSystem.backupSave()` already implemented (v17.2 phase 102) — copies `SAVE_KEY` to `SAVE_KEY + '.bak'` before save
-- No Firebase, no backend, no ES modules, no bundlers
+- `tools/verify_matrix.py` — stdlib-only Python harness that boots headless Chrome across 3 profiles (desktop, phone, phone-land), proves rAF loop started via `[Mythika] booted dpr=` beacon, saves one screenshot per profile
+- `tools/layout_harness/` — layout sweep driver (inject.js + driver.js) for Phase 30 LAY-00, served loopback-only at /__layout__.html
+- `?probe` gate — regex `/[?&]probe(?:&|$)/` (bare probe or trailing, NOT ?probe=1)
+- `&selftest` — input-chain self-test flag
+- `tools/combat_sim.js`, `tools/combat_sim_early.js` — combat simulation for deterministic testing
+- `Diagnostics` system — opt-in collectors, probe-group timing, openFromQuery('?probe')
 
 ## Stack Additions/Changes Needed for NEW capabilities
-- **No new libraries or dependencies required** — all enhancements build on existing SaveSystem + localStorage
-- **Save file growth management**: Extend `SaveSystem.migrate()` or add `SaveSystem.compactSave()` to prune deprecated/empty fields. Uses only existing JS object operations.
-- **Per-version migration UI**: Add a Settings UI toggle or migration progress display. Uses existing `Settings` UI patterns and `R.reducedMotion()` conventions.
-- **Backup restoration**: Add `SaveSystem.restoreFromBackup()` to restore from `.bak` key. Uses existing `localStorage` API only.
+- **No new libraries or dependencies required** — all walkthroughs build on existing verify_matrix.py harness and Canvas 2D rendering
+- Browser evidence requires manual click simulation via headless Chrome DevTools Protocol or scripted injection
+- Canvas game has no DOM buttons — agent-browser cannot click DOM elements; needs alternate interaction simulation
 
 ## Integration Points
-- `src/systems/save.js` — extend `migrate()`, add `compactSave()`, add `restoreFromBackup()`
-- `src/engine/game.js` — `createDefaultState()` may need new fields for migration tracking
-- `src/scenes/settings.js` — add migration UI toggle/display if needed
-- `index.html` — no new script tags needed (all in existing save.js)
+- `tools/verify_matrix.py` — existing browser matrix harness to extend for walkthrough evidence
+- `index.html` — script loading order for injected walkthrough scripts
+- `src/engine/game.js` — `G.state`, `G.init()` for boot beacon
+- `Diagnostics` system — probe groups for timing evidence
 
 ## What NOT to add
-- No Firebase, no cloud sync, no backend
-- No framework, bundler, or ES-module migration
-- No new storage mechanism beyond localStorage
+- No Playwright/Puppeteer (AGENTS.md forbids dependency installs; stdlib only)
+- No Firebase/backend (removed in v13.0)
+- No DOM-based button simulation (Canvas game has no DOM buttons)
