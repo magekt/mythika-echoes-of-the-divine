@@ -282,7 +282,7 @@ const zoneExplorationScene = Scene.create({
 
     const logSlice = this.data.log.slice(-6);
     for (const msg of logSlice) {
-      const logBtn = UI.Button(14, y, G.W - 28, 18, '', 'transparent');
+      const logBtn = UI.Button(14, y, G.W - 28, 18, '', 'transparent', null, null, 15);
       logBtn._logMsg = msg;
       logBtn.render = function(ctx) {
         ctx.fillStyle = 'rgba(0,0,0,0.3)';

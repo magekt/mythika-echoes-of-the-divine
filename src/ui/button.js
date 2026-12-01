@@ -57,7 +57,7 @@ UI.handleButtons = function(buttons, scrollY) {
  * @param {string} [textColor]
  * @returns {object}
  */
-UI.Button = function(x, y, w, h, text, color, hoverColor, textColor) {
+UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadding) {
   const btn = UI.Component(x, y, w, h, {
     text: text || '',
     color: color || R.colors.btn,
@@ -78,6 +78,11 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor) {
     data: null
   });
   btn._pressSpringStep._target = 1;
+
+  // Hit-area padding for touch targets (≥48px minimum).  Default 4px means
+  // a 40px visual button gets a 48px touch target.
+  btn._hitAreaPadding = hitAreaPadding == null ? 4 : hitAreaPadding;
+  btn._hitArea = R.touchTarget(x, y, w, h, btn._hitAreaPadding);
 
   // Update hook: advances spring based on press/hover state
   btn._updateHook = function(dt, b) {
@@ -167,6 +172,13 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor) {
 
   // Contains uses default rect check (radius-aware via mixin if needed)
   UI.mixinContains(btn, 's');
+
+  // Override contains to use hit area (≥48px touch target) instead of visual bounds.
+  // Screen-space pointer coordinates are mapped into build-space via scrollY.
+  btn.contains = function(px, py) {
+    if (!btn.enabled || !btn.visible) return false;
+    return R.touchHit(btn._hitArea, px, py - (btn.scrollY || 0));
+  };
 
   return btn;
 };

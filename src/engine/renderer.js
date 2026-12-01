@@ -152,8 +152,29 @@ R.roundRect = function(ctx, x, y, w, h, r, color) {
   ctx.quadraticCurveTo(x, y + h, x, y + h - r);
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-  ctx.fill();
+ctx.closePath();
+ctx.fill();
+};
+
+// Phase 98 — Touch target helper for ≥48px accessible touch areas.
+// Returns a hit-test object with x, y, w, h properties expanded by padding
+// (default 4px) so small visual buttons still meet accessibility minimums.
+R.touchTarget = function(x, y, w, h, padding) {
+  var pad = padding == null ? 4 : padding;
+  return {
+    x: Math.floor(x - pad),
+    y: Math.floor(y - pad),
+    w: Math.floor(w + pad * 2),
+    h: Math.floor(h + pad * 2)
+  };
+};
+
+// Hit-test a point against a touch target object (from R.touchTarget or similar).
+// Returns true when (px, py) falls inside the target's expanded bounds.
+R.touchHit = function(target, px, py) {
+  if (!target) return false;
+  return px >= target.x && px <= target.x + target.w &&
+         py >= target.y && py <= target.y + target.h;
 };
 
 // Phase 46 — renderer primitives foundation.

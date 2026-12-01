@@ -476,7 +476,7 @@ const combatScene = Scene.create({
         for (const enemy of this.data.enemies) {
           if (enemy.hp <= 0) continue;
           const isSelected = this.data.selectedEnemy === enemy;
-          const btn = UI.Button(G.W - 62, ey, 56, 38, enemy.name.substring(0, 5), isSelected ? R.colors.btnGold : R.colors.btn);
+          const btn = UI.Button(G.W - 62, ey, 56, 38, enemy.name.substring(0, 5), isSelected ? R.colors.btnGold : R.colors.btn, null, null, 5);
           btn._enemyRef = enemy;
           btn.onClick = (function(e) {
             return function() {
@@ -1255,7 +1255,7 @@ const combatScene = Scene.create({
       this.data.actionButtons.push(btn);
       y += 54;
     }
-    const decline = UI.Button(20, y, G.W - 40, 28, 'Decline Blessing', R.colors.btn);
+    const decline = UI.Button(20, y, G.W - 40, 28, 'Decline Blessing', R.colors.btn, null, null, 10);
     decline.onClick = function() {
       combatScene.data.showEnlightenment = false;
       combatScene.buildContinueButton();
