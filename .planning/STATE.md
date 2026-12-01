@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 107 complete (Walkthrough Infrastructure)
-Plan: 107-001-PLAN.md (complete)
-Status: Phase 107 done, moving to Phase 108
-Last activity: 2026-12-01 — Phase 107 executed (walkthrough_inject.js + verify_matrix.py walkthrough mode)
+Phase: 108 complete (Affinity Meter & Bond Scenes Walkthroughs)
+Plan: 108-001-PLAN.md (complete)
+Status: Phase 108 done, moving to Phase 109
+Last activity: 2026-12-01 — Phase 108 executed (WALK-01 affinity meter, WALK-02 bond scenes walkthroughs)
 
 ## Performance Metrics
 

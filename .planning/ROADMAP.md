@@ -16,7 +16,7 @@
 <summary>🚧 v17.4 Browser Evidence & UAT Walkthroughs (Phases 107–113) — PLANNED</summary>
 
 - [x] Phase 107: Walkthrough Infrastructure (Depends on: none) — WALK-01: extend verify_matrix.py for walkthrough page serving, create Canvas coordinate injection script
-- [ ] Phase 108: Affinity Meter & Bond Scenes Walkthroughs (Depends on: 107) — WALK-01–02: verify affinity meter displays, verify 15-event bond dialogue arc
+- [x] Phase 108: Affinity Meter & Bond Scenes Walkthroughs (Depends on: 107) — WALK-01–02: verify affinity meter displays, verify 15-event bond dialogue arc
 - [ ] Phase 109: Combat log/Toast & Duo button Walkthroughs (Depends on: 107) — WALK-03–04: verify combat toast lifecycle, verify duo skill cooldown
 - [ ] Phase 110: Feed/train taps & Aura lines Walkthroughs (Depends on: 107) — WALK-05–06: verify beast care actions with caps, verify aura lines render correctly
 - [ ] Phase 111: Variant tease & Gift picker Walkthroughs (Depends on: 107) — WALK-07–08: verify companion-gated variant encounters, verify gift picker with diminishing returns
@@ -144,7 +144,7 @@
 | 105 - Migration UI in Settings | v17.3 | 2/2 | Complete | 2026-12-01 |
 | 106 - Migration Progress Tracking | v17.3 | 2/2 | Complete | 2026-12-01 |
 | 107 - Walkthrough Infrastructure | v17.4 | 2/2 | Complete | 2026-12-01 |
-| 108 - Affinity Meter & Bond Scenes Walkthroughs | v17.4 | 0/2 | Planned | |
+| 108 - Affinity Meter & Bond Scenes Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 109 - Combat log/Toast & Duo button Walkthroughs | v17.4 | 0/2 | Planned | |
 | 110 - Feed/train taps & Aura lines Walkthroughs | v17.4 | 0/2 | Planned | |
 | 111 - Variant tease & Gift picker Walkthroughs | v17.4 | 0/2 | Planned | |
