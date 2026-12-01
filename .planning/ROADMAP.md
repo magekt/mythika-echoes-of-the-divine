@@ -10,16 +10,7 @@
 - ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
 - ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
 - ✅ **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (shipped 2026-12-01)
-- 🚧 **v17.3 Save/Load Enhancements** — Phases 103–106 (planned)
-<details>
-<summary>🚧 v17.3 Save/Load Enhancements (Phases 103–106) — PLANNED</summary>
-
-- [x] Phase 103: Save File Compaction (Depends on: 101, 102) — SAV-05: prune deprecated/empty/null fields before write
-- [x] Phase 104: Backup Restoration (Depends on: 102) — SAV-06: restore from .bak key with validateSave() check
-- [x] Phase 105: Migration UI in Settings (Depends on: 101) — UIX-09: display saveVersion, last migration, re-run option
-- [x] Phase 106: Migration Progress Tracking (Depends on: 101, 105) — UIX-10: G.state._migrationLog array for UI display
-
-</details>
+- ✅ **v17.3 Save/Load Enhancements** — Phases 103–106 (shipped 2026-12-01)
 
 - [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
 - [x] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering

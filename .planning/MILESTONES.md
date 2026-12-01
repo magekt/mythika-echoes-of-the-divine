@@ -1,5 +1,15 @@
 # Milestones
 
+## v17.3 Save/Load Enhancements (Shipped: 2026-12-01)
+
+**Phases completed:** 4 phases, 4 plans, 0 tasks
+
+**Key accomplishments:**
+
+- (none recorded)
+
+---
+
 ## v17.2 Save/Load Persistence Hardening (Shipped: 2026-12-01)
 
 **Phases completed:** 0 phases, 0 plans, 0 tasks

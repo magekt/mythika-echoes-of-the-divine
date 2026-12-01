@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v17.3
-milestone_name: Save/Load Enhancements
+milestone: v17.4
+milestone_name: Browser Evidence & UAT Walkthroughs
 status: planning
-last_updated: "2026-12-01T10:51:42.799Z"
+last_updated: "2026-12-01T11:44:08.534Z"
 last_activity: 2026-12-01
 progress:
   total_phases: 0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 106 complete (Migration Progress Tracking)
-Plan: 106-001-PLAN.md (complete)
-Status: Milestone v17.3 complete (phases 103–106)
-Last activity: 2026-12-01 — All phases executed
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v17.4 started
 
 ## Performance Metrics
 

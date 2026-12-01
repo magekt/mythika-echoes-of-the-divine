@@ -305,18 +305,29 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v17.3 Save/Load Enhancements
+## Current Milestone: v17.4 Browser Evidence & UAT Walkthroughs
 
-**Goal:** Enhance save/load persistence on top of v17.2's hardening — save backup before write, save file growth management, per-version migration UI.
+**Goal:** Address deferred browser-evidence debt spanning v2.0/v3.0/v4.0 — complete WALK-01–08 and PERF-02–05 walkthroughs
 
 **Target features:**
-- Save backup before write — automatic `.bak` copy before save operations
-- Save file growth management — prune old/deprecated fields
-- Per-version save migration UI — user-facing migration progress
+- WALK-01–08: Affinity meter, Bond scenes, Combat log/Toast, Duo button, Feed/train taps, Aura lines, Variant tease, Gift picker walkthroughs
+- PERF-02–05: Dense-map walkthrough, Reduced-motion on/off, Existing-worker cache activation, &selftest input-chain
 
 ---
 
-## Shipped Milestone v17.1 — UI/UX Polish & Responsiveness
+## Shipped Milestone v17.3 Save/Load Enhancements
+
+**Goal (achieved):** Enhance save/load persistence on top of v17.2's hardening — save backup before write, save file growth management, per-version migration UI.
+
+**Delivered (Phases 103–106):**
+- **Phase 103 — Save File Compaction:** Added `SaveSystem.compactSave()` to prune deprecated/empty/null fields before write, preventing localStorage bloat over long play sessions
+- **Phase 104 — Backup Restoration:** Added `SaveSystem.restoreFromBackup()` to restore from `.bak` key with `validateSave()` check, falling back to default state if invalid
+- **Phase 105 — Migration UI in Settings:** Added migration status section showing `saveVersion` and "Re-run migration" button
+- **Phase 106 — Migration Progress Tracking:** Added `G.state._migrationLog` array recording migration entries for UI display
+
+**Validated requirements:** SAV-05–06, UIX-09–10 (4/4 requirements covered). Final audit: 4/4 requirements covered. Browser boot matrix clean on all 3 profiles. FPS probe 60fps.
+
+**Date:** 2026-12-01
 
 **Goal:** Polish the immediate-mode Canvas UI for better responsiveness, touch targets, and reduced-motion support across all viewport sizes.
 
