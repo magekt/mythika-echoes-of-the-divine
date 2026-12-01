@@ -15,7 +15,7 @@
 <summary>🚧 v17.3 Save/Load Enhancements (Phases 103–106) — PLANNED</summary>
 
 - [x] Phase 103: Save File Compaction (Depends on: 101, 102) — SAV-05: prune deprecated/empty/null fields before write
-- [ ] Phase 104: Backup Restoration (Depends on: 102) — SAV-06: restore from .bak key with validateSave() check
+- [x] Phase 104: Backup Restoration (Depends on: 102) — SAV-06: restore from .bak key with validateSave() check
 - [ ] Phase 105: Migration UI in Settings (Depends on: 101) — UIX-09: display saveVersion, last migration, re-run option
 - [ ] Phase 106: Migration Progress Tracking (Depends on: 101, 105) — UIX-10: G.state._migrationLog array for UI display
 
@@ -136,7 +136,7 @@
 | 101 - Save Version Tracking & Validation | v17.2 | 2/2 | Complete | 2026-12-01 |
 | 102 - Save Repair & Migration | v17.2 | 2/2 | Complete | 2026-12-01 |
 | 103 - Save File Compaction | v17.3 | 2/2 | Complete | 2026-12-01 |
-| 104 - Backup Restoration | v17.3 | 0/2 | Planned | |
+| 104 - Backup Restoration | v17.3 | 2/2 | Complete | 2026-12-01 |
 | 105 - Migration UI in Settings | v17.3 | 0/2 | Planned | |
 | 106 - Migration Progress Tracking | v17.3 | 0/2 | Planned | |
 
