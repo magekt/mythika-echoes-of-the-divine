@@ -9,12 +9,15 @@
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
 - ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
 - ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
-- 🚧 **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (planned)
+- ✅ **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (shipped 2026-12-01)
+- 🚧 **v17.3 Save/Load Enhancements** — Phases 103–106 (planned)
 <details>
-<summary>🚧 v17.2 Save/Load Persistence Hardening (Phases 101–102) — PLANNED</summary>
+<summary>🚧 v17.3 Save/Load Enhancements (Phases 103–106) — PLANNED</summary>
 
-- [ ] Phase 101: Save Version Tracking & Validation (Depends on: none) — SAV-01–02: save version tracking, save validation on load
-- [ ] Phase 102: Save Repair & Migration (Depends on: none) — SAV-03–04: save repair + migration chain
+- [ ] Phase 103: Save File Compaction (Depends on: 101, 102) — SAV-05: prune deprecated/empty/null fields before write
+- [ ] Phase 104: Backup Restoration (Depends on: 102) — SAV-06: restore from .bak key with validateSave() check
+- [ ] Phase 105: Migration UI in Settings (Depends on: 101) — UIX-09: display saveVersion, last migration, re-run option
+- [ ] Phase 106: Migration Progress Tracking (Depends on: 101, 105) — UIX-10: G.state._migrationLog array for UI display
 
 </details>
 
@@ -131,7 +134,11 @@
 | 99 - Responsive Viewport Handling | v17.1 | 1/1 | Complete | 2026-10-28 |
 | 100 - Reduced-Motion Enhancements | v17.1 | 1/1 | Complete | 2026-10-28 |
 - [x] Phase 101 - Save Version Tracking & Validation | v17.2 | 2/2 | Complete | 2026-12-01 |
-| 102 - Save Repair & Migration | v17.2 | 2/2 | Complete | 2026-12-01 |
+- [x] Phase 102 - Save Repair & Migration | v17.2 | 2/2 | Complete | 2026-12-01 |
+- [ ] Phase 103 - Save File Compaction | v17.3 | 0/2 | Planned | |
+- [ ] Phase 104 - Backup Restoration | v17.3 | 0/2 | Planned | |
+- [ ] Phase 105 - Migration UI in Settings | v17.3 | 0/2 | Planned | |
+- [ ] Phase 106 - Migration Progress Tracking | v17.3 | 0/2 | Planned | |
 
 ## Requirement Traceability
 
@@ -238,5 +245,9 @@
 | SAV-02 | 101 | Save validation on load — validate save integrity before hydrating state |
 | SAV-03 | 102 | Save repair — auto-repair common corruption (missing fields, wrong types) |
 | SAV-04 | 102 | Migration chain — version-aware migration from old save formats |
+| SAV-05 | 103 | Save file compaction — prune deprecated/empty/null fields before write |
+| SAV-06 | 104 | Backup restoration — restore from .bak key with validateSave() check |
+| UIX-09 | 105 | Migration UI in Settings — display saveVersion, last migration, re-run option |
+| UIX-10 | 106 | Migration progress tracking — G.state._migrationLog array for UI display |
 
-**Coverage:** 16 phases | 62 requirements mapped | All covered ✓
+**Coverage:** 20 phases | 70 requirements mapped | All covered ✓
