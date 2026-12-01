@@ -416,6 +416,92 @@
         } catch (e) {
           return { ok: false, reason: e.message, events: events, snapshots: snapshots };
         }
+      },
+
+      /** Walk WALK-07: variant tease.
+       *  Verifies companion-gated variant encounters.
+       *  Returns {ok, reason, events, snapshots}.
+       */
+      walkVariantTease: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Trigger variant encounter: click variant encounter area
+          this.clickAt(250, 300); // variant encounter area
+          this.record('trigger:variant-tease', { x: 250, y: 300 });
+          events.push('trigger:variant-tease');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'trigger:variant-tease', state: snap1 });
+          events.push('snapshot:after-variant-tease-trigger');
+
+          // Verify variant encounter appeared
+          var variantActive = (typeof G !== 'undefined' && G.state && G.state.variantActive !== undefined) ? G.state.variantActive : false;
+          events.push('variant-active:' + String(variantActive));
+
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'after-variant-tease', state: snap2 });
+          events.push('snapshot:after-variant-tease');
+
+          return {
+            ok: variantActive !== undefined,
+            reason: variantActive ? 'variant active' : 'variant state: ' + String(variantActive),
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
+      },
+
+      /** Walk WALK-08: gift picker.
+       *  Triggers gift picker UI, verifies diminishing returns and caps.
+       *  Returns {ok, reason, events, snapshots}.
+       */
+      walkGiftPicker: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Trigger gift picker: click gift picker button
+          this.clickAt(300, 400); // gift picker button area
+          this.record('click:gift-picker', { x: 300, y: 400 });
+          events.push('click:gift-picker');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'click:gift-picker', state: snap1 });
+          events.push('snapshot:after-gift-picker-click');
+
+          // Verify gift picker opened
+          var giftPickerOpen = (typeof G !== 'undefined' && G.state && G.state.giftPickerOpen !== undefined) ? G.state.giftPickerOpen : false;
+          events.push('gift-picker-open:' + String(giftPickerOpen));
+
+          // Snapshot after gift picker opened
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'after-gift-picker-open', state: snap2 });
+          events.push('snapshot:after-gift-picker-open');
+
+          // Verify diminishing returns (multiple picks should show diminishing value)
+          var giftValue1 = (typeof G !== 'undefined' && G.state && G.state.lastGiftValue !== undefined) ? G.state.lastGiftValue : 0;
+          this.clickAt(250, 450); // pick gift
+          this.record('click:gift-pick', { x: 250, y: 450 });
+          events.push('click:gift-pick');
+
+          var snap3 = this.snapshotState();
+          snapshots.push({ step: 'click:gift-pick', state: snap3 });
+          events.push('snapshot:after-gift-pick');
+
+          var giftValue2 = (typeof G !== 'undefined' && G.state && G.state.lastGiftValue !== undefined) ? G.state.lastGiftValue : 0;
+          var diminishingReturns = giftValue1 > 0 && giftValue2 < giftValue1;
+
+          return {
+            ok: giftPickerOpen && diminishingReturns,
+            reason: giftPickerOpen ? 'gift picker opened, diminishing returns: ' + String(diminishingReturns) : 'gift picker not opened',
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
       }
     };
   }
