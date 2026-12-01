@@ -8,16 +8,7 @@
 - ✅ **v15.0 Combat Balance & Early-Game Onboarding** — Phases 76–80 (shipped 2026-10-23; 21 REQ-IDs verified) — [see archive](.planning/milestones/v15.0-ROADMAP.md)
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
 - ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
-- 🚧 **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (planned)
-
-<details>
-<summary>🚧 v17.1 UI/UX Polish & Responsiveness (Phases 98–100) — PLANNED</summary>
-
-- [x] Phase 98: Touch Targets & Button Feedback (Depends on: none) — UIX-01–03: ≥48px touch targets, touch-optimized hit areas, consistent press feedback — completed 2026-10-28
-- [x] Phase 99: Responsive Viewport Handling (Depends on: none) — UIX-04–06: HUD repositioning at all viewport sizes, adaptive canvas scaling, HUD status indicators visible — completed 2026-10-28
-- [x] Phase 100: Reduced-Motion Enhancements (Depends on: none) — UIX-07–08: reduced-motion instant snap for all UI animations, Settings toggle with SaveSystem persistence — completed 2026-10-28
-
-</details>
+- ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
 <summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>
 
 - [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
