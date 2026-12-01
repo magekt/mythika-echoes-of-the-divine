@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-11-27 — Milestone v17.1 started (UI/UX Polish & Responsiveness)*
+*Last updated: 2026-12-01 — Milestone v17.2 started (UI/UX Polish & Responsiveness)*
 
 ---
 
@@ -302,6 +302,17 @@ This document evolves at phase transitions and milestone boundaries.
 **Validated requirements:** STK-01–04, MAT-01–03, REN-01–05, SAV-01–03, PERF-01–03, LOS-01–05, STL-01–05, POS-01–05, AI-01–05, MAP-01–05, INT-01–05 (29/30 requirements covered; LOS-05 dynamic lighting deferred to future phase). Final audit: 29/30 requirements covered. Browser boot matrix clean on all 3 profiles. FPS probe 60fps.
 
 **Date:** 2026-10-28
+
+---
+
+## Current Milestone: v17.2 Save/Load Persistence Hardening
+
+**Goal:** Harden save/load persistence — fix save compatibility issues, add migration validation, handle malformed saves gracefully
+
+**Target features:**
+- Fix save compatibility issues
+- Add migration validation
+- Handle malformed saves gracefully
 
 ---
 

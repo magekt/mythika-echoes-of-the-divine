@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v17.1
-milestone_name: UI/UX Polish & Responsiveness
-status: complete
-last_updated: "2026-12-01T06:46:50.046Z"
-last_activity: 2026-10-28 — Milestone v17.1 complete (all phases 98–100 shipped)
+milestone: v17.2
+milestone_name: Save/Load Persistence Hardening
+status: planning
+last_updated: "2026-12-01T08:03:21.200Z"
+last_activity: 2026-12-01
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # State: Mythika v17.0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 100 — Reduced-Motion Enhancements
-Plan: Phase 100 — Reduced-Motion Enhancements
-Status: Complete
-Last activity: 2026-10-28 — Phase 100 complete (reduced-motion initialization, settings persistence)
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v17.2 started
 
 ## Performance Metrics
 
