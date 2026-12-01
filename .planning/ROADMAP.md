@@ -9,7 +9,14 @@
 - ✅ **v16.0 3D Rendering Integration** — Phases 81–85 (shipped 2026-10-27)
 - ✅ **v17.0 3D Gameplay Systems** — Phases 86–97 (shipped 2026-10-28)
 - ✅ **v17.1 UI/UX Polish & Responsiveness** — Phases 98–100 (shipped 2026-10-28) — [see archive](.planning/milestones/v17.1-ROADMAP.md)
-<summary>✅ v16.0 3D Rendering Integration (Phases 81–85) — SHIPPED 2026-10-27</summary>
+- 🚧 **v17.2 Save/Load Persistence Hardening** — Phases 101–102 (planned)
+<details>
+<summary>🚧 v17.2 Save/Load Persistence Hardening (Phases 101–102) — PLANNED</summary>
+
+- [ ] Phase 101: Save Version Tracking & Validation (Depends on: none) — SAV-01–02: save version tracking, save validation on load
+- [ ] Phase 102: Save Repair & Migration (Depends on: none) — SAV-03–04: save repair + migration chain
+
+</details>
 
 - [x] Phase 81: TinyRayCaster Integration (Depends on: none) — STK-01–04: single-file 3D library; raycaster adapter; Canvas 2D render target; game loop integration
 - [x] Phase 82: Browser Matrix (Depends on: 81) — MAT-01–03: 3 Chrome profiles clean with 3D rendering
@@ -123,6 +130,8 @@
 | 98 - Touch Targets & Button Feedback | v17.1 | 1/1 | Complete | 2026-10-28 |
 | 99 - Responsive Viewport Handling | v17.1 | 1/1 | Complete | 2026-10-28 |
 | 100 - Reduced-Motion Enhancements | v17.1 | 1/1 | Complete | 2026-10-28 |
+| 101 - Save Version Tracking & Validation | v17.2 | 0/2 | Planned | |
+| 102 - Save Repair & Migration | v17.2 | 0/2 | Planned | |
 
 ## Requirement Traceability
 
@@ -225,5 +234,9 @@
 | UIX-06 | 99 | HUD status indicators remain visible and readable across all viewport sizes |
 | UIX-07 | 100 | Reduced-motion instant snap for all UI animations (entrance reveals, spring physics, fades) |
 | UIX-08 | 100 | Reduced-motion toggle in Settings UI (persists via SaveSystem) |
+| SAV-01 | 101 | Save version tracking — `G.state.saveVersion` records save format version |
+| SAV-02 | 101 | Save validation on load — validate save integrity before hydrating state |
+| SAV-03 | 102 | Save repair — auto-repair common corruption (missing fields, wrong types) |
+| SAV-04 | 102 | Migration chain — version-aware migration from old save formats |
 
-**Coverage:** 14 phases | 58 requirements mapped | All covered ✓
+**Coverage:** 16 phases | 62 requirements mapped | All covered ✓
