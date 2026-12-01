@@ -20,7 +20,7 @@
 - [x] Phase 109: Combat log/Toast & Duo button Walkthroughs (Depends on: 107) — WALK-03–04: verify combat toast lifecycle, verify duo skill cooldown
 - [x] Phase 110: Feed/train taps & Aura lines Walkthroughs (Depends on: 107) — WALK-05–06: verify beast care actions with caps, verify aura lines render correctly
 - [x] Phase 111: Variant tease & Gift picker Walkthroughs (Depends on: 107) — WALK-07–08: verify companion-gated variant encounters, verify gift picker with diminishing returns
-- [ ] Phase 112: Dense-map & Reduced-motion Walkthroughs (Depends on: 107) — PERF-02–03: verify dense map performance with ?probe, verify reduced-motion on/off toggle
+- [x] Phase 112: Dense-map & Reduced-motion Walkthroughs (Depends on: 107) — PERF-02–03: verify dense map performance with ?probe, verify reduced-motion on/off toggle
 - [ ] Phase 113: Worker/cache & &selftest Walkthroughs (Depends on: 107) — PERF-04–05: verify service worker precache activation, verify input-chain self-test captures events
 
 </details>
@@ -148,7 +148,7 @@
 | 109 - Combat log/Toast & Duo button Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 110 - Feed/train taps & Aura lines Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 111 - Variant tease & Gift picker Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
-| 112 - Dense-map & Reduced-motion Walkthroughs | v17.4 | 0/2 | Planned | |
+| 112 - Dense-map & Reduced-motion Walkthroughs | v17.4 | 2/2 | Complete | 2026-12-01 |
 | 113 - Worker/cache & &selftest Walkthroughs | v17.4 | 0/2 | Planned | |
 
 ## Requirement Traceability

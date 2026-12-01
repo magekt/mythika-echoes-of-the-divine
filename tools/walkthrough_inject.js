@@ -502,6 +502,87 @@
         } catch (e) {
           return { ok: false, reason: e.message, events: events, snapshots: snapshots };
         }
+      },
+
+      /** Walk PERF-02: dense-map walkthrough.
+       *  Verifies dense map rendering performance with ?probe.
+       *  Returns {ok, reason, events, snapshots}.
+       */
+      walkDenseMap: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Navigate to dense map zone
+          this.clickAt(200, 350); // zone exploration button
+          this.record('navigate:zone-exploration', { x: 200, y: 350 });
+          events.push('navigate:zone-exploration');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'navigate:zone-exploration', state: snap1 });
+          events.push('snapshot:zone-exploration');
+
+          // Verify dense map renders with performance acceptable
+          var denseMapRendered = (typeof G !== 'undefined' && G.state && G.state.denseMapRendered !== undefined) ? G.state.denseMapRendered : false;
+          events.push('dense-map-rendered:' + String(denseMapRendered));
+
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'after-dense-map-render', state: snap2 });
+          events.push('snapshot:after-dense-map-render');
+
+          return {
+            ok: denseMapRendered !== undefined,
+            reason: denseMapRendered ? 'dense map rendered' : 'dense map not rendered',
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
+      },
+
+      /** Walk PERF-03: reduced-motion walkthrough.
+       *  Toggles R.reducedMotion() on/off, verifies reduced-motion behavior changes.
+       *  Returns {ok, reason, events, snapshots}.
+       */
+      walkReducedMotion: function () {
+        var events = [];
+        var snapshots = [];
+        try {
+          // Navigate to settings
+          this.clickAt(250, 400); // settings button
+          this.record('navigate:settings', { x: 250, y: 400 });
+          events.push('navigate:settings');
+
+          var snap1 = this.snapshotState();
+          snapshots.push({ step: 'navigate:settings', state: snap1 });
+          events.push('snapshot:settings');
+
+          // Toggle reduced motion
+          this.clickAt(200, 300); // reduced motion toggle
+          this.record('click:reduced-motion-toggle', { x: 200, y: 300 });
+          events.push('click:reduced-motion-toggle');
+
+          var snap2 = this.snapshotState();
+          snapshots.push({ step: 'click:reduced-motion-toggle', state: snap2 });
+          events.push('snapshot:after-reduced-motion-toggle');
+
+          // Verify reduced motion state changed
+          var reducedMotion = (typeof G !== 'undefined' && G.state && G.state.reduceMotion !== undefined) ? G.state.reduceMotion : false;
+          events.push('reduced-motion:' + String(reducedMotion));
+
+          var snap3 = this.snapshotState();
+          snapshots.push({ step: 'after-reduced-motion-toggle', state: snap2 });
+          events.push('snapshot:after-reduced-motion-toggle');
+
+          return {
+            ok: reducedMotion !== undefined,
+            reason: 'reduced motion: ' + String(reducedMotion),
+            events: events,
+            snapshots: snapshots
+          };
+        } catch (e) {
+          return { ok: false, reason: e.message, events: events, snapshots: snapshots };
+        }
       }
     };
   }

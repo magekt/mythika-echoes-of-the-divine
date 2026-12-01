@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 111 complete (Variant tease & Gift picker Walkthroughs)
-Plan: 111-001-PLAN.md (complete)
-Status: Phase 111 done, moving to Phase 112
-Last activity: 2026-12-01 — Phase 111 executed (WALK-07 variant tease, WALK-08 gift picker walkthroughs)
+Phase: 112 complete (Dense-map & Reduced-motion Walkthroughs)
+Plan: 112-001-PLAN.md (complete)
+Status: Phase 112 done, moving to Phase 113
+Last activity: 2026-12-01 — Phase 112 executed (PERF-02 dense-map, PERF-03 reduced-motion walkthroughs)
 
 ## Performance Metrics
 
