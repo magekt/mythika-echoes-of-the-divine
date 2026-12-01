@@ -305,14 +305,14 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v17.2 Save/Load Persistence Hardening
+## Current Milestone: v17.3 Save/Load Enhancements
 
-**Goal:** Harden save/load persistence — fix save compatibility issues, add migration validation, handle malformed saves gracefully
+**Goal:** Enhance save/load persistence on top of v17.2's hardening — save backup before write, save file growth management, per-version migration UI.
 
 **Target features:**
-- Fix save compatibility issues
-- Add migration validation
-- Handle malformed saves gracefully
+- Save backup before write — automatic `.bak` copy before save operations
+- Save file growth management — prune old/deprecated fields
+- Per-version save migration UI — user-facing migration progress
 
 ---
 

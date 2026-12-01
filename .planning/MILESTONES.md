@@ -1,5 +1,25 @@
 # Milestones
 
+## v17.2 Save/Load Persistence Hardening (Shipped: 2026-12-01)
+
+**Phases completed:** 0 phases, 0 plans, 0 tasks
+
+**Key accomplishments:**
+
+- (none recorded)
+
+---
+
+## v17.2 Save/Load Persistence Hardening (Shipped: 2026-12-01)
+
+**Phases completed:** 2 phases, 2 plans, 0 tasks
+
+**Key accomplishments:**
+
+- (none recorded)
+
+---
+
 ## v17.0 3D Gameplay Systems (Shipped: 2026-11-27)
 
 **Phases completed:** 19 phases, 19 plans, 0 tasks

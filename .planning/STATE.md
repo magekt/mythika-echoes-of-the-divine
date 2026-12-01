@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v17.2
-milestone_name: Save/Load Persistence Hardening
+milestone: v17.3
+milestone_name: Save/Load Enhancements
 status: planning
-last_updated: "2026-12-01T08:03:21.200Z"
+last_updated: "2026-12-01T10:51:42.799Z"
 last_activity: 2026-12-01
 progress:
   total_phases: 0
@@ -30,11 +30,11 @@ progress:
 Phase: Not started (defining requirements)
 Plan: —
 Status: Defining requirements
-Last activity: 2026-12-01 — Milestone v17.2 started
+Last activity: 2026-12-01 — Milestone v17.3 started
 
 ## Performance Metrics
 
-**Tests**: 647 pass / 0 fail / 1 pre-existing skip
+**Tests**: 763 pass / 0 fail / 1 pre-existing skip (layout_harness pre-existing)
 **UI Invariants**: Clean — check_ui_invariants.sh all checks passed
 **Browser boot matrix**: All 3 profiles clean (desktop, phone, phone-land)
 **FPS probe**: 60fps measured (need ≥30) via `?probe` real-time window

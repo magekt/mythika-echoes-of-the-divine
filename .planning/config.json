@@ -11,7 +11,8 @@
     "verifier": true,
     "nyquist_validation": true,
     "auto_advance": true,
-    "_auto_chain_active": false
+    "_auto_chain_active": false,
+    "ai_integration_phase": true
   },
   "research_instructions": "Before each plan, review the existing codebase, established patterns, reusable modules, lore-sensitive design, technical risks, error feedback, and debugging loops.",
   "intel": {
