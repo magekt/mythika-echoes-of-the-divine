@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 104 complete (Backup Restoration)
-Plan: 104-001-PLAN.md (complete)
-Status: Phase 104 done, moving to Phase 105
-Last activity: 2026-12-01 — Phase 104 executed (SaveSystem.restoreFromBackup added)
+Phase: 105 complete (Migration UI in Settings)
+Plan: 105-001-PLAN.md (complete)
+Status: Phase 105 done, moving to Phase 106
+Last activity: 2026-12-01 — Phase 105 executed (Migration UI added to Settings)
 
 ## Performance Metrics
 
