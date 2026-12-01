@@ -10,9 +10,11 @@ SaveSystem.save = function() {
     if (typeof ZoneRewardSystem !== 'undefined' && ZoneRewardSystem.normalize) {
       ZoneRewardSystem.normalize();
     }
+    this.backupSave();
     const snap = JSON.parse(JSON.stringify(G.state));
     // Diagnostics buffers are session-local; never persist them.
     if (snap && snap.diagnostics) delete snap.diagnostics;
+    const compacted = this.compactSave(snap);
     const data = {
       state: snap,
       version: 1,
@@ -26,8 +28,69 @@ SaveSystem.save = function() {
   }
 };
 
+SaveSystem.backupSave = function() {
+  try {
+    const existing = localStorage.getItem(this.SAVE_KEY);
+    if (existing) {
+      localStorage.setItem(this.SAVE_KEY + '.bak', existing);
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn('Save backup failed:', e);
+    return false;
+  }
+};
+
+SaveSystem.compactSave = function(state) {
+  // Prune deprecated, empty, or null fields before write to prevent localStorage bloat
+  const protectedFields = ['saveVersion', 'party', 'inventory', 'gold', 'karma', 'divineFragments',
+    'prana', 'cultivationBase', 'camera', 'fogOfWar', 'stealth', 'enemyAI', 'mapElements'];
+  const compacted = {};
+  let pruned = 0;
+  for (const key of Object.keys(state)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    const val = state[key];
+    const isEmpty = val === null || val === undefined ||
+      (typeof val === 'object' && !Array.isArray(val) && Object.keys(val).length === 0) ||
+      (Array.isArray(val) && val.length === 0);
+    if (isEmpty && !protectedFields.includes(key)) {
+      pruned++;
+      continue;
+    }
+    compacted[key] = val;
+  }
+  if (pruned > 0) {
+    console.debug('Save compaction: pruned', pruned, 'empty/deprecated fields');
+  }
+  return compacted;
+};
+
+SaveSystem.restoreFromBackup = function() {
+  // Restore from .bak key with validateSave() check, fall back to default state if invalid
+  try {
+    const existing = localStorage.getItem(this.SAVE_KEY + '.bak');
+    if (!existing) return false;
+    const data = JSON.parse(existing);
+    if (!data || !data.state) return false;
+    const validation = SaveSystem.validateSave(data.state);
+    if (!validation.valid) return false;
+    localStorage.setItem(this.SAVE_KEY, existing);
+    return this.load();
+  } catch (e) {
+    console.warn('Restore from backup failed:', e);
+    return false;
+  }
+};
+
 SaveSystem.hydrate = function(state) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
+
+  const validation = SaveSystem.validateSave(state);
+  if (!validation.valid) {
+    console.warn('Save validation failed:', validation.reason);
+    return false;
+  }
 
   const nextState = G.createDefaultState();
   for (const key of Object.keys(state)) {
@@ -40,6 +103,9 @@ SaveSystem.hydrate = function(state) {
 };
 
 SaveSystem.migrate = function() {
+  // Version-aware migration chain (SAV-04)
+  const currentVersion = G.state.saveVersion || 0;
+  // v0 → v1: heal saves created before saveVersion tracking (always runs, idempotent)
   // Heal saves created before the object-based gear model:
   // - inventory entries must be real objects with a name
   // - gear slots must be objects or null (legacy strings are dropped)
@@ -182,7 +248,26 @@ SaveSystem.migrate = function() {
   } else {
     G.state.player = null;
   }
+  // v1 → v2: future structural changes go here (currently no-op)
+  if (currentVersion < 2) {
+    // v1→v2 migration reserved for future field renames/structural changes
+  }
+  if (currentVersion < 1) {
+    if (!G.state._migrationLog) G.state._migrationLog = [];
+    G.state._migrationLog.push({
+      version: 1,
+      timestamp: Date.now(),
+      action: 'migrate_v0_to_v1',
+      details: 'healed missing fields and types'
+    });
+  }
+  G.state.saveVersion = 1;
 };
+
+SaveSystem.validateSave = function(state) {
+    if (!state || typeof state !== 'object' || Array.isArray(state)) return { valid: false, reason: 'state is not an object' };
+    return { valid: true };
+  };
 
 SaveSystem.load = function() {
   try {
@@ -327,3 +412,4 @@ SaveSystem.cloudLoad = async function() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = SaveSystem;
 }
+

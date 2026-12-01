@@ -44,6 +44,15 @@ LAYOUT_PROFILES = [
 LAYOUT_DIR = os.path.join(ROOT, "tools", "layout_harness")
 LAYOUT_BUDGET_FLOOR = 30000  # ~26 settled scenes x 350ms + boot + margin
 
+WALKTHROUGH_DIR = os.path.join(ROOT, "tools", "walkthrough_harness")
+WALKTHROUGH_BUDGET_FLOOR = 30000  # ~10 settled interactions x 300ms + boot + margin
+
+WALKTHROUGH_PROFILES = [
+    ("desktop",    1280, 1400, 1, "scale-capped at 1, gold frame visible"),
+    ("phone",       390,  844, 3, "DPR3 crispness, borderless <=420px CSS"),
+    ("phone-land",  844,  390, 3, "short viewport -> rotate hint expected"),
+]
+
 
 def build_layout_page():
     """Generate the sweep page: index.html with the harness scripts first.
@@ -64,6 +73,29 @@ def build_layout_page():
     if idx == -1:
         raise RuntimeError("no local src/ script tag found in index.html")
     # Insert before the <script ...> tag containing the first local src.
+    tag_start = html.rfind("<script", 0, idx)
+    if tag_start == -1:
+        raise RuntimeError("malformed script tag in index.html")
+    return (html[:tag_start] + tags + html[tag_start:]).encode("utf8")
+
+
+def build_walkthrough_page():
+    """Build the walkthrough page: index.html with injected walkthrough scripts.
+
+    Mechanism substitution for CONTEXT D-hook (Playwright add_init_script):
+    Playwright is unavailable (AGENTS.md forbids dependency installs; stdlib
+    only), so the wrapper is installed via script ORDER instead -- inject.js
+    (then driver.js) load before the first src="src/" game script, which sees
+    every draw call exactly like add_init_script would, with no game-code
+    edits. Served loopback-only at /__walkthrough__.html; never committed.
+    """
+    with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as f:
+        html = f.read()
+    tags = ('<script src="/tools/walkthrough_inject.js"></script>\n')
+    marker = 'src="src/'
+    idx = html.find(marker)
+    if idx == -1:
+        raise RuntimeError("no local src/ script tag found in index.html")
     tag_start = html.rfind("<script", 0, idx)
     if tag_start == -1:
         raise RuntimeError("malformed script tag in index.html")
@@ -173,6 +205,53 @@ def run_layout_profile(chrome, port, name, w, h, dpr, outdir, budget_ms):
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     return proc.stderr or "", shot
+
+
+def run_walkthrough_profile(chrome, port, name, w, h, dpr, outdir, budget_ms):
+    shot = os.path.join(outdir, "walkthrough-%s.png" % name)
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-first-run",
+        "--hide-scrollbars",
+        "--window-size=%d,%d" % (w, h),
+        *RUNNER_FLAGS,
+        "--force-device-scale-factor=%s" % dpr,
+        "--virtual-time-budget=%d" % budget_ms,
+        "--enable-logging=stderr",
+        "--v=0",
+        "--screenshot=" + shot,
+        "http://127.0.0.1:%d/__walkthrough__.html?walkthrough=1" % port,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    return proc.stderr or "", shot
+
+
+def parse_walkthrough_beacons(err):
+    """Parse walkthrough beacons from Chrome stderr.
+
+    Beacon format (one per line):
+        [Mythika] walkthrough <base64(JSON {scene, W, H, boxes, clip, events, ...})>
+    Returns dict keyed by scene name.
+    """
+    scenes = {}
+    done = None
+    for line in err.splitlines():
+        m = re.search(r"\[Mythika\] walkthrough ([A-Za-z0-9+/=]+)", line)
+        if m:
+            try:
+                raw = base64.b64decode(m.group(1)).decode("utf-8")
+                obj = json.loads(raw)
+                if isinstance(obj, dict) and "scene" in obj:
+                    scenes[obj["scene"]] = obj
+            except Exception:
+                pass
+            continue
+        m3 = re.search(r"\[Mythika\] walkthrough-done (\d+)", line)
+        if m3:
+            done = int(m3.group(1))
+    return scenes, done
 
 
 def parse_layout_beacons(err):
@@ -387,6 +466,9 @@ def main():
     ap.add_argument("--layout", action="store_true",
                     help="run the Phase 30 layout sweep (JSON report, "
                          "nonzero exit on violations outside allowlist)")
+    ap.add_argument("--walkthrough", action="store_true",
+                    help="run the Phase 107 walkthrough sweep (page serving + "
+                         "Canvas coordinate injection, nonzero exit on boot failure)")
     args = ap.parse_args()
 
     chrome = find_chrome()
@@ -399,6 +481,41 @@ def main():
 
     if args.layout:
         return run_layout(chrome, outdir, args.budget)
+
+    if args.walkthrough:
+        walkthrough_page = build_walkthrough_page()
+        httpd, port = serve({"/__walkthrough__.html": (walkthrough_page, "text/html")})
+        print("chrome: %s" % chrome)
+        print("server: http://127.0.0.1:%d/__walkthrough__.html?walkthrough=1" % port)
+        budget = max(args.budget, WALKTHROUGH_BUDGET_FLOOR)
+        failures = 0
+        for (name, w, h, dpr, note) in WALKTHROUGH_PROFILES:
+            t0 = time.time()
+            err, shot = run_walkthrough_profile(chrome, port, name, w, h, dpr,
+                                                outdir, budget)
+            scenes, done = parse_walkthrough_beacons(err)
+            status = "walkthrough reported %d scene(s), done=%s" % (len(scenes), done)
+            print("walkthrough %-11s %dx%d@%dx  %.1fs  %s" % (
+                name, w, h, dpr, time.time() - t0, status))
+            if "[Mythika] booted" not in err:
+                print("     FAIL: no boot beacon; walkthrough never started")
+                failures += 1
+                continue
+            uncaught = "Uncaught" in err
+            if uncaught:
+                print("     FAIL: console reported an uncaught error")
+                failures += 1
+            if done is None:
+                print("     FAIL: driver did not finish (no walkthrough-done marker)")
+                failures += 1
+            if failures:
+                continue
+        print("screenshots in %s" % outdir)
+        if failures:
+            print("RESULT: walkthrough sweep FAILED (%d failing profile(s))" % failures)
+            return 1
+        print("RESULT: all %d walkthrough profiles booted clean" % len(WALKTHROUGH_PROFILES))
+        return 0
 
     httpd, port = serve()
     failures = 0

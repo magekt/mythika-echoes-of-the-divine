@@ -238,8 +238,11 @@ function createDefaultGameState() {
     // v17.1 UI/UX Polish & Responsiveness
     reduceMotion: false,
     rmUserSet: false,
-    rmAutoDone: false
-  };
+    rmAutoDone: false,
+    // v17.2 Save/Load Persistence Hardening
+    saveVersion: 1,
+    _migrationLog: [],
+  }
 }
 
 const G = {

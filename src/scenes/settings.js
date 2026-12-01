@@ -181,6 +181,18 @@ const settingsScene = Scene.create({
     this.data.buttons.push(deleteBtn);
     y += 44;
 
+    // --- Migration Section ---
+    const saveVersion = G.state.saveVersion || 0;
+    const needsMigration = saveVersion === 0;
+    const migBtn = UI.Button(20, y, G.W - 40, 38, 'Save Version: ' + saveVersion + (needsMigration ? ' (needs migration)' : ''));
+    migBtn.onClick = function() {
+      SaveSystem.migrate();
+      Notify.show('Migration re-run', 2);
+      settingsScene.buildButtons();
+    };
+    this.data.buttons.push(migBtn);
+    y += 44;
+
     // --- Advanced Section ---
     // Debug Diagnostics toggle (disabled by default; opt-in local collectors)
     const dbgBtn = UI.Button(20, y, G.W - 40, 38, 'Debug Diagnostics: ' + (G.state.debugMode ? 'ON' : 'OFF'));
