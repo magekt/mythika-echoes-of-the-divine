@@ -14,7 +14,7 @@
 <summary>🚧 v17.1 UI/UX Polish & Responsiveness (Phases 98–100) — PLANNED</summary>
 
 - [x] Phase 98: Touch Targets & Button Feedback (Depends on: none) — UIX-01–03: ≥48px touch targets, touch-optimized hit areas, consistent press feedback — completed 2026-10-28
-- [ ] Phase 99: Responsive Viewport Handling (Depends on: none) — UIX-04–06: HUD repositioning at all viewport sizes, adaptive canvas scaling, HUD status indicators visible
+- [x] Phase 99: Responsive Viewport Handling (Depends on: none) — UIX-04–06: HUD repositioning at all viewport sizes, adaptive canvas scaling, HUD status indicators visible — completed 2026-10-28
 - [ ] Phase 100: Reduced-Motion Enhancements (Depends on: none) — UIX-07–08: reduced-motion instant snap for all UI animations, Settings toggle with SaveSystem persistence
 
 </details>
@@ -130,8 +130,8 @@
 | 96 - Add VERIFICATION.md for All v17.0 Phases | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 97 - Add PLAN.md for Phases 090 and 091 | v17.0 | 1/1 | Complete | 2026-10-28 |
 | 98 - Touch Targets & Button Feedback | v17.1 | 1/1 | Complete | 2026-10-28 |
-| 99 - Responsive Viewport Handling | v17.1 | 0/3 | Planned | |
-| 100 - Reduced-Motion Enhancements | v17.1 | 0/3 | Planned | |
+| 99 - Responsive Viewport Handling | v17.1 | 1/1 | Complete | 2026-10-28 |
+| 100 - Reduced-Motion Enhancements | v17.1 | 0/2 | Planned | |
 
 ## Requirement Traceability
 
