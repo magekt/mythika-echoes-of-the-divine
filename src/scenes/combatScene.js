@@ -1423,22 +1423,28 @@ const combatScene = Scene.create({
         hai.renderX = hTargetX;
         hai.renderY = hTargetY;
       }
-      const hScreenX = Math.min(400, Math.max(0, hai.renderX * 20));
-      const hScreenY = Math.min(400, Math.max(0, hai.renderY * 20));
 
-      UI.HeroSurface.renderCompact(ctx, hScreenX - 12, hScreenY - 4, 82, 62, h);
+      // Responsive positioning (Phase 99): scale map coordinates to viewport
+      const layout = Scene.responsive ? Scene.responsive() : { primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 } };
+      const scale = R.responsiveScale(1, 0.5, 2);
+      const hScreenX = Math.min(G.W - 40, Math.max(40, hai.renderX * 20 * scale));
+      const hScreenY = Math.min(G.H - 60, Math.max(80, hai.renderY * 20 * scale));
+
+      UI.HeroSurface.renderCompact(ctx, hScreenX - 12, hScreenY - 4, 82 * scale, 62 * scale, h);
       const col = h.hp > 0 ? R.colors.text : R.colors.textDim;
-      R.drawHero(ctx, h.id, hScreenX, hScreenY, 22);
-      R.textCenter(ctx, h.name, hScreenX, hScreenY + 30, col, R.fonts.sm);
+      R.drawHero(ctx, h.id, hScreenX, hScreenY, 22 * scale);
+      R.textCenter(ctx, h.name, hScreenX, hScreenY + 30 * scale, col, R.fonts.sm);
       if (h.hp > 0) {
-        const hpBar = UI.ProgressBar(hScreenX - 24, hScreenY + 34, 48, 8, R.colors.gold, R.colors.borderHairline);
+        const hpBarW = 48 * scale;
+        const hpBarH = 8 * scale;
+        const hpBar = UI.ProgressBar(hScreenX - hpBarW / 2, hScreenY + 34 * scale, hpBarW, hpBarH, R.colors.gold, R.colors.borderHairline);
         hpBar.setProgress(h.hp, h.maxHp);
         hpBar.render(ctx);
-        const mpBar = UI.ProgressBar(hScreenX - 24, hScreenY + 40, 48, 8, R.colors.mp, R.colors.borderHairline);
+        const mpBar = UI.ProgressBar(hScreenX - hpBarW / 2, hScreenY + 40 * scale, hpBarW, hpBarH, R.colors.mp, R.colors.borderHairline);
         mpBar.setProgress(h.mp, h.maxMp);
         mpBar.render(ctx);
-        R.textCenter(ctx, Math.floor(h.hp) + '/' + h.maxHp, hScreenX, hScreenY + 48, R.colors.white, R.fonts.sm);
-        R.textCenter(ctx, Math.floor(h.mp) + '/' + h.maxMp, hScreenX, hScreenY + 54, R.colors.white, R.fonts.sm);
+        R.textCenter(ctx, Math.floor(h.hp) + '/' + h.maxHp, hScreenX, hScreenY + 48 * scale, R.colors.white, R.fonts.sm);
+        R.textCenter(ctx, Math.floor(h.mp) + '/' + h.maxMp, hScreenX, hScreenY + 54 * scale, R.colors.white, R.fonts.sm);
       }
       const buffStr = [];
       if (h.buffs) {
@@ -1449,7 +1455,7 @@ const combatScene = Scene.create({
       if (buffStr.length || ailStr) {
         ctx.fillStyle = R.colors.textDim;
         ctx.font = R.fonts.sm;
-        R.textCenter(ctx, (buffStr.length ? buffStr.join(' ') : '') + (ailStr ? ' [' + ailStr + ']' : ''), hScreenX, hScreenY + 48, R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, (buffStr.length ? buffStr.join(' ') : '') + (ailStr ? ' [' + ailStr + ']' : ''), hScreenX, hScreenY + 48 * scale, R.colors.textDim, R.fonts.sm);
       }
     }
 
@@ -1468,25 +1474,31 @@ const combatScene = Scene.create({
         ai.renderX += (dx / dist) * step;
         ai.renderY += (dy / dist) * step;
       } else {
-        ai.renderX = targetX;
-        ai.renderY = targetY;
+      ai.renderX = targetX;
+      ai.renderY = targetY;
       }
-      const screenX = Math.min(400, Math.max(0, ai.renderX * 20));
-      const screenY = Math.min(400, Math.max(0, ai.renderY * 20));
 
-      R.drawEnemy(ctx, e.id, screenX - 12, screenY, 22);
-      R.textCenter(ctx, e.name, screenX - 12, screenY + 30, e.hp > 0 ? R.colors.red : R.colors.textDim, R.fonts.sm);
+      // Responsive positioning (Phase 99): scale map coordinates to viewport
+      const layout = Scene.responsive ? Scene.responsive() : { primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 } };
+      const eScale = R.responsiveScale(1, 0.5, 2);
+      const screenX = Math.min(G.W - 40, Math.max(40, ai.renderX * 20 * eScale));
+      const screenY = Math.min(G.H - 60, Math.max(80, ai.renderY * 20 * eScale));
+
+      R.drawEnemy(ctx, e.id, screenX - 12, screenY, 22 * eScale);
+      R.textCenter(ctx, e.name, screenX - 12, screenY + 30 * eScale, e.hp > 0 ? R.colors.red : R.colors.textDim, R.fonts.sm);
       if (e.hp > 0) {
         if (typeof e._ghostHp !== 'number' || e.hp > e._ghostHp) e._ghostHp = e.hp;
         e._ghostHp = reducedMotion ? e.hp : e._ghostHp + (e.hp - e._ghostHp) * Math.min(1, G.dt * 6);
-        R.roundRect(ctx, screenX - 48, screenY + 34, 48, 4, 2, R.colors.damageBarBackground);
-        const gw = 48 * Math.min(1, Math.max(0, e._ghostHp / e.maxHp));
-        if (gw > 0) R.roundRect(ctx, screenX - 48, screenY + 34, gw, 4, 2, R.colors.white);
-        R.roundRect(ctx, screenX - 48, screenY + 34, 48 * Math.min(1, Math.max(0, e.hp / e.maxHp)), 4, 2, R.colors.hp);
+        const hpBarW = 48 * eScale;
+        const hpBarH = 4 * eScale;
+        R.roundRect(ctx, screenX - hpBarW / 2, screenY + 34 * eScale, hpBarW, hpBarH, 2, R.colors.damageBarBackground);
+        const gw = hpBarW * Math.min(1, Math.max(0, e._ghostHp / e.maxHp));
+        if (gw > 0) R.roundRect(ctx, screenX - hpBarW / 2, screenY + 34 * eScale, gw, hpBarH, 2, R.colors.white);
+        R.roundRect(ctx, screenX - hpBarW / 2, screenY + 34 * eScale, hpBarW * Math.min(1, Math.max(0, e.hp / e.maxHp)), hpBarH, 2, R.colors.hp);
       }
       const ailStr = e.ailments ? Object.keys(e.ailments).join(',') : '';
       if (ailStr) {
-        R.textCenter(ctx, '[' + ailStr + ']', screenX - 12, screenY + 44, R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, '[' + ailStr + ']', screenX - 12, screenY + 44 * eScale, R.colors.textDim, R.fonts.sm);
       }
     }
     if (this.data.turnState === 'reactionWindow' && this.data.enemyIntent) {

@@ -295,6 +295,19 @@ R.springConfig = function(name) {
   return cfg;
 };
 
+// Phase 99 — Responsive scale helper. Scales a base logical size based on the
+// current viewport dimensions (G.W, G.H), clamped between minSize and maxSize.
+// Portrait: scale = G.W / 400.  Landscape: scale = G.H / 720.
+R.responsiveScale = function(baseSize, minSize, maxSize) {
+  var w = G.W || 400;
+  var h = G.H || 720;
+  var scale = (w > h) ? h / 720 : w / 400;
+  var scaled = baseSize * scale;
+  if (minSize != null && scaled < minSize) scaled = minSize;
+  if (maxSize != null && scaled > maxSize) scaled = maxSize;
+  return Math.floor(scaled);
+};
+
 R.text = function(ctx, str, x, y, color, font, align) {
   ctx.fillStyle = color || R.colors.text;
   ctx.font = font || R.fonts.md;
