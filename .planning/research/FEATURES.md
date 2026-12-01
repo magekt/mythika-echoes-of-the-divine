@@ -1,100 +1,40 @@
-# Feature Research
+# Research: FEATURES — v17.1 UI/UX Polish & Responsiveness
 
-**Domain:** 3D rendering integration for a vanilla Canvas RPG.
-**Researched:** 2026-10-23
-**Confidence:** HIGH
+**Research Type:** Feature table stakes vs differentiators for UI/UX polish in Canvas game.
 
-## Feature Landscape
+## Feature Table
 
-### Table Stakes (Users Expect These)
+| Feature | Table Stakes / Differentiator | Complexity | Dependencies |
+|---------|------------------------------|------------|--------------|
+| ≥48px touch targets on all buttons | Table stakes | Low | `R.touchTarget()` helper |
+| Responsive viewport handling (portrait/landscape/desktop) | Table stakes | Medium | `R.responsiveScale()`, existing Scene.responsive() |
+| Reduced-motion instant snap for all animations | Table stakes | Low | `R.motionSafe()` wrapper |
+| Touch-optimized button hit areas | Table stakes | Low | `UI.TouchButton` |
+| HUD status indicators (clear, readable) | Differentiator | Medium | `UI.Feedback`, `UI.HeroSurface` |
+| Smooth entrance reveals with spring physics | Differentiator | Medium | `R.spring`, `R.easePremium` |
+| Adaptive canvas scaling (non-integer viewports) | Differentiator | High | `R.responsiveScale()`, canvas resize handler |
+| Reduced-motion toggle in Settings UI | Table stakes | Low | Existing Settings scene, `R.reducedMotion()` |
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| 3D rendering of game world | Users expect depth perception in modern games | HIGH | Core v16.0 deliverable |
-| Backward compatibility with 2D | Existing players expect game to still work | MEDIUM | 2D fallback mode required |
-| Save-compatible persistence | Existing saves must not break | LOW | 3D camera/position added to existing save schema |
-| No new dependencies beyond 3D lib | Users don't want complex installs | LOW | TinyRayCaster is single-file |
+## Feature Details
 
-### Differentiators (Competitive Advantage)
+### Touch Targets (≥48px)
+All interactive buttons, taps, and clickable areas must have a minimum 48×48px touch target. This is essential for mobile playability. Existing `UI.Button` components may need hit-area padding beyond visual bounds.
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| 3D dungeon/zones with depth | Differentiates from other 2D RPGs | HIGH | Core v16.0 feature |
-| 3D combat visuals | Combat feedback more visceral | MEDIUM | Damage floaters in 3D space |
-| Canvas 2D + 3D hybrid | Best of both worlds | MEDIUM | UI stays 2D, world renders 3D |
+### Responsive Layout
+The Canvas 2D game renders at logical 400×720 but must adapt to:
+- Portrait (540×900 → logical 400×666)
+- Landscape (720×400 → logical 720×400)
+- Desktop card (1024×768 → logical 400×720)
+- Desktop (1440×900 → logical 400×720)
 
-### Anti-Features (Commonly Requested, Often Problematic)
+HUD elements must reposition/scale appropriately across all sizes.
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Full WebGL 3D | Modern graphics | Breaks offline/PWA, adds bundler, complex | Stay with Canvas 2D + raycasting |
-| 3D models/assets | Rich visuals | Asset pipeline complexity, breaks vanilla JS | Procedural raycasting, no models |
-| Full 3D camera control | Player freedom | Complex UI, breaks touch-first design | Fixed camera angles per zone |
+### Reduced Motion
+`R.reducedMotion()` already exists but needs to be applied to all UI animations (entrance reveals, spring physics, fade transitions). When enabled, animations should snap instantly rather than tween.
 
-## Feature Dependencies
-
-```
-TinyRayCaster library (single file)
-    └──requires──> Canvas 2D context (already available)
-                       └──requires──> Game loop integration (src/engine/game.js)
-```
-
-### Dependency Notes
-
-- **TinyRayCaster requires Canvas 2D**: Already the project's renderer; no new rendering surface needed
-- **3D rendering requires game loop integration**: Must hook into `src/engine/game.js` rAF loop
-- **3D camera state must be savable**: Add to `src/systems/save.js` save/load cycle
-
-## MVP Definition
-
-### Launch With (v1)
-
-- [ ] TinyRayCaster integrated as single-file dependency in `index.html`
-- [ ] 3D rendering of travelMap zones (walls, floor, ceiling)
-- [ ] 3D combat scene (enemies as sprites in 3D space)
-- [ ] 2D UI layer preserved (all existing UI components render on top)
-- [ ] Node suite 647/0 + UI invariants clean
-- [ ] Save-compatible (camera position saved in existing save format)
-
-### Add After Validation (v1.x)
-
-- [ ] 3D character models (sprites in 3D space)
-- [ ] 3D lighting/shadows
-- [ ] 3D particle effects (element bursts in 3D)
-- [ ] Camera movement controls
-
-### Future Consideration (v2+)
-
-- [ ] Full 3D world exploration (first-person movement)
-- [ ] WebGL renderer (if Canvas 2D proves insufficient)
-- [ ] 3D models/assets pipeline
-
-## Feature Prioritization Matrix
-
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| TinyRayCaster integration | HIGH | HIGH | P1 |
-| 3D travelMap zones | HIGH | HIGH | P1 |
-| 3D combat scene | MEDIUM | MEDIUM | P2 |
-| 2D UI overlay preserved | HIGH | LOW | P1 |
-| Save compatibility | HIGH | LOW | P1 |
-
-## Competitor Feature Analysis
-
-| Feature | Competitor A | Competitor B | Our Approach |
-|---------|--------------|--------------|--------------|
-| 3D rendering | Full 3D (WebGL) | 2D only | Canvas 2D + raycasting (hybrid) |
-| Offline play | Yes | Yes | Yes (localStorage, no backend) |
-| No dependencies | Yes | No | Yes (single-file include) |
-
-## Sources
-
-- `AGENTS.md` — Runtime Contracts, Verification, Data and Integration Constraints
-- `src/engine/game.js` — Game loop architecture
-- `src/engine/renderer.js` — Existing renderer primitives
-- `src/scenes/combatScene.js` — Combat rendering patterns
-- TinyRayCaster — https://github.com/zu1k/tiny-raycaster
+### Touch-Optimized Buttons
+`UI.Button` needs larger hit areas for finger touch. Visual button can be smaller (e.g., 44px) but touch target must be ≥48px.
 
 ---
-*Feature research for: 3D rendering integration*
-*Researched: 2026-10-23*
+
+*File: .planning/research/FEATURES.md*

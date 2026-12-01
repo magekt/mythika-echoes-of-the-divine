@@ -1,89 +1,41 @@
-# Stack Research
+# Research: STACK — v17.1 UI/UX Polish & Responsiveness
 
-**Domain:** 3D rendering integration for a vanilla JavaScript, immediate-mode Canvas 2D RPG (Mythika: Echoes of the Divine).
-**Researched:** 2026-10-23
-**Confidence:** HIGH
+**Research Type:** Stack additions/changes needed for UI/UX polish features in existing vanilla JS Canvas architecture.
 
-## Recommended Stack
+## Stack Additions (New Capabilities)
 
-### Core Technologies
+### Existing Stack (DO NOT RE-RESEARCH)
+- Vanilla ES6 JavaScript, HTML5 Canvas 2D immediate-mode rendering
+- Web Audio API, localStorage, PWA
+- `index.html` loads scripts in dependency order (no bundler, no ES modules)
+- `R` renderer global: `R.colors`, `R.fonts`, `R.radius`, `R.spring`, `R.reducedMotion()`, `R.strokeRoundRect`, `R.doubleBezel`, `R.easePremium`, `R.easePremiumInv`
+- `UI` global: `UI.Component` factory with mixins (`mixinRender`, `mixinUpdate`, `mixinSpring`, `mixinEase`, `mixinContains`)
+- `UI.Button`, `UI.Panel`, `UI.Modal`, `UI.Feedback` (toast, hint, badge, blocker), `UI.HeroSurface`
+- `G` global state container, `gScene` scene manager, `Fade` scene transitions
+- `Input`, `Audio`, `Notify`, `Combat`, `Progression`, `SaveSystem` globals
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| Vanilla JavaScript (ES6+) | ES2019+ | Game logic, 3D math, renderer integration | Project architecture contract — no frameworks, bundlers, or ES modules |
-| HTML5 Canvas 2D | Native | Rendering surface for raycasting output | Already the project's renderer; TinyRayCaster renders to Canvas 2D |
-| TinyRayCaster | Latest (standalone) | Raycasting 3D engine — renders 3D scenes to Canvas 2D | Lightweight, zero dependencies, pure JS, designed for retro 3D (Doom-style), fits project's zero-dependency philosophy |
-| localStorage | Web API | Save persistence for 3D camera position, player position | Canonical persistence (Firebase removed in v13.0) |
+### New Stack Additions Needed for v17.1
 
-### Supporting Libraries
+| Addition | Purpose | Files Affected |
+|----------|---------|----------------|
+| `R.touchTarget(size)` | Helper for ≥48px touch targets on buttons/controls | `src/engine/renderer.js` |
+| `R.responsiveScale(baseSize)` | Viewport-aware scaling for responsive sizing | `src/engine/renderer.js` |
+| `UI.TouchButton` | Button subclass with touch-optimized hit areas | `src/ui/button.js` |
+| `UI.ResponsivePanel` | Panel that adapts to viewport dimensions | `src/ui/panel.js` |
+| `R.motionSafe(fn, fallback)` | Wrapper for reduced-motion-safe animations | `src/engine/renderer.js` |
+| `UI.LayoutGrid` | Grid-based layout system for responsive screens | `src/ui/layout.js` (new) |
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| None new | — | — | This milestone adds minimal dependencies; TinyRayCaster is a single-file include |
+### Integration Points
+- `index.html` — may need new script tags for new UI modules
+- `src/engine/game.js` — rAF loop may need reduced-motion guards for UI animations
+- `src/scenes/*.js` — scenes may need to use new responsive components
+- `sw.js` — precache may need new UI module files
 
-### Development Tools
-
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| `node --test tests/*.test.js` | Contract-level test suite | Must stay 647/0 after 3D integration |
-| `tools/check_ui_invariants.sh` | Source syntax + UI script-loading invariants | Pre-commit gate |
-| `tools/verify_matrix.py --budget 6000` | Real-browser boot matrix | 3 Chrome-family profiles |
-
-## Installation
-
-```bash
-# No npm dependencies. TinyRayCaster is a single-file JS include.
-# Download or copy the TinyRayCaster source into src/engine/ or src/lib/
-# Add script tag to index.html before game.js
-
-# Verify toolchain:
-python3 --version
-node --version
-```
-
-## Alternatives Considered
-
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| TinyRayCaster (single-file JS) | Three.js | When you need full WebGL 3D with textures, models, lighting — BUT breaks vanilla JS contract, adds bundler dependency |
-| TinyRayCaster | Babylon.js | Same as Three.js — too heavy for this project |
-| TinyRayCaster | Custom raycasting from scratch | Only if you need complete control and have time to implement from scratch |
-| Canvas 2D render target | WebGL canvas | When you need GPU-accelerated 3D — breaks offline/PWA simplicity |
-
-## What NOT to Use
-
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| Three.js / Babylon.js | Heavy dependency, requires WebGL, breaks offline/PWA contract, adds build complexity | TinyRayCaster (Canvas 2D, zero deps) |
-| WebGL renderer | Breaks `index.html` script-order contract, requires context management | Canvas 2D (already established) |
-| ES modules / bundler | Breaks `index.html` script-order dependency contract | Classic globals, script order (already established) |
-| npm install | Adds dependency surface for an evidence-only milestone | Vanilla JS, single-file include |
-
-## Stack Patterns by Variant
-
-**If targeting mid-range phones (primary target):**
-- Use TinyRayCaster with low resolution (320×240 internal, upscaled via CSS)
-- Limit raycasting resolution to maintain 30+ FPS
-- Cache wall textures as Canvas ImageData
-
-**If targeting desktop only:**
-- Can use higher resolution (640×480)
-- Can add more raycasting features (sprites, lighting)
-
-## Version Compatibility
-
-| Package | Compatible With | Notes |
-|---------|-----------------|-------|
-| TinyRayCaster | Vanilla JS, Canvas 2D | Standalone file, no dependencies |
-| `node --test` | Node 20+ | Built-in; matches AGENTS.md verification command |
-
-## Sources
-
-- `AGENTS.md` (repo root) — Runtime Contracts, Verification, Data and Integration Constraints
-- `src/engine/game.js` — Game loop, G global, scene management
-- `src/engine/renderer.js` — Existing renderer primitives (R.strokeRoundRect, R.doubleBezel, etc.)
-- TinyRayCaster — https://github.com/zu1k/tiny-raycaster (or equivalent standalone raycasting library)
+### Contract Gates
+- Versions current — verify with Context7 for any external libs (none expected, vanilla JS only)
+- Rationale explains WHY each addition is needed (touch targets, responsiveness, reduced motion)
+- Integration considered — all additions use existing global patterns (`R`, `UI`, `G`)
 
 ---
-*Stack research for: 3D rendering integration*
-*Researched: 2026-10-23*
+
+*File: .planning/research/STACK.md*
