@@ -1,44 +1,39 @@
-# Requirements — Mythika v17.2 Save/Load Persistence Hardening
+# Requirements — Mythika v17.3 Save/Load Enhancements
 
-**Version:** Milestone: v17.2 — Save/Load Persistence Hardening  
+**Version:** Milestone: v17.3 — Save/Load Enhancements  
 **Status:** PLANNING
 
 ## Scope Summary
-- Selected: UIX — UI/UX Polish & Responsiveness (carried forward), SAV — Save/Load Persistence Hardening (new)
+- Selected: SAV — Save file compaction + backup restoration (new), UIX — Migration UI + progress tracking (new)
 - Deferred: none
-- Out of Scope: new zones, new gameplay systems, backend changes, framework migration
+- Out of Scope: new zones, new gameplay systems, backend changes, framework migration, cloud save
 
 ## Validated Requirements (carried forward, unchanged)
 - All LOS / STL / POS / AI / MAP / INT / STK / REN / SAV / PERF / CBT / GLD / XP / ZPR / TUT / SCR / FBX / VFX / MAT / GATE / WALK / PERF / AUD / ART / ONB / LAY / SHP / AFF / BST / ZON / GFT / SAV requirements from v1–v17 remain validated and unchanged.
+- **SAV-01 through SAV-04** — validated in v17.2 (save version tracking, validation, repair, migration chain)
+- **UIX-01 through UIX-08** — validated in v17.1/v17.2 (UI/UX polish & responsiveness)
 
 ## Active Requirements
 
-### UIX — UI/UX Polish & Responsiveness (carried forward from v17.1)
-- [ ] **UIX-01**: ≥48px touch targets on all interactive buttons
-- [ ] **UIX-02**: Touch-optimized button hit areas (hit area may exceed visual bounds)
-- [ ] **UIX-03**: Consistent press feedback on all buttons (spring scale or instant snap under reduced motion)
-- [ ] **UIX-04**: Responsive viewport handling — HUD elements reposition correctly at 400×666 portrait, 720×400 landscape, 400×720 desktop
-- [ ] **UIX-05**: Adaptive canvas scaling — UI elements scale appropriately at non-integer viewport sizes
-- [ ] **UIX-06**: HUD status indicators remain visible and readable across all viewport sizes
-- [ ] **UIX-07**: Reduced-motion instant snap for all UI animations (entrance reveals, spring physics, fades)
-- [ ] **UIX-08**: Reduced-motion toggle in Settings UI (persists via SaveSystem)
+### SAV — Save/Load Enhancements (new for v17.3)
+- [ ] **SAV-05**: Save file compaction — prune deprecated/empty/null fields before write to prevent localStorage bloat
+- [ ] **SAV-06**: Backup restoration — restore from `.bak` key with `validateSave()` check, fall back to default state if invalid
 
-### SAV — Save/Load Persistence Hardening (new for v17.2)
-- [ ] **SAV-01**: Save version tracking — `G.state.saveVersion` records save format version
-- [ ] **SAV-02**: Save validation on load — validate save integrity before hydrating state
-- [ ] **SAV-03**: Save repair — auto-repair common corruption (missing fields, wrong types)
-- [ ] **SAV-04**: Migration chain — version-aware migration from old save formats
+### UIX — Migration UI (new for v17.3)
+- [ ] **UIX-09**: Migration UI in Settings — display `saveVersion`, last migration version, re-run migration option
+- [ ] **UIX-10**: Migration progress tracking — `G.state._migrationLog` array records migration entries for UI display
 
 ## Future Requirements (deferred)
-- Save backup before write — automatic backup before save operations
-- Save file growth management — prune old/deprecated fields
-- Per-version save migration UI — user-facing migration progress
+- Timestamped backup history (multiple `.bak` files) — single `.bak` only in v17.3
+- Automatic save compaction scheduling — manual compaction only in v17.3
+- Cross-version save compatibility testing UI
 
 ## Out of Scope (explicit exclusions with reasoning)
-- New zones or realm geography — out of scope for v17.2 (save/persistence only)
+- New zones or realm geography — out of scope for v17.3 (save/load enhancements only)
 - Backend synchronization, multiplayer, cloud sync, server authority — offline/localStorage is canonical
 - Framework, renderer, bundler, ES-module migration — breaks `index.html` script-order contract
-- New gameplay systems or combat rules — v17.2 is save/persistence hardening only
+- New gameplay systems or combat rules — v17.3 is save/load enhancement only
+- Save file compression/encryption — not needed for localStorage scope
 
 ## Traceability
 - (filled by roadmap — each REQ-ID mapped to exactly one phase)
