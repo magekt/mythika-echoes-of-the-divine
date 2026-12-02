@@ -1,4 +1,4 @@
-# Requirements: Milestone v20.0 QA & Code Review
+# Requirements: Milestone v21.0 QA & Code Review
 
 ## QA — Code Logic Review
 
@@ -22,12 +22,15 @@
 - [ ] **UI-02**: Update UI for touch targets (≥48px on all interactive buttons)
 - [ ] **UI-03**: Update UI for reduced-motion support (all animation code paths check `R.reducedMotion()`)
 - [ ] **UI-04**: Ensure consistent press feedback across all buttons (0.97x scale, instant snap under reduced motion)
-- [ ] **UI-05**: Review UI for all previous v18.0/v19.0 updates not yet reflected in UI
+- [ ] **UI-05**: Hide gameplay HUD stats (gold, level, XP, etc.) on title screen
+- [ ] **UI-06**: Standardize top HUD across all screens (consistent height, layout, alignment, typography)
+- [ ] **UI-07**: Center game frame on desktop viewports with balanced margins
+- [ ] **UI-08**: Review UI for all previous v18.0/v19.0/v20.0 updates not yet reflected in UI
 
 ## QA — Pace Recommendation
 
 - [ ] **PACE-01**: Recommend correct development pace forward
-- [ ] **PACE-02**: Prioritize remaining work (quick wins vs. longer-term initiatives)
+- [ ] **PACE-02**: Prioritize remaining work (quick wins vs longer-term initiatives)
 - [ ] **PACE-03**: Document pace recommendation with specific action items
 
 ## QA — Browser Verification
