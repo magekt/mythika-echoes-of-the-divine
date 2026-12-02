@@ -294,25 +294,24 @@
 </details>
 
 <details>
-<summary>🚧 v19.0 QA & Ship Round 2 (Phases 123–128) — PLANNED</summary>
+<summary>✅ v19.0 QA & Ship Round 2 (Phases 118–122) — SHIPPED 2026-12-02</summary>
 
-- [ ] Phase 123: Code Logic Review (Depends on: none) — QA-01–05: review save.js, combatScene.js, bond.js, navigation.js, game.js; grep-clean Firebase + stale versions
-- [ ] Phase 124: Bug Fixes (Depends on: 123) — FIX-01–03: fix logic flaws, edge cases, broken game states; verify save compatibility
-- [ ] Phase 125: Browser Verification (Depends on: 124) — QA-06–QA-11: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
-- [ ] Phase 126: Node Test Suite (Depends on: 124) — QA-12: node --test tests/*.test.js 0 failures after fixes
-- [ ] Phase 127: UI Invariants (Depends on: 124) — QA-13: check_ui_invariants.sh clean
-- [ ] Phase 128: Ship & Push (Depends on: 125, 126, 127) — SHIP-01–03: review diff, commit, push to origin master
+- [x] Phase 118: Code Logic Review (Depends on: none) — QA-01–05: review save.js, combatScene.js, bond.js, navigation.js, game.js; grep-clean Firebase + stale versions
+- [x] Phase 119: Browser Verification (Depends on: 118) — QA-06–QA-11: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [x] Phase 120: Node Test Suite (Depends on: none) — QA-11: node --test tests/*.test.js 763/0 pass
+- [x] Phase 121: UI Invariants (Depends on: none) — QA-12: check_ui_invariants.sh clean
+- [x] Phase 122: Ship & Push (Depends on: 119, 120, 121) — SHIP-01–03: review diff, commit, push to origin master
 
 </details>
 
 <details>
-<summary>🚧 v20.0 QA & Code Review (Phases 129–134) — PLANNED</summary>
+<summary>✅ v20.0 QA & Code Review (Phases 129–134) — SHIPPED 2026-12-02</summary>
 
 - [x] Phase 129: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
 - [x] Phase 130: Gap Analysis (Depends on: 129) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
 - [x] Phase 131: UI Sync (Depends on: 129) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates
 - [x] Phase 132: Pace Recommendation (Depends on: 129, 130) — PACE-01–03: recommend correct development pace, prioritize remaining work
-- [ ] Phase 133: Browser Verification (Depends on: 131) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [x] Phase 133: Browser Verification (Depends on: 131) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
 - [x] Phase 134: UI Invariants (Depends on: 131) — QA-13: check_ui_invariants.sh clean
 
 </details>
@@ -321,12 +320,12 @@
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 129 - Code Logic Review | v20.0 | 1/1 | Planned | — |
-| 130 - Gap Analysis | v20.0 | 1/1 | Planned | — |
-| 131 - UI Sync | v20.0 | 1/1 | Planned | — |
-| 132 - Pace Recommendation | v20.0 | 1/1 | Planned | — |
-| 133 - Browser Verification | v20.0 | 1/1 | Planned | — |
-| 134 - UI Invariants | v20.0 | 1/1 | Planned | — |
+| 129 - Code Logic Review | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 130 - Gap Analysis | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 131 - UI Sync | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 132 - Pace Recommendation | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 133 - Browser Verification | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 134 - UI Invariants | v20.0 | 1/1 | Complete | 2026-12-02 |
 
 ## Requirement Traceability
 
