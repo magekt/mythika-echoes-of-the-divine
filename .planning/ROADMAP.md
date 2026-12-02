@@ -293,34 +293,51 @@
 
 </details>
 
+<details>
+<summary>🚧 v19.0 QA & Ship Round 2 (Phases 123–128) — PLANNED</summary>
+
+- [ ] Phase 123: Code Logic Review (Depends on: none) — QA-01–05: review save.js, combatScene.js, bond.js, navigation.js, game.js; grep-clean Firebase + stale versions
+- [ ] Phase 124: Bug Fixes (Depends on: 123) — FIX-01–03: fix logic flaws, edge cases, broken game states; verify save compatibility
+- [ ] Phase 125: Browser Verification (Depends on: 124) — QA-06–QA-11: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [ ] Phase 126: Node Test Suite (Depends on: 125) — QA-12: node --test tests/*.test.js 0 failures after fixes
+- [ ] Phase 127: UI Invariants (Depends on: 125) — QA-13: check_ui_invariants.sh clean
+- [ ] Phase 128: Ship & Push (Depends on: 126, 127) — SHIP-01–03: review diff, commit, push to origin master
+
+</details>
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 118 - Code Logic Review | v18.0 | 1/1 | Complete | 2026-12-01 |
-| 119 - Browser Verification | v18.0 | 1/1 | Complete | 2026-12-01 |
-| 120 - Node Test Suite | v18.0 | 1/1 | Complete | 2026-12-01 |
-| 121 - UI Invariants | v18.0 | 1/1 | Complete | 2026-12-01 |
-| 122 - Ship & Push | v18.0 | 1/1 | Complete | 2026-12-01 |
+| 123 - Code Logic Review | v19.0 | 1/1 | Planned | — |
+| 124 - Bug Fixes | v19.0 | 1/1 | Planned | — |
+| 125 - Browser Verification | v19.0 | 1/1 | Planned | — |
+| 126 - Node Test Suite | v19.0 | 1/1 | Planned | — |
+| 127 - UI Invariants | v19.0 | 1/1 | Planned | — |
+| 128 - Ship & Push | v19.0 | 1/1 | Planned | — |
 
 ## Requirement Traceability
 
 | REQ-ID | Phase | Requirement |
 |--------|-------|-------------|
-| QA-01 | 118 | Review save.js hydration and migration for null-safety on legacy saves |
-| QA-02 | 118 | Review combatScene.js combat math for off-by-one errors |
-| QA-03 | 118 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
-| QA-04 | 118 | Review navigation.js and game.js scene lifecycle guards for leaks |
-| QA-05 | 118 | Grep src/ for zero firebase references and zero stale v1.0 version displays |
-| QA-06 | 119 | verify_matrix.py --budget 6000 passes on all 3 profiles |
-| QA-07 | 119 | ?probe FPS probe measures ≥30fps on phone profile |
-| QA-08 | 119 | &selftest input-chain self-test captures without errors |
-| QA-09 | 119 | All 26 scenes boot and render with zero console errors across profiles |
-| QA-10 | 119 | Service worker precache activation verified on clean save fixture |
-| QA-11 | 120 | node --test tests/*.test.js passes 763/0 with 0 failures |
-| QA-12 | 121 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
-| SHIP-01 | 122 | Review git diff --stat for 162 unpublished commits; stage intended files |
-| SHIP-02 | 122 | Commit all changes with conventional commit message |
-| SHIP-03 | 122 | Push branch feat/v11-combat-damage-fx to origin master |
+| QA-01 | 123 | Review save.js hydration and migration for null-safety on legacy saves |
+| QA-02 | 123 | Review combatScene.js combat math for off-by-one errors |
+| QA-03 | 123 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
+| QA-04 | 123 | Review navigation.js and game.js scene lifecycle guards for leaks |
+| QA-05 | 123 | Grep src/ for zero firebase references and zero stale version displays |
+| FIX-01 | 124 | Fix logic flaws found during code review (Critical + Warning severity) |
+| FIX-02 | 124 | Fix edge cases that could lead to broken game states |
+| FIX-03 | 124 | Verify all fixes are save-compatible (no regression in save/load) |
+| QA-06 | 125 | verify_matrix.py --budget 6000 passes on all 3 profiles |
+| QA-07 | 125 | ?probe FPS probe measures ≥30fps on phone profile |
+| QA-08 | 125 | &selftest input-chain self-test captures without errors |
+| QA-09 | 125 | All 26 scenes boot and render with zero console errors across profiles |
+| QA-10 | 125 | Full game loop verified (controls, progression, win/loss states, console/runtime errors) |
+| QA-11 | 125 | Service worker precache activation verified on clean save fixture |
+| QA-12 | 126 | node --test tests/*.test.js passes with 0 failures after fixes |
+| QA-13 | 127 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
+| SHIP-01 | 128 | Review git diff --stat for unpublished commits; stage intended files |
+| SHIP-02 | 128 | Commit all changes with conventional commit message |
+| SHIP-03 | 128 | Push branch feat/v11-combat-damage-fx to origin master |
 
-**Coverage:** 36 phases | 101 requirements mapped | All covered ✓
+**Coverage:** 42 phases | 119 requirements mapped | All covered ✓
