@@ -308,7 +308,7 @@
 <details>
 <summary>🚧 v20.0 QA & Code Review (Phases 129–134) — PLANNED</summary>
 
-- [ ] Phase 129: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
+- [x] Phase 129: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
 - [ ] Phase 130: Gap Analysis (Depends on: 129) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
 - [ ] Phase 131: UI Sync (Depends on: 129) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates
 - [ ] Phase 132: Pace Recommendation (Depends on: 129, 130) — PACE-01–03: recommend correct development pace, prioritize remaining work
