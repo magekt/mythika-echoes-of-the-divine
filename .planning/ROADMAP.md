@@ -358,3 +358,67 @@
 | QA-13 | 134 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
 
 **Coverage:** 48 phases | 132 requirements mapped | All covered ✓
+
+<details>
+<summary>🚧 v21.0 QA & Code Review (Phases 135–140) — PLANNED</summary>
+
+- [ ] Phase 135: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
+- [ ] Phase 136: Gap Analysis (Depends on: 135) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
+- [ ] Phase 137: UI Sync (Depends on: 135) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates, centered viewport, HUD consistency
+- [ ] Phase 138: Pace Recommendation (Depends on: 135, 136) — PACE-01–03: recommend correct development pace, prioritize remaining work
+- [ ] Phase 139: Browser Verification (Depends on: 137) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [ ] Phase 140: UI Invariants (Depends on: 137) — QA-13: check_ui_invariants.sh clean
+
+</details>
+
+## Progress
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 129 - Code Logic Review | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 130 - Gap Analysis | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 131 - UI Sync | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 132 - Pace Recommendation | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 133 - Browser Verification | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 134 - UI Invariants | v20.0 | 1/1 | Complete | 2026-12-02 |
+| 135 - Code Logic Review | v21.0 | 1/1 | Planned | — |
+| 136 - Gap Analysis | v21.0 | 1/1 | Planned | — |
+| 137 - UI Sync | v21.0 | 1/1 | Planned | — |
+| 138 - Pace Recommendation | v21.0 | 1/1 | Planned | — |
+| 139 - Browser Verification | v21.0 | 1/1 | Planned | — |
+| 140 - UI Invariants | v21.0 | 1/1 | Planned | — |
+
+## Requirement Traceability
+
+| REQ-ID | Phase | Requirement |
+|--------|-------|-------------|
+| QA-01 | 129 | Review save.js hydration and migration for null-safety on legacy saves |
+| QA-02 | 129 | Review combatScene.js combat math for off-by-one errors |
+| QA-03 | 129 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
+| QA-04 | 129 | Review navigation.js and game.js scene lifecycle guards, leaks |
+| QA-05 | 129 | Review raycaster.js 3D raycaster adapter |
+| QA-06 | 129 | Grep src/ for zero firebase references and zero stale version displays |
+| GAP-01 | 130 | Identify missing features across all systems |
+| GAP-02 | 130 | Identify incomplete systems that need completion |
+| GAP-03 | 130 | Identify unconnected components (features that don't integrate) |
+| GAP-04 | 130 | Identify pacing issues (too fast/slow progression, missing unlock gates) |
+| UI-01 | 131 | Update UI for loading overlay fix (500ms minimum display in game.js) |
+| UI-02 | 131 | Update UI for touch targets (≥48px on all interactive buttons) |
+| UI-03 | 131 | Update UI for reduced-motion support (all animation code paths check R.reducedMotion()) |
+| UI-04 | 131 | Ensure consistent press feedback across all buttons (0.97x scale, instant snap under reduced motion) |
+| UI-05 | 131 | Hide gameplay HUD stats (gold, level, XP, etc.) on title screen |
+| UI-06 | 131 | Standardize top HUD across all screens (consistent height, layout, alignment, typography) |
+| UI-07 | 131 | Center game frame on desktop viewports with balanced margins |
+| UI-08 | 131 | Review UI for all previous v18.0/v19.0/v20.0 updates not yet reflected in UI |
+| PACE-01 | 132 | Recommend correct development pace forward |
+| PACE-02 | 132 | Prioritize remaining work (quick wins vs. longer-term initiatives) |
+| PACE-03 | 132 | Document pace recommendation with specific action items |
+| QA-07 | 133 | verify_matrix.py --budget 6000 passes on all 3 profiles |
+| QA-08 | 133 | ?probe FPS probe measures ≥30fps on phone profile |
+| QA-09 | 133 | &selftest input-chain self-test captures without errors |
+| QA-10 | 133 | All 26 scenes boot and render with zero console errors across profiles |
+| QA-11 | 133 | Full game loop verified (controls, progression, win/loss states, console/runtime errors) |
+| QA-12 | 133 | Service worker precache activation verified on clean save fixture |
+| QA-13 | 134 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
+
+**Coverage:** 54 phases | 145 requirements mapped | All covered ✓
