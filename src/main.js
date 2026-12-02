@@ -93,6 +93,7 @@
   function bootGame() {
     if (G._booted) return;
     G._booted = true;
+    G._bootStart = performance.now();
     var bootProbe = /[?&]probe(?:&|$)/.test(location.search);
     var bootStarted = bootProbe && performance.now();
     // Fall back to the first registered scene if title itself failed to

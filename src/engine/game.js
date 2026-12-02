@@ -494,14 +494,19 @@ function gLoopFrame(time) {
   // and is never displaced by screen shake (shake transform was popped before this point).
   if (typeof UI !== 'undefined' && UI.HUD) UI.HUD().render(G.ctx);
   // First frame is on screen AND input is ready: dissolve the CSS boot splash
-  // (150ms), then drop the class entirely.
-  if (G.frameCount === 1 && Input._ready) {
-    const el = document.getElementById('game-container');
-    if (el && el.classList.contains('loading')) {
-      el.classList.add('out');
-      setTimeout(function() { el.classList.remove('loading', 'out'); }, 170);
+    // (150ms), then drop the class entirely. Enforce a minimum display time so
+    // the loading overlay is perceptible on fast/cached loads (LOAD-01).
+    if (G.frameCount === 1 && Input._ready) {
+      const el = document.getElementById('game-container');
+      if (el && el.classList.contains('loading')) {
+        el.classList.add('out');
+        var minBootMs = 500;
+        var bootStart = G._bootStart || 0;
+        var elapsed = bootStart ? performance.now() - bootStart : 0;
+        var delay = Math.max(0, minBootMs - elapsed);
+        setTimeout(function() { el.classList.remove('loading', 'out'); }, delay);
+      }
     }
-  }
   if (G._probe && time - G._fpsT >= 5000) {
     console.log('[Mythika] fps=' + Math.round((G.frameCount - G._fpsN) * 1000 / (time - G._fpsT)));
     G._fpsT = time;
