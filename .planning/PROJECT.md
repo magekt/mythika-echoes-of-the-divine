@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-01 — Milestone v18.0 started (QA & Ship)*
+*Last updated: 2026-12-01 — Milestone v19.0 started (QA & Ship Round 2)*
 
 ---
 
@@ -305,13 +305,14 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v18.0 QA & Ship
+## Current Milestone: v19.0 QA & Ship Round 2
 
-**Goal:** Review code for logic flaws, verify with browser-agent across the whole game, then ship the latest version to git and push to master.
+**Goal:** Review codebase for logic flaws, edge cases, and broken game states, fix issues found, verify full game loop via browser-agent (controls, progression, win/loss states, console/runtime errors), then stage, commit, and push changes to master.
 
 **Target features:**
 - Code logic review and flaw detection across all systems
-- Browser-agent verification across all 26 scenes and viewport sizes
+- Bug fixes for identified issues
+- Browser-agent full game loop verification (controls, progression, win/loss states, console/runtime errors)
 - Git ship and push to master
 
 ---
