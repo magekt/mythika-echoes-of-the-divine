@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-02 — Milestone v20.0 started (QA & Code Review)*
+*Last updated: 2026-12-02 — Milestone v21.0 started (UI & QA Polish)*
 
 ---
 
@@ -305,14 +305,14 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v20.0 QA & Code Review
+## Current Milestone: v21.0 UI & QA Polish
 
-**Goal:** Review all code, fill gaps in current systems, update UI for previous updates, and suggest the correct pace forward for the game.
+**Goal:** Review all code, fill gaps in current systems, update UI for previous updates (loading overlay visibility, HUD consistency across screens, centered viewport), and suggest the correct pace forward for the game.
 
 **Target features:**
 - Code review across all systems (save, combat, bond, navigation, game engine)
 - Gap analysis: identify missing features, incomplete systems, unconnected components
-- UI sync: update UI for all previous updates (loading overlay, touch targets, reduced motion)
+- UI sync: update UI for loading overlay visibility, touch targets, reduced motion, centered viewport, HUD consistency
 - Pace recommendation: recommend correct development pace forward
 - Git ship and push to master
 
