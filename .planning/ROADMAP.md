@@ -301,7 +301,7 @@
 | 119 - Browser Verification | v18.0 | 1/1 | Complete | 2026-12-01 |
 | 120 - Node Test Suite | v18.0 | 1/1 | Complete | 2026-12-01 |
 | 121 - UI Invariants | v18.0 | 1/1 | Complete | 2026-12-01 |
-| 122 - Ship & Push | v18.0 | 1/1 | Planned | — |
+| 122 - Ship & Push | v18.0 | 1/1 | Complete | 2026-12-01 |
 
 ## Requirement Traceability
 
