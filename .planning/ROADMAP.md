@@ -287,8 +287,8 @@
 
 - [x] Phase 118: Code Logic Review (Depends on: none) — QA-01–05: review save hydration, combat math, bond state mutations, navigation lifecycle guards; grep-clean Firebase + stale versions
 - [x] Phase 119: Browser Verification (Depends on: 118) — QA-06–10: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, SW precache activation
-- [x] Phase 120: Node Test Suite (Depends on: 118) — QA-11: node --test tests/*.test.js 763/0 pass
-- [x] Phase 121: UI Invariants (Depends on: 118) — QA-12: check_ui_invariants.sh clean
+- [x] Phase 120: Node Test Suite (Depends on: none) — QA-11: node --test tests/*.test.js 763/0 pass
+- [x] Phase 121: UI Invariants (Depends on: none) — QA-12: check_ui_invariants.sh clean
 - [x] Phase 122: Ship & Push (Depends on: 119, 120, 121) — SHIP-01–03: review diff, commit, push to origin master
 
 </details>
@@ -299,9 +299,9 @@
 - [ ] Phase 123: Code Logic Review (Depends on: none) — QA-01–05: review save.js, combatScene.js, bond.js, navigation.js, game.js; grep-clean Firebase + stale versions
 - [ ] Phase 124: Bug Fixes (Depends on: 123) — FIX-01–03: fix logic flaws, edge cases, broken game states; verify save compatibility
 - [ ] Phase 125: Browser Verification (Depends on: 124) — QA-06–QA-11: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
-- [ ] Phase 126: Node Test Suite (Depends on: 125) — QA-12: node --test tests/*.test.js 0 failures after fixes
-- [ ] Phase 127: UI Invariants (Depends on: 125) — QA-13: check_ui_invariants.sh clean
-- [ ] Phase 128: Ship & Push (Depends on: 126, 127) — SHIP-01–03: review diff, commit, push to origin master
+- [ ] Phase 126: Node Test Suite (Depends on: 124) — QA-12: node --test tests/*.test.js 0 failures after fixes
+- [ ] Phase 127: UI Invariants (Depends on: 124) — QA-13: check_ui_invariants.sh clean
+- [ ] Phase 128: Ship & Push (Depends on: 125, 126, 127) — SHIP-01–03: review diff, commit, push to origin master
 
 </details>
 
