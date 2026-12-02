@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "updated_at": "2026-10-23T15:04:17.369Z",
-    "source": "codemap.md files + AGENTS.md boundaries + restored src/ tree",
-    "version": 2
+    "updated_at": "2026-12-02T10:21:59.986Z",
+    "source": "codemap.md files + AGENTS.md boundaries + restored src/ tree + gsd-sdk intel.extract-exports",
+    "version": 4
   },
   "root": {
     "index.html": "sync entrypoint + script order + load tracker",
@@ -10,13 +10,131 @@
     "sw.js/manifest.json": "PWA offline shell",
     "styles/game.css": "boot splash/container only (Canvas-first)",
     "tools/": "verify_matrix.py, check_ui_invariants.sh, diag_click.py, combat_sim.js, layout_harness",
-    "tests/": "81 node --test files co-located by feature (bond/beast/living_zones/navigation/lifecycle/combat/matrix); browser matrices *_browser_matrix + final_acceptance",
+    "tests/": "node --test files co-located by feature (bond/beast/living_zones/navigation/lifecycle/combat/matrix); browser matrices *_browser_matrix + final_acceptance",
     "codemap.md": "root repository atlas"
   },
   "src/engine/": "globals + loop: game.js(G/loop/Fade/Notify/gScene), scene.js/lifecycle.js guards, navigation.js/routes seams, renderer.js/backgrounds.js Canvas, input.js/audio.js, diagnostics.js opt-in, deprecation.js removal log, auth.js/firebase-config bridge, viewport.js",
-  "src/data/": "declarative only: heroes/enemies/zones/map_layout/landmarks/perks/auras/items(HERO_GIFTS)/classes/cultivation/alchemy_recipes/spirit_beasts/quests/achievements/journeys/encounters/zone_variants(bondReq)/bonds/narrative_echoes/world_events/influence_rules; zones.js exports ZONES via module.exports",
-  "src/systems/": "authoritative rules mutating G.state: save(world truth+persistence), world_state(WorldState)/influence/landmarks/narrative_echoes/world_events/living_zones, progression/combat/duel/economy/zone_rewards, quest/achievements/journey/encounter(exactly-once), bond(BondSystem)/beastBond single authority, cultivation_sys/alchemy/farm loops, hints guidance, tour/gloss/zoneArt/enemyPortraits/combatFx",
-  "src/scenes/": "screens (enter/update/render/leave): title/characterCreate/welcome/authScene onboarding; ashram hub; travelMap/zoneExploration/map_helpers world; combatScene/tournament/trials fights; party/equipment/forge/cultivationScene/alchemyScene/punarjanma/spiritBeast/farm/fishing/bazaar/questLog/journeyScene/encounterScene/achievementsScene/settings/debug",
+  "src/data/": "declarative only: heroes/enemies/zones/map_layout/landmarks/perks/auras/items(HERO_GIFTS)/classes/cultivation/alchemy_recipes/spirit_beasts/quests/achievements/journeys/encounters/zone_variants(bondReq)/bonds/narrative_echoes/world_events/influence_rules; zones.js/map_layout.js/landmarks.js/zone_variants.js/bonds.js/world_events.js/influence_rules.js export via module.exports",
+  "src/systems/": "authoritative rules mutating G.state: save(world truth+persistence), world_state(WorldState)/influence(Influence)/landmarks/narrative_echoes/world_events/living_zones, progression/combat/duel/economy/zone_rewards, quest/achievements/journey/encounter(exactly-once), bond(BondSystem)/beastBond single authority, cultivation_sys/alchemy/farm loops, hints guidance, tour/gloss/zoneArt/enemyPortraits/combatFx",
+  "src/scenes/": "screens (enter/update/render/leave): title/characterCreate/welcome onboarding; ashram hub; travelMap/zoneExploration/map_helpers world; combatScene/tournament/trials fights; party/equipment/forge/cultivationScene/alchemyScene/punarjanma/spiritBeast/farm/fishing/bazaar/questLog/journeyScene/encounterScene/achievementsScene/settings/debug",
   "src/ui/": "reusable immediate-mode factories (render/update/click/contains): button/panel/progressBar/text/list/tabbar/modal/card/heroSurface(read-only VM)/feedback(mutation-free)",
-  "docs": "codemap.md (root + src/*/codemap.md) = subsystem boundaries; .planning/PROJECT.md = decisions/requirements; .planning/intel/ = this intelligence layer"
+  "docs": "codemap.md (root + src/*/codemap.md) = subsystem boundaries; .planning/PROJECT.md = decisions/requirements; .planning/intel/ = this intelligence layer",
+  "entries": {
+    "src/systems/bond.js": {
+      "role": "system",
+      "exports": [
+        "BondSystem"
+      ],
+      "authority": "single-authority affinity/bonds"
+    },
+    "src/systems/world_state.js": {
+      "role": "system",
+      "exports": [
+        "WorldState"
+      ],
+      "authority": "persistent world truth"
+    },
+    "src/systems/influence.js": {
+      "role": "system",
+      "exports": [
+        "Influence"
+      ],
+      "authority": "faction influence"
+    },
+    "src/systems/living_zones.js": {
+      "role": "system",
+      "exports": [
+        "LivingZones"
+      ],
+      "authority": "companion-gated zone variants"
+    },
+    "src/systems/world_events.js": {
+      "role": "system",
+      "exports": [
+        "WorldEvents"
+      ],
+      "authority": "deterministic timed world events"
+    },
+    "src/systems/landmarks.js": {
+      "role": "system",
+      "exports": [
+        "Landmarks"
+      ],
+      "authority": "landmark references"
+    },
+    "src/data/zones.js": {
+      "role": "data",
+      "exports": [
+        "ZONES"
+      ],
+      "authority": "zone definitions"
+    },
+    "src/data/map_layout.js": {
+      "role": "data",
+      "exports": [
+        "MapLayout"
+      ],
+      "authority": "map layout"
+    },
+    "src/data/landmarks.js": {
+      "role": "data",
+      "exports": [
+        "LANDMARKS"
+      ],
+      "authority": "landmark refs"
+    },
+    "src/data/zone_variants.js": {
+      "role": "data",
+      "exports": [
+        "ZONE_VARIANTS"
+      ],
+      "authority": "zone variants"
+    },
+    "src/data/bonds.js": {
+      "role": "data",
+      "exports": [
+        "BOND_EVENTS"
+      ],
+      "authority": "bond events"
+    },
+    "src/data/world_events.js": {
+      "role": "data",
+      "exports": [
+        "WORLD_EVENTS"
+      ],
+      "authority": "world events"
+    },
+    "src/data/influence_rules.js": {
+      "role": "data",
+      "exports": [
+        "INFLUENCE_RULES"
+      ],
+      "authority": "influence rules"
+    },
+    "src/main.js": {
+      "role": "boot",
+      "exports": [],
+      "authority": "scene registry + gInit"
+    },
+    "src/engine/game.js": {
+      "role": "engine",
+      "exports": [],
+      "authority": "G/loop/Fade/Notify/gScene"
+    },
+    "src/engine/navigation.js": {
+      "role": "engine",
+      "exports": [],
+      "authority": "canonical routes"
+    },
+    "src/ui/component.js": {
+      "role": "ui",
+      "exports": [],
+      "authority": "UI factory base"
+    },
+    "src/ui/feedback.js": {
+      "role": "ui",
+      "exports": [],
+      "authority": "toast/hint/badge library"
+    }
+  }
 }

@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "updated_at": "2026-10-23T15:04:15.627Z",
-    "source": "AGENTS.md + index.html + repo layout",
-    "version": 2
+    "updated_at": "2026-12-02T10:21:58.145Z",
+    "source": "index.html + src/ tree + AGENTS.md runtime contracts + gsd-sdk intel.extract-exports",
+    "version": 4
   },
   "runtime": {
-    "language": "vanilla ES6 (classic scripts, no modules/bundler)",
+    "language": "vanilla ES6 (classic scripts, no modules/bundler/backend)",
     "rendering": "immediate-mode HTML5 Canvas 2D, logical ~400x720, DPR-aware scaling",
     "audio": "Web Audio API (src/engine/audio.js)",
     "persistence": "localStorage first; Firebase auth/cloud-save optional, must not block offline",
@@ -23,7 +23,7 @@
       "boot(src/main.js)"
     ],
     "boot": "src/main.js registers scenes, guards missing globals, gInit starts rAF loop",
-    "loadTracker": "window.__mythikaLoadTracker counts 105 units across engine/data/systems/ui/scenes/boot groups"
+    "loadTracker": "window.__mythikaLoadTracker counts units across engine/data/systems/ui/scenes/boot groups"
   },
   "test_verify": {
     "serve": "python3 -m http.server 3000",
@@ -40,5 +40,47 @@
     "no framework/bundler/backend",
     "preserve global API + script order",
     "touch-first, R.reducedMotion(), R.colors/fonts/radius"
-  ]
+  ],
+  "export_findings": {
+    "src/systems/bond.js": [
+      "BondSystem"
+    ],
+    "src/systems/world_state.js": [
+      "WorldState"
+    ],
+    "src/systems/influence.js": [
+      "Influence"
+    ],
+    "src/systems/living_zones.js": [
+      "LivingZones"
+    ],
+    "src/systems/world_events.js": [
+      "WorldEvents"
+    ],
+    "src/systems/landmarks.js": [
+      "Landmarks"
+    ],
+    "src/data/zones.js": [
+      "ZONES"
+    ],
+    "src/data/map_layout.js": [
+      "MapLayout"
+    ],
+    "src/data/landmarks.js": [
+      "LANDMARKS"
+    ],
+    "src/data/zone_variants.js": [
+      "ZONE_VARIANTS"
+    ],
+    "src/data/bonds.js": [
+      "BOND_EVENTS"
+    ],
+    "src/data/world_events.js": [
+      "WORLD_EVENTS"
+    ],
+    "src/data/influence_rules.js": [
+      "INFLUENCE_RULES"
+    ],
+    "classic_scripts": "method 'none' (globals attached to window; no ES modules/CJS)"
+  }
 }

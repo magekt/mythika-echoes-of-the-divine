@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "updated_at": "2026-10-23T15:04:16.696Z",
+    "updated_at": "2026-12-02T10:21:59.367Z",
     "source": "index.html script order + AGENTS.md contracts + gsd-sdk intel.extract-exports",
-    "version": 2
+    "version": 4
   },
   "script_order": [
     "0: firebase module bridge (window.firebase* globals) + firebase-config.js + auth.js",
     "1 engine: viewport.js > game.js(G/Notify/Fade/loop) > lifecycle.js > scene.js > navigation.js > navigation_routes.js > diagnostics.js > scene-helpers.js > deprecation.js > input.js > audio.js > renderer.js > backgrounds.js",
-    "2 data (declarative, no logic): heroes, enemies, zones(ZONES), map_layout, landmarks, perks, auras, items, classes, cultivation, alchemy_recipes, spirit_beasts, quests, achievements, journeys, encounters, zone_variants, bonds, narrative_echoes, world_events (+ influence_rules.js data loaded in systems group)",
-    "3 systems (authoritative rules, mutate G.state): economy > zone_rewards > hints > progression > combat > duel > cultivation_sys > alchemy > world_state(WorldState) > narrative_echoes > world_events > influence_rules(data) > influence > landmarks > bond(BondSystem) > save > farm > quest > achievements > journey > tour > gloss > zoneArt > enemyPortraits > combatFx > encounter > living_zones",
+    "2 data (declarative, no logic): heroes, enemies, zones(ZONES), map_layout(MapLayout), landmarks(LANDMARKS), perks, auras, items, classes, cultivation, alchemy_recipes, spirit_beasts, quests, achievements, journeys, encounters, zone_variants(ZONE_VARIANTS), bonds(BOND_EVENTS), narrative_echoes, world_events(WORLD_EVENTS) (+ influence_rules.js data loaded in systems group)",
+    "3 systems (authoritative rules, mutate G.state): economy > zone_rewards > hints > progression > combat > duel > cultivation_sys > alchemy > world_state(WorldState) > narrative_echoes > world_events(WorldEvents) > influence_rules(data) > influence(Influence) > landmarks(Landmarks) > bond(BondSystem) > save > farm > quest > achievements > journey > tour > gloss > zoneArt > enemyPortraits > combatFx > encounter > living_zones(LivingZones)",
     "4 ui (presentation-only factories): component > button > panel > progressBar > text > list > tabbar > modal > card > heroSurface > feedback",
     "5 scenes (screens, enter/update/render/leave): title > characterCreate > ashram > map_helpers > travelMap > zoneExploration > combatScene > party > cultivationScene > alchemyScene > punarjanma > spiritBeast > forge > tournament > trials > bazaar > farm > fishing > settings > questLog > equipment > achievementsScene > debug > welcome > journeyScene > encounterScene",
     "6 boot: src/main.js (registerScene table, boot guards, gInit)"

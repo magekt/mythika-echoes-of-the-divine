@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "updated_at": "2026-10-23T15:04:16.188Z",
+    "updated_at": "2026-12-02T10:21:58.732Z",
     "source": "engine/systems/ui/data globals + gsd-sdk intel.extract-exports",
-    "version": 2
+    "version": 4
   },
   "engine": {
     "G": "global state (G.state, G.scenes, G.W/H, gScene/gInit/gLoop in game.js)",
@@ -27,15 +27,16 @@
     "JourneySystem/JourneyAccess": "journeys, getAvailableJourneys",
     "EncounterSystem/EncounterTrigger": "encounterAvailable, exactly-once ledger",
     "WorldState": "persistent world truth (influence/landmarks/echoes/events inputs); exported as module.exports WorldState (world_state.js)",
-    "Influence/INFLUENCE_RULES": "faction influence from influence_rules.js data",
-    "Landmarks/LandmarkDefs": "landmark refs within zones",
+    "Influence/INFLUENCE_RULES": "faction influence from influence_rules.js data; Influence exported via module.exports (influence.js)",
+    "Landmarks/LandmarkDefs": "landmark refs within zones; Landmarks exported via module.exports (landmarks.js)",
     "NarrativeEchoes": "environmental storytelling from encounter flags",
-    "WorldEvents": "local deterministic timed events",
-    "LivingZones": "companion-gated variants (bondReq), no new zone IDs",
+    "WorldEvents": "local deterministic timed events; WorldEvents exported via module.exports (world_events.js)",
+    "LivingZones": "companion-gated variants (bondReq), no new zone IDs; LivingZones exported via module.exports (living_zones.js)",
     "BondSystem": "single-authority affinity/arcs/combat bonuses/combos/gifts; exported as module.exports BondSystem (bond.js)",
     "BeastBond": "hearts, feed/train care, potency/passive, evolution assist (canEvolve/evolveBeast)",
     "AlchemySystem/CultivationSystem/FarmSystem": "recipes/rates/herbs gameplay loops",
-    "Hints": "locked/blocked guidance"
+    "Hints": "locked/blocked guidance",
+    "enemyAI/enemyPortraits/positioning/stealth/fogOfWar/mapGenerator/zoneArt/combatFx/tour/gloss": "combat/scene support systems"
   },
   "ui": {
     "UI": "factory namespace: Button/Panel/ProgressBar/Text/List/TabBar/Modal/Card/HeroSurface/Feedback",
@@ -47,22 +48,53 @@
     "HEROES/HERO_IDS/HERO_GIFTS",
     "ENEMIES/ENEMY_ABILITIES/ENEMY_PATTERNS",
     "ZONES/ZONE_ENEMIES/ZONE_VARIANTS (ZONES exported via module.exports in zones.js)",
-    "MAP_LAYOUT/LANDMARKS/ZONE_LANDMARKS",
+    "MAP_LAYOUT/LANDMARKS/ZONE_LANDMARKS (MapLayout via module.exports in map_layout.js)",
     "PERKS/AURAS/ITEMS/EQUIPMENT_POOL",
     "CLASSES/CULTIVATION_RATES/ALCHEMY_RECIPES/HERB_GROWTH",
     "SPIRIT_BEASTS/BEAST_EVOLUTIONS",
     "QUESTS/QUEST_CHAINS/ACHIEVEMENTS/JOURNEYS/ENCOUNTERS",
-    "BONDS/NARRATIVE_ECHOES/WORLD_EVENTS/REALMS"
+    "BONDS/NARRATIVE_ECHOES/WORLD_EVENTS/REALMS (BOND_EVENTS via bonds.js, WORLD_EVENTS via world_events.js)",
+    "INFLUENCE_RULES via module.exports (influence_rules.js)"
   ],
   "export_findings": {
-    "bond.js": [
+    "src/systems/bond.js": [
       "BondSystem"
     ],
-    "world_state.js": [
+    "src/systems/world_state.js": [
       "WorldState"
     ],
-    "zones.js": [
+    "src/systems/influence.js": [
+      "Influence"
+    ],
+    "src/systems/living_zones.js": [
+      "LivingZones"
+    ],
+    "src/systems/world_events.js": [
+      "WorldEvents"
+    ],
+    "src/systems/landmarks.js": [
+      "Landmarks"
+    ],
+    "src/data/zones.js": [
       "ZONES"
+    ],
+    "src/data/map_layout.js": [
+      "MapLayout"
+    ],
+    "src/data/landmarks.js": [
+      "LANDMARKS"
+    ],
+    "src/data/zone_variants.js": [
+      "ZONE_VARIANTS"
+    ],
+    "src/data/bonds.js": [
+      "BOND_EVENTS"
+    ],
+    "src/data/world_events.js": [
+      "WORLD_EVENTS"
+    ],
+    "src/data/influence_rules.js": [
+      "INFLUENCE_RULES"
     ],
     "classic_scripts": "method 'none' (globals attached to window; no ES modules/CJS)"
   }
