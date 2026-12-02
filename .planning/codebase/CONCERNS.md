@@ -1,61 +1,60 @@
-# Codebase Concerns
+# Concerns
 
-**Analysis Date:** 2026-10-15
+## Accepted Residual Evidence Debt (v2.0 / v3.0 / v4.0 / v14.0)
 
-## Critical Issues
+The following detailed walkthroughs are **deferred as accepted residual evidence debt**. All are contract-verified at Node level (test suite green, browser boot 3/3 clean, FPS probe 60fps, regression guards grep-clean); only real-browser button-clicking evidence is deferred because the Canvas game has no DOM targets for automated clicking.
 
-**Per-Frame Object Allocation:**
-- Issue: `R.spring` returns a step function that allocates a new `{ value, velocity }` object every frame, violating the "zero allocation" runtime goal.
-- Files: `src/engine/renderer.js`, `src/ui/button.js`, `src/ui/component.js`
-- Impact: Frequent GC pauses, degrading frame consistency in a high-refresh Canvas 2D game.
-- Fix approach: Mutate an existing state object instead of returning a new one.
+| Phase | REQ-IDs | Feature | Reason |
+|-------|---------|---------|--------|
+| 74 | WALK-01–08 | Affinity meter, Bond scenes, Combat log/Toast, Duo button, Feed/train taps, Aura lines, Variant tease, Gift picker walkthroughs | Canvas game — no DOM buttons for agent-browser; needs recruited-hero state + manual clicks |
+| 75 | PERF-02–05 | Dense-map, Reduced-motion on/off, Existing-worker cache activation, &selftest input-chain | Detailed perf walkthroughs need manual `?probe` run |
 
-**Spring Physics Bugs:**
-- Issue: Critical bugs identified in spring physics implementation (detailed in phase 50 review).
-- Files: `src/engine/renderer.js`
-- Impact: Visual glitches or unstable UI transitions.
-- Fix approach: Audit `R.spring` integration and state updates.
+## Manual Validation Deferred
 
-**Global Namespace Mutation:**
-- Issue: Heavy reliance on `globalThis.UI` and other global objects creates risks of name collisions and unpredictable state mutation.
-- Files: `src/ui/component.js`, `src/ui/button.js`, `src/ui/panel.js`, `src/ui/modal.js`
-- Impact: High coupling and difficulty in isolating components for testing.
-- Fix approach: Transition to a module-based system or a formal Registry pattern.
+| Phase | REQ-IDs | Feature | Reason |
+|-------|---------|---------|--------|
+| 125 | QA-08 | &selftest input-chain self-test | verify_matrix.py doesn't support `&selftest` URL param; manual Chrome run needed |
+| 125 | QA-09 | Full 26-scene navigation | verify_matrix.py only verifies boot; per-scene navigation needs manual browser testing |
+| 125 | QA-10 | Full game loop (controls, progression, win/loss states) | Requires manual browser interaction through full game loop |
+| 125 | QA-11 | Service worker precache activation | Requires browser with service worker support; sw.js tests pass in Node |
 
-## Warning Issues
+## Technical Debt
 
-**Reduced Motion Inconsistencies:**
-- Issue: Mixed implementation of `R.reducedMotion()`. Some components snap instantly, others may ignore it or handle it inconsistently.
-- Files: `src/ui/component.js`, `src/ui/modal.js`, `src/ui/button.js`
-- Impact: Poor accessibility for users with motion sensitivities.
-- Fix approach: Centralize motion handling in `UI.Component` base.
+### Code Duplication
 
-**Save Data Reliability:**
-- Issue: `SaveSystem.save` uses `JSON.parse(JSON.stringify(G.state))` for deep cloning, which is slow and fails on non-JSON compatible types.
-- Files: `src/systems/save.js`
-- Impact: Potential for save corruption or performance hits during auto-save.
-- Fix approach: Implement a dedicated `serialize()` method for state.
+- Multiple systems implement similar null-safety and prototype pollution guards (`__proto__`, `constructor`, `prototype` checks)
+- Multiple systems implement similar clamp/normalize patterns for affinity, XP, and numeric fields
+- `G.state` is accessed directly from many systems without a single accessor layer
 
-**Input Validation:**
-- Issue: `SaveSystem.hydrate` performs basic key filtering but lacks deep schema validation for hydrated data.
-- Files: `src/systems/save.js`
-- Impact: Corrupt or malicious save files could crash the engine.
-- Fix approach: Implement a strict schema validator for state hydration.
+### Save System
 
-## Info Issues
+- `validateSave()` is permissive (only checks state is an object); `migrate()` does the heavy healing
+- Multiple systems have their own fallback normalization when `BondSystem`/`BeastBond`/`WorldState` are undefined
+- No schema versioning beyond `saveVersion: 1`; v1→v2 migration is reserved but empty
 
-**Technical Debt (TODOs):**
-- Issue: Unfinished feature: "show item details".
-- Files: `src/scenes/zoneExploration.js`
-- Impact: Minor feature gap.
-- Fix approach: Implement item detail view in UI.
+### Architecture
 
-**Maintainability (Large Files):**
-- Issue: Several files exceed 1000 lines (e.g., `src/systems/bond.js`, `src/scenes/combatScene.js`), increasing cognitive load.
-- Files: `src/systems/bond.js`, `src/scenes/combatScene.js`, `src/engine/renderer.js`
-- Impact: Slower developer velocity.
-- Fix approach: Decompose large systems into smaller, focused modules.
+- **Global namespace pollution** — All systems share `G.state`; no module boundaries or encapsulation
+- **Script order contract** — `index.html` script order is a runtime contract; adding/removing scripts requires careful ordering
+- **No ES modules** — Cannot tree-shake or code-split; all 110 scripts load on every boot
+- **Canvas 2D only** — No WebGL; 3D is simulated via TinyRayCaster DDA raycaster rendering to Canvas 2D
 
----
+### Performance
 
-*Concerns audit: 2026-10-15*
+- **110 script files** loaded synchronously on boot — network/cache waits contribute to boot time
+- **Probe instrumentation** — `__mythikaLoadTracker` and `__mythikaProbeGroup` add overhead to every script load
+- **Zero per-frame allocation** — Strict constraint limits flexibility in animation and FX code
+
+### Browser Compatibility
+
+- **Canvas 2D only** — No WebGL fallback; 3D raycaster is CPU-bound DDA algorithm
+- **DPR-aware scaling** — Viewport sizing must handle `visualViewport`, `devicePixelRatio`, and safe-area insets
+- **Reduced motion** — All animation code paths must check `R.reducedMotion()`; instant snap path required
+
+## Known Limitations
+
+- **No new zones** — v16.0 adds 3D raycasting tech stack but no new gameplay zones; zone count is capped
+- **No new element types** — Existing element system is fixed; adding new elements requires changes to multiple systems
+- **No Firebase** — Fully removed in v13.0; `localStorage`/`PWA` is the sole persistence; no cloud sync
+- **No multiplayer** — Single-player only; no networking or server authority
+- **No ES modules** — All scripts are classic global-script; cannot use `import`/`export`

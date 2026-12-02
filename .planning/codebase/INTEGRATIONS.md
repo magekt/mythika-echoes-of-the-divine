@@ -1,54 +1,69 @@
-# External Integrations
+# Integrations
 
-**Analysis Date:** 2026-10-15
+## Internal Integration Points
 
-## APIs & External Services
+All integration happens through shared global namespaces and direct function calls — no event bus, no dependency injection, no module system.
 
-**Firebase (Google) — critical but optional**
-- Auth (Email/password, Google OAuth, Phone/SMS)
-  - SDK: `firebase-auth.js` (CDN, version 12.18.0)
-  - Wired in: `index.html` imports Firebase modules via `https://www.gstatic.com/firebasejs/12.18.0/*`
-  - Runtime objects exposed globally for classic scripts: `window.firebaseAuth`, `window.firebaseApp`, `window.firebaseSignOut`, etc.
-  - Implementation: `src/engine/auth.js` (`Auth` object) + cloud hooks (`Auth.loadAfterAuth`)
-- Firestore (cloud save sync) — optional
-  - SDK: `firebase-firestore.js` (CDN, version 12.18.0)
-  - Wired in: `index.html` imports Firestore modules; initialized in `Auth.init()`
-  - Config: `src/engine/firebase-config.js` (gitignored) provides `window.FIREBASE_CONFIG` + `SAVE_COLLECTION`
-  - Storage layout: collection `game_saves/{uid}`
-  - Implementation touchpoints: `src/engine/auth.js` + `src/systems/save.js`
-  - Default behavior: localStorage-first; cloud sync occurs after auth events
+### Scene Lifecycle Integration
 
-## Data Storage
+Every scene implements four lifecycle hooks:
 
-**Local (primary)**
-- `localStorage` key: `mythika_save`
-- Implementation: `src/systems/save.js` (`SaveSystem.save`, `SaveSystem.hydrate`, migration, export/import)
+- **`enter(options)`** — Called when the scene becomes active; builds UI, initializes state
+- **`update(dt)`** — Called each frame (~60fps) via `gLoopFrame` in `game.js`
+- **`render(ctx)`** — Called each frame to draw to the Canvas 2D context
+- **`leave()`** — Called when transitioning away; cleans up listeners, timers, etc.
 
-**Cloud (optional)**
-- Firestore documents store `{ state, version, timestamp }`
-- Conflict handling (observed): `Object.assign` merge on load (`Auth.loadAfterAuth`)
+Scenes are registered in `src/main.js` and started via `gScene`/`Fade` transitions. The `Fade` overlay handles cross-scene transitions with async guards.
 
-## Authentication & Identity
-- Provider: Firebase Auth
-- Session model: `onAuthStateChanged` listener inside `src/engine/auth.js`
-- Sign-in surfaces: `src/scenes/authScene.js` (auth UI/flow)
-- No custom JWT/auth server detected
+### Game Loop Integration
 
-## Monitoring & Observability
-- Error handling: console + in-game toasts from `src/engine/game.js`
-- No external error tracking (no Sentry/Datadog/etc.) detected
+`src/engine/game.js` owns the single rAF loop (`gLoopFrame`):
 
-## CI/CD & Deployment
-- No repository CI config detected in code examined
-- Deployment assumes static host + HTTPS
+1. `Notify.update(dt)` — toast lifecycle
+2. `UI.Feedback.updateToasts(dt)` — feedback toasts
+3. `R.updateEffects/Projectiles/LevelUp/ClickFx(dt)` — FX updates
+4. `Fade.update(dt)` — transition overlay
+5. `UI.Modal.updateButtons()` — modal button spring physics
+6. `FarmSystem.tick()` / `WorldEvents.tick()` — idle systems
+7. `G.currentScene.update(dt)` — active scene logic
+8. Clear canvas, apply shake transform, draw background, render 3D (raycaster), render scene, render projectiles/effects/clickFX/enlightenment
+9. `Fade.render(ctx)` / `Notify.render(ctx)` / `UI.Feedback.renderToasts(ctx)` / `UI.HUD().render(ctx)` — HUD rendered last, on top of all FX, never displaced by shake
 
-## Webhooks & Callbacks
-- None detected (no inbound webhooks)
+### Save System Integration
 
-## Integration Health Notes
-- `src/engine/firebase-config.js` contains real values and is explicitly not committed (generated during verification/deployment)
-- `sw.js` caches Firebase config/auth scripts (precache includes `src/engine/firebase-config.js`)
+`SaveSystem` (in `src/systems/save.js`) is the canonical persistence layer:
 
----
+- `save()` — snapshots `G.state`, prunes diagnostics, compacts, writes to `localStorage`
+- `hydrate(state)` — validates, merges into default state, runs migrations
+- `migrate()` — version-aware chain: inventory/gear healing, numeric field clamping, affinity/beastBond normalization, linger/combo/gift flag healing, camera defaults
+- `validateSave(state)` — basic object validation
+- `load()` — reads localStorage, hydrates, runs idle catch-up (farm, cultivation, prana)
+- `backupSave()` / `restoreFromBackup()` — `.bak` key with validation fallback
 
-*Integration audit: 2026-10-15*
+All reward, influence, quest, achievement, and event routing goes through canonical APIs; SaveSystem never overwrites existing inventory, party, or world branches during hydration.
+
+### Cross-System Communication
+
+Systems mutate `G.state` directly. There is no message bus or pub/sub. Integration happens through:
+
+1. **Shared state:** `G.state` fields read/written by multiple systems (e.g., `G.state.affinity` read by `BondSystem`, `combatScene`, `settings`)
+2. **Direct function calls:** Systems call each other's exported functions (e.g., `Combat.applyBondPassives()` reads `BondSystem.passiveFor()`)
+3. **Canonical APIs:** Economy, BondSystem, Progression, SaveSystem own their domains; scenes and other systems route mutations through them
+4. **Exactly-once behavior:** Bond flags, combo flags, gift flags use exactly-once write patterns to prevent double-application
+
+### 3D / Raycaster Integration (v16.0–v17.0)
+
+- `src/engine/tinyraycaster.js` — single-file DDA raycaster library (no npm, no ES modules)
+- `src/engine/raycaster.js` — adapter wrapping TinyRayCaster API; game calls adapter, not TinyRayCaster directly
+- Renders to existing Canvas 2D context (no WebGL, no new canvas element)
+- `src/engine/game.js` rAF loop calls raycaster render each frame (3D renders before 2D UI)
+- `G.state.camera` (x, y, angle, fov) persisted in save state via `SaveSystem.migrate()`
+- `R.reducedMotion()` skips 3D rendering (instant 2D fallback)
+
+### Probe / Diagnostics Integration
+
+- `?probe` query param enables boot-total profiling and FPS measurement
+- `&selftest` query param runs input-chain self-test (synthetic taps through real pipeline)
+- `__mythikaLoadTracker` tracks script group loading progress in the loading overlay
+- `__mythikaProbeGroup()` measures script group evaluation time
+- `__mythikaProbeScriptResources()` reports network/cache timing for script resources

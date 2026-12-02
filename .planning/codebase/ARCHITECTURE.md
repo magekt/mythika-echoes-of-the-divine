@@ -1,162 +1,72 @@
 # Architecture
 
-**Analysis Date:** 2026-10-15
+## High-Level Design
 
-## System Overview
+Mythika is an **immediate-mode Canvas 2D game** with a single-rAF-loop architecture. There is no framework, no bundler, no ES modules, and no dependency injection. All scripts load synchronously in dependency order via classic `<script>` tags in `index.html`, and share a global namespace.
 
-Immediate-mode Canvas 2D game driven by a single global game state (`G`) and a scene manager (`G.scenes` + `G.currentScene`). Rendering is frame-based (rAF loop) and UI is drawn directly to the canvas.
+## Core Loop
 
 ```
-[Entrypoint + boot] -> [Game loop + state] -> [Active Scene] -> [Render/UI + input handling]
-                                     \-> [Systems] update/mutate `G.state`
-                                     \-> [Fade/Navigation] manage scene transitions
-                                     \-> [Data] declarative gameplay content used by systems/scenes
+gLoop (requestAnimationFrame)
+  └─ gLoopFrame(dt)
+       ├─ Notify.update / UI.Feedback / R.update* (FX updates)
+       ├─ Fade.update (transition overlay)
+       ├─ FarmSystem.tick / WorldEvents.tick (idle systems)
+       ├─ G.currentScene.update(dt) (active scene logic)
+       ├─ Clear canvas + apply shake transform
+       ├─ drawBackground()
+       ├─ Rasterizer.render() (3D, before 2D UI)
+       ├─ G.currentScene.render(ctx) (scene rendering)
+       ├─ R.renderProjectiles / R.renderEffects / R.renderClickFx
+       ├─ Fade.render / Notify.render / UI.Feedback.renderToasts
+       └─ UI.HUD().render(ctx)  ← always last, never displaced by shake
 ```
 
-## Component Responsibilities
+## Scene Architecture
 
-| Component | Responsibility | File |
-|---|---|---|
-| `G` | Global state container + boot/runtime flags | `src/engine/game.js` |
-| `gInit` / rAF loop | Canvas sizing, input/audio init, per-frame update/render | `src/engine/game.js` |
-| `gScene` | Transition helper (delegates to `Fade` + scene enter/leave) | `src/engine/game.js` and `src/engine/navigation.js` / `src/engine/lifecycle.js` (as applicable) |
-| `Scene` | Scene factory + lifecycle hooks wrapper | `src/engine/scene.js` |
-| `Fade` | Scene transition alpha tween + pending scene swap | `src/engine/game.js` |
-| Scenes | Screen logic: `enter/update/render/leave`, input + UI composition | `src/scenes/*.js` (e.g. `src/scenes/ashram.js`) |
-| Systems | Rule engines that compute/advance gameplay and mutate `G.state` | `src/systems/*.js` |
-| UI primitives | Immediate-mode widgets drawn to canvas and updated from state | `src/ui/*.js` |
-| Data definitions | Declarative tables used by systems (heroes, quests, encounters, etc.) | `src/data/*.js` |
+Each scene implements `enter`, `update`, `render`, and `leave`. Scenes are registered in `src/main.js` and transitioned through `gScene()` / `Fade.toScene()`. The `Fade` system handles async cross-scene transitions with a veil overlay.
 
-## Pattern Overview
+## Layering (Bottom to Top)
 
-**Overall:** Scene-based immediate-mode canvas app.
+1. **Background** — Canvas fill or gradient (zone-specific colors)
+2. **3D Layer** — Raycaster-rendered walls/floor/ceiling (before 2D UI, skippable under reduced motion)
+3. **Scene Content** — Active scene's entities, UI, enemies, particles
+4. **Projectiles / Effects / ClickFX** — Transient visual elements
+5. **Fade** — Scene transition overlay
+6. **Notifications / Feedback Toasts** — Ephemeral messages
+7. **HUD** — Health, mana, status, currency (rendered last, on top of everything, never displaced by shake)
 
-**Key characteristics:**
-- Canvas 2D immediate rendering per frame (no DOM UI for gameplay screens)
-- Scene lifecycle contract: `enter(options)`, `update(dt)`, `render(ctx)`, `leave()`
-- Global API surfaces scene/system interaction: `G`, `R`, `UI`, `Scene`, `Input`, `Audio`, `Notify`, `Fade`, `Combat`, `Progression`, `SaveSystem`
-- Central transition: `Fade.toScene(name, enterOptions)` swaps scenes safely
+## Key Design Constraints
 
-## Layers
+- **Zero per-frame allocation** — Spring state, clickFX, and other per-frame objects are pre-allocated; no `new` in the rAF loop
+- **R.reducedMotion() gating** — All animation code paths check `R.reducedMotion()` before animating; instant snap path under reduced motion
+- **Save compatibility** — All systems must preserve save-compatible state; `SaveSystem.migrate()` heals legacy/malformed/hostile-key state
+- **No new zones / element types** — v16.0 adds new tech stack (3D raycasting) but no new gameplay zones
+- **No Firebase** — Fully removed in v13.0; `localStorage`/`PWA` is the sole persistence
 
-### Engine runtime (`src/engine/*`)
-- Purpose: own loop, transitions, global surfaces, input/audio/render orchestration.
-- Location: `src/engine/`
-- Depends on: canvas element + scripts loaded in `index.html` order.
-- Used by: scenes and systems.
+## Global Namespace Conventions
 
-### Scene layer (`src/scenes/*`)
-- Purpose: compose UI and drive user interaction; call into navigation/systems.
-- Location: `src/scenes/`
-- Depends on: engine globals (`G`, `R`, `UI`, `Scene`, `Input`, `Fade`, `Notify`) and shared scene helpers.
-- Used by: navigation/boot when changing `G.currentScene`.
+| Global | Owner File | Responsibility |
+|--------|-----------|----------------|
+| `G` | `src/engine/game.js` | Game state, rAF loop, `gScene`, `Fade`, error recovery, timing |
+| `R` | `src/engine/renderer.js` | Renderer — colors, fonts, radius, primitives, animations |
+| `UI` | `src/ui/` | Immediate-mode UI component factories |
+| `Scene` | `src/engine/scene.js` | Scene management helpers |
+| `Input` | `src/engine/input.js` | Input handling |
+| `Audio` | `src/engine/audio.js` | Audio playback |
+| `Notify` | `src/engine/game.js` | Toast/notification system |
+| `Fade` | `src/engine/game.js` | Scene transition fade overlay |
+| `Combat` | `src/systems/combat.js` | Combat logic |
+| `Progression` | `src/systems/progression.js` | Progression/XP systems |
+| `SaveSystem` | `src/systems/save.js` | Save/load persistence |
 
-### Systems layer (`src/systems/*`)
-- Purpose: authoritative gameplay rules; mutates `G.state` (e.g. world progression, quests, combat state, persistence).
-- Location: `src/systems/`
-- Depends on: declarative data (`src/data/*`) and/or helper globals.
-- Used by: scenes and sometimes other systems.
+## Script Loading Contract
 
-### UI layer (`src/ui/*`)
-- Purpose: reusable immediate-mode widgets and drawing helpers used by scenes.
-- Location: `src/ui/`
-- Depends on: renderer globals (`R`) and canvas context.
-- Used by: scenes.
+`index.html` loads scripts in dependency order. Script order is a **runtime contract** — do not casually add `defer`, `async`, modules, or reorder files. Groups:
 
-### Data layer (`src/data/*`)
-- Purpose: declarative content tables (maps, zones, quests, items, encounters, etc.).
-- Location: `src/data/`
-- Depends on: none; loaded for global consumption.
-- Used by: systems and some scenes.
-
-## Data Flow
-
-### Primary request/update path (per frame)
-1. rAF loop calls engine update (in `src/engine/game.js`) using `G.currentScene`.
-2. Scene `update(dt)` handles `Input` state and may call system functions that mutate `G.state`.
-3. Scene `render(ctx)` draws the current screen using `UI` components and renderer helpers (`R`).
-4. Engine applies overlays: `Notify.render(ctx)` and optionally `Fade.render(ctx)`.
-
-### State transitions
-- Scenes navigate by calling `Scene.navigate(target, opts)` (or via navigation helpers).
-- `Scene.navigate` uses `gScene(known, fade, enterOptions)`.
-- `Fade.toScene(name, enterOptions)` sets `Fade.pendingScene` and animates alpha.
-- When alpha reaches target, engine swaps:
-  - `G.currentScene = G.scenes[name]`
-  - `G.state.scene = name`
-  - calls prior scene `leave()` then new scene `enter(options)`
-  - clears interaction state via `Input.clear()` and `UI.Modal.clearAll()`.
-
-### Persistence / hydration path
-- `SaveSystem.save()` snapshots `G.state` into `localStorage`.
-- `SaveSystem.hydrate(state)` creates defaults (`G.createDefaultState()`) then merges/hydrates persisted keys and runs `SaveSystem.migrate()`.
-
-## Key Abstractions
-
-### Scene objects (`Scene.create`)
-- Purpose: standardize scene lifecycle and data holder (`scene.data`).
-- Examples:
-  - `src/engine/scene.js`
-  - `src/scenes/ashram.js`
-
-### Global state (`G.state`)
-- Purpose: single source of truth for gameplay and UI-driving state.
-- Primary definition: `createDefaultGameState()` in `src/engine/game.js`.
-
-### Navigation registry (`Navigation`)
-- Purpose: route IDs map to scene names plus context/command schemas.
-- Files: `src/engine/navigation.js`, `src/engine/navigation_routes.js`.
-
-### World/System APIs
-- Purpose: rule engines like `QuestSystem`, `JourneySystem`, `Combat`.
-- Examples:
-  - `src/systems/quest.js` (`QuestSystem.init`, `getQuests`, `getAvailableQuests`)
-  - `src/systems/journey.js` (`JourneySystem.getProgress`, `enter` access checks)
-  - `src/systems/save.js` (`SaveSystem.save/hydrate/migrate`)
-
-## Dependency Relationships (major modules)
-
-- `src/main.js`
-  - Depends on scenes being loaded (`titleScene`, `ashramScene`, etc.).
-  - Registers scene objects into `G.scenes` via `registerScene`.
-- `src/engine/game.js`
-  - Owns `G` runtime surfaces; depends on renderer (`src/engine/renderer.js`), `Scene` (`src/engine/scene.js`), `Input` (`src/engine/input.js`), and `UI`/`Audio` globals.
-  - Provides `Fade` scene switching used by scene navigation.
-- `src/engine/navigation.js` + `src/engine/navigation_routes.js`
-  - Depends on scene names/route contracts.
-  - Used by scenes (or via legacy scene navigation) to enforce explicit context/command contracts.
-- `src/scenes/*.js`
-  - Depend on `Scene.create`, engine global APIs (`G`, `R`, `Input`, `UI`, `Fade`, `Notify`).
-  - Call systems (`QuestSystem`, `Combat`, `SaveSystem`, etc.) to mutate `G.state`.
-- `src/systems/*.js`
-  - Depend on declarative tables from `src/data/*.js`.
-  - Mutate `G.state`.
-- `src/ui/*.js`
-  - Depend on renderer helpers (`R`) for consistent drawing and on `UI` container module.
-  - Export immediate-mode component builders used by scenes.
-- `src/data/*.js`
-  - Pure data globals consumed by systems.
-
-## Architectural Constraints
-
-- **Threading:** single-threaded JS; rAF loop drives updates/renders.
-- **Global state:** module-level globals used intentionally (e.g. `G`, `R`, `UI`, `Scene`, `Input`, `Fade`, `Notify`).
-- **Circular imports:** Not applicable via ES modules; scripts share globals and rely on `index.html` synchronous load order.
-- **Script order dependency:** engine must load before scenes; data before systems/scenes depending on usage.
-
-## Error Handling
-
-- Boot guards exist in `src/main.js`:
-  - missing required surfaces prevent boot via `failBoot()`.
-  - scene registration uses `try/catch` per scene.
-- Scene enter is wrapped so `enter()` exceptions don’t prevent boot.
-
-## Cross-Cutting Concerns
-
-- Logging: `console.error/warn` used during boot + scene enter failures.
-- Validation: `main.js` validates required globals once before boot loop.
-- Scene scoping: `Notify.clearScene()` supports dropping regular toasts on scene changes (keeps achievement banners separate).
-
----
-
-*Architecture analysis: 2026-10-15*
+1. **Engine (16 files):** viewport, tinyraycaster, raycaster, game, lifecycle, scene, navigation, navigation_routes, diagnostics, scene-helpers, deprecation, input, audio, renderer, backgrounds
+2. **Data (21 files):** heroes, enemies, zones, map_layout, landmarks, perks, auras, items, classes, cultivation, alchemy_recipes, spirit_beasts, quests, achievements, journeys, encounters, zone_variants, bonds, narrative_echoes, world_events
+3. **Systems (31 files):** economy, zone_rewards, hints, progression, combat, duel, cultivation_sys, alchemy, world_state, narrative_echoes, world_events, influence_rules, influence, landmarks, bond, save, farm, quest, achievements, journey, tour, gloss, zoneArt, enemyPortraits, combatFx, encounter, living_zones, fogOfWar, stealth, positioning, enemyAI, mapGenerator
+4. **UI (14 files):** component, button, panel, progressBar, text, list, tabbar, modal, card, heroSurface, feedback
+5. **Scenes (27 files):** title, characterCreate, ashram, map_helpers, travelMap, zoneExploration, combatScene, party, cultivationScene, alchemyScene, punarjanma, spiritBeast, forge, tournament, trials, bazaar, farm, fishing, settings, questLog, equipment, achievementsScene, debug, welcome, journeyScene, encounterScene
+6. **Boot (1 file):** main.js — registers scenes and starts boot

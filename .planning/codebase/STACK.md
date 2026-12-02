@@ -1,68 +1,40 @@
-# Technology Stack
+# Stack
 
-**Analysis Date:** 2026-10-15
+## Runtime & Language
 
-## Languages
+- **Language:** Vanilla JavaScript (ES6+), no TypeScript, no build step, no bundler
+- **Renderer:** HTML5 Canvas 2D (immediate mode), logical coordinates ~400×720 with DPR-aware scaling
+- **Audio:** Web Audio API
+- **Persistence:** `localStorage` (canonical), service worker for PWA caching
+- **Styling:** CSS (`styles/game.css`)
+- **Package manager:** None — no `package.json`, no npm dependencies, no `node_modules`
 
-**Primary:**
-- JavaScript (ES2020+; classic scripts + one `<script type="module">`) — `index.html`, `src/**`
-- HTML5 — `index.html`, PWA manifest wiring via `manifest.json`
-- CSS3 — `styles/game.css`
+## Script Loading
 
-**Secondary:**
-- None detected (no TypeScript)
+- **Pattern:** Classic synchronous `<script src>` tags in `index.html`
+- **Contract:** Script order and global namespace conventions are runtime contracts
+- **No modules:** No `defer`, `async`, `type="module"`, or ES module reordering
+- **Boot sequence:** Engine → Data → Systems → UI → Scenes → Boot (main.js), each group tracked by `__mythikaLoadTracker`
+- **Probe instrumentation:** `__mythikaProbeGroup()` and `__mythikaProbeScriptResources()` for `?probe` query-param performance readings
 
-## Runtime
+## Global Namespace
 
-**Environment:**
-- Browser runtime using Canvas 2D with `requestAnimationFrame` (game loop)
-- Classic global API surface (`G`, `R`, `UI`, `Scene`, `Input`, `Fade`, etc.)
+A single implicit global namespace is shared across all scripts:
 
-**Package Manager:**
-- None (no `package.json`, no lockfile). Static files loaded directly.
+| Global | Purpose |
+|--------|---------|
+| `G` | Game state, rAF loop, `gScene`, `Fade`, error recovery, timing (owned by `src/engine/game.js`) |
+| `R` | Renderer — colors, fonts, radius, primitives, animations (owned by `src/engine/renderer.js`) |
+| `UI` | Immediate-mode UI components (button, panel, modal, etc.) |
+| `Scene` | Scene management helpers |
+| `Input` | Input handling |
+| `Audio` | Audio playback |
+| `Notify` | Toast/notification system |
+| `Fade` | Scene transition fade overlay |
+| `Combat` | Combat logic |
+| `Progression` | Progression/XP systems |
+| `SaveSystem` | Save/load persistence |
 
-## Frameworks
+## Third-Party Dependencies
 
-**Core:**
-- None (vanilla JavaScript)
-- Custom scene/systems framework in `src/engine/*`, `src/scenes/*`, `src/systems/*`, `src/ui/*`
-
-**Testing:**
-- Node.js built-in test runner: `node --test` for `tests/*.test.js`
-
-**Build/Dev:**
-- No bundler/dev server
-- Local server for testing: `python3 -m http.server 3000`
-- Service worker / PWA: `sw.js`, `manifest.json`
-
-## Key Dependencies
-
-**Critical (optional, via CDN in `index.html`):**
-- Firebase JS SDK 12.18.0 (Auth + Firestore)
-
-**Infrastructure:**
-- Service Worker caching: `sw.js` (cache-first)
-- Web APIs: localStorage, Service Worker, Canvas 2D
-
-## Configuration
-
-**Environment (client-side only):**
-- Firebase config injected by `<script src="src/engine/firebase-config.js">` in `index.html`
-- Firebase initialization uses `window.FIREBASE_CONFIG` → `initializeApp(window.FIREBASE_CONFIG)`
-
-**Build config files:**
-- None detected for bundling/transpilation (static deploy)
-
-## Platform Requirements
-
-**Development:**
-- Modern browser with ES2020+, Service Worker, Canvas 2D, localStorage
-- Python 3 (local server) + Node (tests)
-
-**Production:**
-- HTTPS required for Service Worker + Firebase Auth
-- Static hosting (Firebase Hosting or any static host)
-
----
-
-*Stack analysis: 2026-10-15*
+None. Zero npm packages, zero CDN scripts, zero external libraries. The entire game is self-contained in `src/`.

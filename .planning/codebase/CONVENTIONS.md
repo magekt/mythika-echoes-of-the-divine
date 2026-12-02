@@ -1,102 +1,81 @@
-# Coding Conventions
+# Conventions
 
-**Analysis Date:** 2026-10-15
+## Coding Style
 
-## Naming Patterns
+- **Vanilla JavaScript (ES6+)** — no TypeScript, no build step, no bundler, no package manager
+- **Classic `<script>` tags** — synchronous, dependency-ordered loading in `index.html`
+- **No ES modules** — no `import`/`export`, no `type="module"`
+- **No frameworks** — no React, Vue, etc.; pure DOM/Canvas + custom systems
+- **Global namespace** — shared globals (`G`, `R`, `UI`, `Scene`, `Input`, `Audio`, `Notify`, `Fade`, `Combat`, `Progression`, `SaveSystem`) are runtime contracts
 
-### Global singletons / namespaces
-- `G` — global game state + canvas metrics, used across engine/systems/scenes.
-- `R` — render/design tokens + drawing helpers (colors, fonts, radii, easings, primitives).
-- `UI` — UI component factory namespace (`UI.Component`, `UI.Button`, etc.).
-- `Scene` — scene factory/registry helpers.
-- `Input` — pointer/tap input pipeline (`Input.peekTap()`, `Input.getTap()`).
-- `Fade` — scene transition helper.
-- `Notify` — toast/achievement notification manager (`src/engine/game.js`).
-- Systems follow `const SomeSystem = { ... }` pattern under `src/systems/*.js`.
+## Naming & Organization
 
-### Scene modules
-- Each scene is a dedicated file in `src/scenes/` exporting via global scene registration (scene table in `src/main.js`).
-- Scene files are named with mixed styles in repo (`title.js`, `travelMap.js`, `characterCreate.js`). Don’t rename casually; follow existing filenames.
+- **`G`** — Game state and engine (in `src/engine/game.js`)
+- **`R`** — Renderer utilities (in `src/engine/renderer.js`)
+- **`UI`** — UI component factories (in `src/ui/`)
+- **`Scene`** — Scene management helpers (in `src/engine/scene.js`)
+- File names are lowercase with no separators (e.g., `combatScene.js`, `zoneExploration.js`)
+- Directory names are lowercase: `src/engine/`, `src/systems/`, `src/scenes/`, `src/ui/`, `src/data/`
 
-### Systems
-- Pattern: `const SystemName = {}` with methods on the object.
-- Methods mutate `G.state.*` directly unless explicitly documented as battle/scene-scoped.
-- Helpers use `_` prefix for private-ish functions (`WorldState._cloneData`, `Combat._bondInterceptPctFor`).
+## UI Component Conventions
 
-## File Organization Patterns
+UI factories return an object with `render`, `update`, `click`, and `contains` methods:
 
-- Engine core: `src/engine/*.js`
-  - `game.js` owns global loop + scene transitions + `G`/`Fade` orchestration.
-  - `renderer.js` provides `R` drawing helpers/tokens.
-- Static data: `src/data/*.js` (declarative gameplay constants).
-- Systems: `src/systems/*.js` (authoritative gameplay rules, mutate `G.state`).
-- Scenes: `src/scenes/*.js` (screen lifecycle + scene-local UI building).
-- UI components: `src/ui/*.js` (immediate-mode Canvas UI factories under `globalThis.UI`).
+```javascript
+UI.Button = function(opts) {
+  return {
+    render: function(ctx) { ... },
+    update: function(dt) { ... },
+    click: function(x, y) { ... },
+    contains: function(x, y) { ... }
+  };
+};
+```
 
-## Scene Registration
+- Use `R.colors`, `R.fonts`, and `R.radius` — avoid raw component colors and ad-hoc hit testing
+- Button press feedback: `0.97x` scale with spring back; instant snap under reduced motion
+- Hit areas may exceed visual bounds (`hitAreaPadding` support)
+- All buttons show consistent press feedback
 
-- `src/main.js` builds a scene table and registers scenes during boot.
-- Boot gate validates classic globals exist before proceeding (`G`, `R`, `UI`, `Scene`, `Input`, `Fade`, and `registerScene`).
+## Animation Conventions
 
-## Game/UI Architecture
+- **`R.reducedMotion()`** — Check before any animation; instant snap path when enabled
+- **Spring physics** — Pre-allocated spring state per element (zero per-frame allocation)
+- **Eased reveals** — `easePremium` bezier-equivalent, clamped, pure
+- **Cascaded entrance** — Staggered button appearance (40ms stagger)
+- **Scene reveals** — 0.4s easePremium fade-up + blur (replaced `setTimeout` delays with elapsed-time state)
+- **Construct-once CTAs** — Hero moment buttons constructed once, not per-frame
 
-### Immediate-mode Canvas rendering
-- Scenes and UI components render every frame.
-- No DOM UI for core visuals; Canvas primitives only.
+## Renderer Conventions
 
-### UI component factories (core pattern)
-- `UI.Component(x, y, w, h, opts)` returns a plain object with:
-  - `x,y,w,h,visible,enabled,data,onClick`
-  - lifecycle: `render(ctx)`, `update(dt)`, `contains(px,py)`
-  - delegation hooks: `_renderHook`, `_updateHook`, `_containsHook`
-  - `contains` defaults to AABB; variants override via `UI.mixinContains`.
-- Examples:
-  - Base factory: `src/ui/component.js`
-  - Panel: `src/ui/panel.js` (uses `_updateHook` + `_renderHook`)
-  - Modal: `src/ui/modal.js` (global modal with `UI.Modal.active` + queue)
+- Use `R.colors`, `R.fonts`, `R.radius` — avoid raw component colors
+- `R.strokeRoundRect` — lineWidth clamping, 0.5px hairline crisp
+- `R.doubleBezel` — nested enclosures (outer shell + inset core + 1px top highlight)
+- `R.easePremium` / `R.easePremiumInv` — bezier-equivalent easing, binary search
+- `R.spring` — critically-damped spring factory; `R.spring.step` alias
+- `R.reducedMotion.watch` — reactive listener for reduced motion changes
+- `R.touchTarget()` / `R.touchHit()` — touch target helpers (≥48px)
 
-### Button handling convention
-- Buttons are arrays of components.
-- `src/ui/button.js` handles taps:
-  - `Input.peekTap()` → find `b.contains(tap.x, tap.y - scrollY)`
-  - Press state uses `_pressed` + `_pressTimer`
-  - Per-button debounce using `b._lastFire` (120ms)
-  - Click contract: `onClick(data)`; if it returns `false`, treat as rejected and call `R.stoneHit`.
+## Save System Conventions
 
-## Design Tokens Usage (`R.*`)
+- All save persistence, migrations, and legacy normalization belong in `src/systems/save.js`
+- **Never** overwrite existing inventory, party, or world branches during hydration
+- Preserve unrelated save state when adding defaults or fields
+- Route rewards, influence, quests, achievements, and events through canonical systems
+- Preserve exactly-once behavior where existing APIs provide it
 
-- Colors/fonts/radii come from `R` tokens; avoid raw hex/string literals inside UI rendering.
-- Token entry points used in repo:
-  - `R.colors.*` (e.g. `R.colors.panel`, `R.colors.hairline`, `R.colors.gold`, `R.colors.overlay`)
-  - `R.fonts.*` (e.g. `R.fonts.md`, `R.fonts.lg`, `R.fonts.sm`)
-  - `R.radius.*` (e.g. `R.radius.m`, `R.radius.l`)
-- UI visuals typically compose via renderer helpers:
-  - `R.doubleBezel`, `R.textCenter`, easing helpers like `R.easePremium`, and spring helpers.
+## Scene Conventions
 
-## Error Handling Patterns
+- Scenes implement `enter`, `update`, `render`, and `leave`
+- Route scene changes through `gScene`/`Fade`
+- Use `R.reducedMotion()` for new animation
+- UI factories return render/update/click/contains objects
 
-- Prefer guarded calls around optional systems/effects:
-  - `if (typeof FooSystem !== 'undefined' && FooSystem.method) FooSystem.method(...)`
-  - `try/catch` used to prevent crash in degraded mode (combat systems explicitly degrade when `BondSystem` missing).
-- Save + state normalization:
-  - `SaveSystem.save()` wraps in `try/catch` and returns `false` on failure (`src/systems/save.js`).
+## Code Quality
 
-## Save/Load Patterns
-
-- Save key + auto-save config in `src/systems/save.js`:
-  - `SaveSystem.SAVE_KEY = 'mythika_save'`
-- Save capture:
-  - Deep clone of `G.state` via `JSON.parse(JSON.stringify(G.state))`.
-  - Diagnostics removed before persist (`delete snap.diagnostics`).
-  - Persist shape includes `{ state, version, timestamp }`.
-- Hydration:
-  - `SaveSystem.hydrate(state)` validates input then:
-    - creates `nextState` using `G.createDefaultState()`
-    - assigns saved keys into `G.state` after clearing current keys
-    - calls `SaveSystem.migrate()` for backward compatibility.
-- State normalization for safety:
-  - `WorldState` uses key allowlists + safe-cloning to avoid unsafe persisted keys (`src/systems/world_state.js`).
-
----
-
-*Convention analysis: 2026-10-15*
+- **Zero per-frame allocation** — Critical performance constraint; no `new` in the rAF loop
+- **Try/catch everywhere** — `gLoopFrame` watchdog catches exceptions, logs, shows toast, never kills the rAF chain
+- **`safeEnter()`** — Wraps `scene.enter()` in try/catch; dead enters never leave a screen with zero buttons
+- **Input guarding** — All `Input` accessors are guarded against race conditions
+- **Lifecycle guards** — Leak prevention and failure recovery on all scene transitions
+- **Evidence-led cleanup** — Deprecated code removed only with runtime call-site proof + save-fixture hydration
