@@ -364,10 +364,10 @@
 
 - [x] Phase 135: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
 - [x] Phase 136: Gap Analysis (Depends on: 135) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
-- [ ] Phase 137: UI Sync (Depends on: 135) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates, centered viewport, HUD consistency
-- [ ] Phase 138: Pace Recommendation (Depends on: 135, 136) — PACE-01–03: recommend correct development pace, prioritize remaining work
-- [ ] Phase 139: Browser Verification (Depends on: 137) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
-- [ ] Phase 140: UI Invariants (Depends on: 137) — QA-13: check_ui_invariants.sh clean
+- [x] Phase 137: UI Sync (Depends on: 135) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates, centered viewport, HUD consistency
+- [x] Phase 138: Pace Recommendation (Depends on: 135, 136) — PACE-01–03: recommend correct development pace, prioritize remaining work
+- [x] Phase 139: Browser Verification (Depends on: 137) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [x] Phase 140: UI Invariants (Depends on: 137) — QA-13: check_ui_invariants.sh clean
 
 </details>
 
@@ -381,12 +381,12 @@
 | 132 - Pace Recommendation | v20.0 | 1/1 | Complete | 2026-12-02 |
 | 133 - Browser Verification | v20.0 | 1/1 | Complete | 2026-12-02 |
 | 134 - UI Invariants | v20.0 | 1/1 | Complete | 2026-12-02 |
-| 135 - Code Logic Review | v21.0 | 1/1 | Planned | — |
-| 136 - Gap Analysis | v21.0 | 1/1 | Planned | — |
-| 137 - UI Sync | v21.0 | 1/1 | Planned | — |
-| 138 - Pace Recommendation | v21.0 | 1/1 | Planned | — |
-| 139 - Browser Verification | v21.0 | 1/1 | Planned | — |
-| 140 - UI Invariants | v21.0 | 1/1 | Planned | — |
+| 135 - Code Logic Review | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 136 - Gap Analysis | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 137 - UI Sync | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 138 - Pace Recommendation | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 139 - Browser Verification | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 140 - UI Invariants | v21.0 | 1/1 | Complete | 2026-12-02 |
 
 ## Requirement Traceability
 
