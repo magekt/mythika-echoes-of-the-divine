@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-01 — Milestone v19.0 started (QA & Ship Round 2)*
+*Last updated: 2026-12-02 — Milestone v20.0 started (QA & Code Review)*
 
 ---
 
@@ -305,14 +305,15 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v19.0 QA & Ship Round 2
+## Current Milestone: v20.0 QA & Code Review
 
-**Goal:** Review codebase for logic flaws, edge cases, and broken game states, fix issues found, verify full game loop via browser-agent (controls, progression, win/loss states, console/runtime errors), then stage, commit, and push changes to master.
+**Goal:** Review all code, fill gaps in current systems, update UI for previous updates, and suggest the correct pace forward for the game.
 
 **Target features:**
-- Code logic review and flaw detection across all systems
-- Bug fixes for identified issues
-- Browser-agent full game loop verification (controls, progression, win/loss states, console/runtime errors)
+- Code review across all systems (save, combat, bond, navigation, game engine)
+- Gap analysis: identify missing features, incomplete systems, unconnected components
+- UI sync: update UI for all previous updates (loading overlay, touch targets, reduced motion)
+- Pace recommendation: recommend correct development pace forward
 - Git ship and push to master
 
 ---
