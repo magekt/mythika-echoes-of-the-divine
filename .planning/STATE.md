@@ -67,11 +67,13 @@ Last activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirement
 
 ## Deferred Items
 
-Items acknowledged and deferred at milestone close on 2026-10-23:
+Items acknowledged and deferred at milestone close on 2026-12-02:
 
 | Category | Item | Status |
 |----------|------|--------|
-| quick_task | 261022-j7j-audit-existing-call-sites-enforce-r-redu | missing |
+| quick_task | 261022-j7j-audit-existing-call-sites-enforce-r-redu | Resolved — acknowledged as deferred from v17.5 |
+| quick_task | 261202-l57-add-all-gsd-agents-to-this-working-direc | Resolved — completed (commit 63402c6) |
+| quick_task | 261202-neg-review-the-latest-changes-done-by-the-de | Resolved — completed (commit 63402c6) |
 
 ## Manual Validation Deferred (accepted residual evidence debt)
 
