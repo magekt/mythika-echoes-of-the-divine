@@ -305,39 +305,57 @@
 
 </details>
 
+<details>
+<summary>🚧 v20.0 QA & Code Review (Phases 129–134) — PLANNED</summary>
+
+- [ ] Phase 129: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
+- [ ] Phase 130: Gap Analysis (Depends on: 129) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
+- [ ] Phase 131: UI Sync (Depends on: 129) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates
+- [ ] Phase 132: Pace Recommendation (Depends on: 129, 130) — PACE-01–03: recommend correct development pace, prioritize remaining work
+- [ ] Phase 133: Browser Verification (Depends on: 131) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
+- [ ] Phase 134: UI Invariants (Depends on: 131) — QA-13: check_ui_invariants.sh clean
+
+</details>
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 123 - Code Logic Review | v19.0 | 1/1 | Complete | 2026-12-02 |
-| 124 - Bug Fixes | v19.0 | 1/1 | Complete | 2026-12-02 |
-| 125 - Browser Verification | v19.0 | 1/1 | Complete | 2026-12-02 |
-| 126 - Node Test Suite | v19.0 | 1/1 | Complete | 2026-12-02 |
-| 127 - UI Invariants | v19.0 | 1/1 | Complete | 2026-12-02 |
-| 128 - Ship & Push | v19.0 | 1/1 | Complete | 2026-12-02 |
+| 129 - Code Logic Review | v20.0 | 1/1 | Planned | — |
+| 130 - Gap Analysis | v20.0 | 1/1 | Planned | — |
+| 131 - UI Sync | v20.0 | 1/1 | Planned | — |
+| 132 - Pace Recommendation | v20.0 | 1/1 | Planned | — |
+| 133 - Browser Verification | v20.0 | 1/1 | Planned | — |
+| 134 - UI Invariants | v20.0 | 1/1 | Planned | — |
 
 ## Requirement Traceability
 
 | REQ-ID | Phase | Requirement |
 |--------|-------|-------------|
-| QA-01 | 123 | Review save.js hydration and migration for null-safety on legacy saves |
-| QA-02 | 123 | Review combatScene.js combat math for off-by-one errors |
-| QA-03 | 123 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
-| QA-04 | 123 | Review navigation.js and game.js scene lifecycle guards for leaks |
-| QA-05 | 123 | Grep src/ for zero firebase references and zero stale version displays |
-| FIX-01 | 124 | Fix logic flaws found during code review (Critical + Warning severity) |
-| FIX-02 | 124 | Fix edge cases that could lead to broken game states |
-| FIX-03 | 124 | Verify all fixes are save-compatible (no regression in save/load) |
-| QA-06 | 125 | verify_matrix.py --budget 6000 passes on all 3 profiles |
-| QA-07 | 125 | ?probe FPS probe measures ≥30fps on phone profile |
-| QA-08 | 125 | &selftest input-chain self-test captures without errors |
-| QA-09 | 125 | All 26 scenes boot and render with zero console errors across profiles |
-| QA-10 | 125 | Full game loop verified (controls, progression, win/loss states, console/runtime errors) |
-| QA-11 | 125 | Service worker precache activation verified on clean save fixture |
-| QA-12 | 126 | node --test tests/*.test.js passes with 0 failures after fixes |
-| QA-13 | 127 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
-| SHIP-01 | 128 | Review git diff --stat for unpublished commits; stage intended files |
-| SHIP-02 | 128 | Commit all changes with conventional commit message |
-| SHIP-03 | 128 | Push branch feat/v11-combat-damage-fx to origin master |
+| QA-01 | 129 | Review save.js hydration and migration for null-safety on legacy saves |
+| QA-02 | 129 | Review combatScene.js combat math for off-by-one errors |
+| QA-03 | 129 | Review bond.js affinity/combo/gift state mutations for exactly-once behavior |
+| QA-04 | 129 | Review navigation.js and game.js scene lifecycle guards, leaks |
+| QA-05 | 129 | Review raycaster.js 3D raycaster adapter |
+| QA-06 | 129 | Grep src/ for zero firebase references and zero stale version displays |
+| GAP-01 | 130 | Identify missing features across all systems |
+| GAP-02 | 130 | Identify incomplete systems that need completion |
+| GAP-03 | 130 | Identify unconnected components (features that don't integrate) |
+| GAP-04 | 130 | Identify pacing issues (too fast/slow progression, missing unlock gates) |
+| UI-01 | 131 | Update UI for loading overlay fix (500ms minimum display in game.js) |
+| UI-02 | 131 | Update UI for touch targets (≥48px on all interactive buttons) |
+| UI-03 | 131 | Update UI for reduced-motion support (all animation code paths check R.reducedMotion()) |
+| UI-04 | 131 | Ensure consistent press feedback across all buttons (0.97x scale, instant snap under reduced motion) |
+| UI-05 | 131 | Review UI for all previous v18.0/v19.0 updates not yet reflected in UI |
+| PACE-01 | 132 | Recommend correct development pace forward |
+| PACE-02 | 132 | Prioritize remaining work (quick wins vs. longer-term initiatives) |
+| PACE-03 | 132 | Document pace recommendation with specific action items |
+| QA-07 | 133 | verify_matrix.py --budget 6000 passes on all 3 profiles |
+| QA-08 | 133 | ?probe FPS probe measures ≥30fps on phone profile |
+| QA-09 | 133 | &selftest input-chain self-test captures without errors |
+| QA-10 | 133 | All 26 scenes boot and render with zero console errors across profiles |
+| QA-11 | 133 | Full game loop verified (controls, progression, win/loss states, console/runtime errors) |
+| QA-12 | 133 | Service worker precache activation verified on clean save fixture |
+| QA-13 | 134 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
 
-**Coverage:** 42 phases | 119 requirements mapped | All covered ✓
+**Coverage:** 48 phases | 132 requirements mapped | All covered ✓
