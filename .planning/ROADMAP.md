@@ -362,8 +362,8 @@
 <details>
 <summary>🚧 v21.0 QA & Code Review (Phases 135–140) — PLANNED</summary>
 
-- [ ] Phase 135: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
-- [ ] Phase 136: Gap Analysis (Depends on: 135) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
+- [x] Phase 135: Code Logic Review (Depends on: none) — QA-01–06: review save.js, combatScene.js, bond.js, navigation.js, game.js, raycaster.js; grep-clean Firebase + stale versions
+- [x] Phase 136: Gap Analysis (Depends on: 135) — GAP-01–04: identify missing features, incomplete systems, unconnected components, pacing issues
 - [ ] Phase 137: UI Sync (Depends on: 135) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates, centered viewport, HUD consistency
 - [ ] Phase 138: Pace Recommendation (Depends on: 135, 136) — PACE-01–03: recommend correct development pace, prioritize remaining work
 - [ ] Phase 139: Browser Verification (Depends on: 137) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
