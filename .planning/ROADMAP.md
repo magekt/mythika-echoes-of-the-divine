@@ -313,7 +313,7 @@
 - [x] Phase 131: UI Sync (Depends on: 129) — UI-01–05: update UI for loading overlay fix, touch targets, reduced motion, press feedback, previous updates
 - [x] Phase 132: Pace Recommendation (Depends on: 129, 130) — PACE-01–03: recommend correct development pace, prioritize remaining work
 - [ ] Phase 133: Browser Verification (Depends on: 131) — QA-07–QA-12: verify_matrix.py 3 profiles, ?probe FPS ≥30fps, &selftest input-chain, 26 scenes boot clean, full game loop, SW precache activation
-- [ ] Phase 134: UI Invariants (Depends on: 131) — QA-13: check_ui_invariants.sh clean
+- [x] Phase 134: UI Invariants (Depends on: 131) — QA-13: check_ui_invariants.sh clean
 
 </details>
 
