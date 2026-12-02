@@ -62,7 +62,7 @@ Last activity: 2026-12-02 — Milestone v19.0 complete: 6 phases, 16 requirement
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | TBD | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
+| 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | 63402c6 | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
 
 ## Deferred Items
 
