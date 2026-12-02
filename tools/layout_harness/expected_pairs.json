@@ -29,8 +29,8 @@
       }
     },
     "clip": 6,
-    "fillText": 98,
-    "localScripts": 98,
+    "fillText": 37,
+    "localScripts": 105,
     "translate": 27
   },
   "expectedViolations": [
