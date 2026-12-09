@@ -14,6 +14,7 @@
 - ✅ **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (shipped 2026-12-01)
 - 🚧 **v17.5 Deferred Evidence Walkthroughs** — Phases 114–117 (planned)
 - ✅ **v22.0 UI Polish & Frontend Refinement** — Phases 141–146 (shipped 2026-12-09)
+- 🚧 **v23.0 Browser Audit, Onboarding & Polish** — Phases 147–170 (planned)
 
 - [x] Phase 141: UI Design Pass (Depends on: none) — UI-01–05: design system tokens, typography scale, color palette, spacing system, component variants (completed 2026-12-09)
 - [x] Phase 142: Component Refactoring (Depends on: 141) — UI-06–10: button refactor, card refactor, modal refactor, form field refactor, navigation refactor (completed 2026-12-09)
@@ -396,6 +397,36 @@
 | 138 - Pace Recommendation | v21.0 | 1/1 | Complete | 2026-12-02 |
 | 139 - Browser Verification | v21.0 | 1/1 | Complete | 2026-12-02 |
 | 140 - UI Invariants | v21.0 | 1/1 | Complete | 2026-12-02 |
+| 141 - UI Design Pass | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 142 - Component Refactoring | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 143 - Layout & Responsiveness | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 144 - Design System Tokens | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 145 - Accessibility & A11y | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 146 - Final UI QA | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 147 - Loading Overlay Fix | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 148 - Scene-by-Scene Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 149 - Combat System Review | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 150 - Save System Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 151 - UI Component Review | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 152 - Responsive Design Check | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 153 - PWA/Manifest Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 154 - Console Error Monitoring | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 155 - Performance Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 156 - Accessibility Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 157 - First-Time User Onboarding | v23.0 | 0/1 | Planned | — |
+| 158 - Zone Progression Clarity | v23.0 | 0/1 | Planned | — |
+| 159 - Travel Map UX Improvements | v23.0 | 0/1 | Planned | — |
+| 160 - Welcome Scene Polish | v23.0 | 0/1 | Planned | — |
+| 161 - Combat System Exposure & Balance | v23.0 | 0/1 | Planned | — |
+| 162 - Ashram Upgrade Progression Path | v23.0 | 0/1 | Planned | — |
+| 163 - FluidNav & Bottom Bar Polish | v23.0 | 0/1 | Planned | — |
+| 164 - Character Creation Ability Previews | v23.0 | 0/1 | Planned | — |
+| 165 - Bazaar Categorization & Filters | v23.0 | 0/1 | Planned | — |
+| 166 - Save/Load UX Enhancements | v23.0 | 0/1 | Planned | — |
+| 167 - Performance & Mobile Optimization | v23.0 | 0/1 | Planned | — |
+| 168 - Cross-Scene Visual Consistency | v23.0 | 0/1 | Planned | — |
+| 169 - Error Boundaries & Graceful Degradation | v23.0 | 0/1 | Planned | — |
+| 170 - v23.0 Final QA & Ship | v23.0 | 0/1 | Planned | — |
 
 ## Requirement Traceability
 
@@ -429,8 +460,37 @@
 | QA-11 | 133 | Full game loop verified (controls, progression, win/loss states, console/runtime errors) |
 | QA-12 | 133 | Service worker precache activation verified on clean save fixture |
 | QA-13 | 134 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
+| FTUE-01 | 157 | Guided first-time user experience with class/hero previews and combat walkthrough |
+| FTUE-02 | 157 | Tour system integration for progressive system unlocks |
+| ZPC-01 | 158 | Visual zone unlock requirements and progress indicators |
+| ZPC-02 | 158 | Realm advancement path clarity |
+| TMX-01 | 159 | Landmark/event discovery and zone info panels |
+| TMX-02 | 159 | Pan/zoom indicators and selected zone highlight |
+| TMX-03 | 159 | Event resolution flow clarity |
+| WSP-01 | 160 | Skip option for returning players |
+| WSP-02 | 160 | Chaptered intro with animated transitions |
+| CSE-01 | 161 | First combat encounter reachable and balanced |
+| CSE-02 | 161 | Scripted first battle with tutorial integration |
+| AUP-01 | 162 | Visual ashram upgrade progression tree |
+| AUP-02 | 162 | Recipe tier indicators and cultivation/prana rate display |
+| FNP-01 | 163 | FluidNav icon+label mode with active state |
+| FNP-02 | 163 | Badge consolidation and swipe hints |
+| CCA-01 | 164 | Class/hero ability previews and playstyle tags |
+| CCA-02 | 164 | Starting skills and stats visibility |
+| BZC-01 | 165 | Bazaar category tabs and sort/filter options |
+| BZC-02 | 165 | Sell confirmation and price/rarity sort |
+| SLU-01 | 166 | Save slot preview with level/zone/playtime |
+| SLU-02 | 166 | Quick save FAB and auto-save indicator |
+| PMO-01 | 167 | Boot time <2s, FPS ≥30 on low-end phone |
+| PMO-02 | 167 | Reduced-motion instant skip and bundle size audit |
+| CSV-01 | 168 | Unified HUD height and consistent panel radii |
+| CSV-02 | 168 | Color token usage audit and typography scale enforcement |
+| EBD-01 | 169 | Scene-level error boundaries and fallback UI |
+| EBD-02 | 169 | Console error capture and recovery flows |
+| V23QA-01 | 170 | Full browser matrix (3 profiles), 26-scene boot test |
+| V23QA-02 | 170 | ?probe FPS, &selftest, SW precache, console clean |
 
-**Coverage:** 54 phases | 145 requirements mapped | All covered ✓
+**Coverage:** 70 phases | 181 requirements mapped | All covered ✓
 
 ## v22.0 UI Polish & Frontend Refinement
 
@@ -457,3 +517,113 @@
 ### Phase 146: Final UI QA
 **Goal:** UI invariants check, browser matrix, visual regression, performance, smoke test
 **Depends on:** 141, 142, 143, 144, 145
+
+### Phase 147: Loading Overlay Fix
+**Goal:** 99% "Loading boot" overlay — ensure overlay completes/dismisses properly on fast/cached loads
+**Depends on:** none
+
+### Phase 148: Scene-by-Scene Audit
+**Goal:** Verify all 27 scenes load and render without console errors
+**Depends on:** 147
+
+### Phase 149: Combat System Review
+**Goal:** combatScene.js logic, damage calculation, win/loss states, affinity gains
+**Depends on:** 148
+
+### Phase 150: Save System Audit
+**Goal:** save.js persistence, hydration, migration, null-safety, prototype pollution guards
+**Depends on:** 148
+
+### Phase 151: UI Component Review
+**Goal:** button, panel, card, modal, text components — touch targets, press feedback, reduced motion
+**Depends on:** 148
+
+### Phase 152: Responsive Design Check
+**Goal:** portrait/landscape/desktop viewports, fluid typography, touch targets
+**Depends on:** 151
+
+### Phase 153: PWA/Manifest Audit
+**Goal:** manifest.json, service worker, offline capability, precache activation
+**Depends on:** 152
+
+### Phase 154: Console Error Monitoring
+**Goal:** Verify zero console errors across all scenes and profiles
+**Depends on:** 148
+
+### Phase 155: Performance Audit
+**Goal:** Boot time, FPS probe ≥30fps on phone, reduced-motion skip
+**Depends on:** 154
+
+### Phase 156: Accessibility Audit
+**Goal:** touch targets (≥48px), focus states, screen reader labels, color contrast, reduced motion
+**Depends on:** 151, 155
+
+### Phase 157: First-Time User Onboarding
+**Goal:** Implement guided tutorial flow for new players — character creation hints, class/hero ability previews, first combat walkthrough, tour system integration
+**Depends on:** 156
+**Based on:** Browser audit — no guided FTUE, class selection shows no ability previews, first combat not reached in playthrough
+
+### Phase 158: Zone Progression Clarity
+**Goal:** Clear visual indicators for zone unlock requirements, progress tracking, and realm advancement — why zones are locked, what unlocks them
+**Depends on:** 157
+**Based on:** Browser audit — 5/6 zones locked with no clear progression path, only Aryavarta available
+
+### Phase 159: Travel Map UX Improvements
+**Goal:** Better landmark/event discovery, zone info panels, pan/zoom indicators, selected zone highlight, event resolution flow
+**Depends on:** 158
+**Based on:** Browser audit — map pan/drag works but landmarks/events unclear, no zone info on hover, enter zone button state confusing
+
+### Phase 160: Welcome Scene Polish
+**Goal:** Skip option for returning players, shorter text or chaptered intro, animated transitions to character create
+**Depends on:** 159
+**Based on:** Browser audit — long typewriter text with no visible skip, no chapter breaks
+
+### Phase 161: Combat System Exposure & Balance
+**Goal:** Ensure first combat encounter is reachable and balanced — scripted first battle, enemy HP/damage tuning, tutorial integration
+**Depends on:** 160
+**Based on:** Browser audit — playthrough reached bazaar but not combat; first battle tutorial exists but not triggered
+
+### Phase 162: Ashram Upgrade Progression Path
+**Goal:** Visual progression tree for ashram upgrades, unlock previews, recipe tier indicators, cultivation/prana rate display
+**Depends on:** 161
+**Based on:** Browser audit — upgrade costs shown but no progression tree, recipe unlocks unclear
+
+### Phase 163: FluidNav & Bottom Bar Polish
+**Goal:** Icon + label mode, active state highlight, swipe gesture hints, badge consolidation
+**Depends on:** 162
+**Based on:** Browser audit — FluidNav is functional but icons-only, no labels, badge counts could be clearer
+
+### Phase 164: Character Creation Ability Previews
+**Goal:** Show class/hero stats, starting skills, playstyle tags before selection — hover/tap for details
+**Depends on:** 163
+**Based on:** Browser audit — class selection shows name/desc/focus but no ability previews, hero stats shown but no playstyle context
+
+### Phase 165: Bazaar Categorization & Filters
+**Goal:** Category tabs (weapons, armor, consumables, materials), sort by price/rarity, sell confirmation
+**Depends on:** 164
+**Based on:** Browser audit — basic shop scene, no categorization, all items in single list
+
+### Phase 166: Save/Load UX Enhancements
+**Goal:** Save slot preview (level, zone, playtime), quick save FAB, auto-save indicator, migration progress UI
+**Depends on:** 165
+**Based on:** Browser audit — Continue button works but no save preview, auto-save runs silently
+
+### Phase 167: Performance & Mobile Optimization
+**Goal:** Boot time <2s, FPS ≥30 on low-end phone, reduced-motion instant skip, bundle size audit
+**Depends on:** 166
+**Based on:** Browser audit — DPR 2 on desktop, need phone profile verification
+
+### Phase 168: Cross-Scene Visual Consistency
+**Goal:** Unified HUD height, consistent panel radii, color token usage audit, typography scale enforcement
+**Depends on:** 167
+**Based on:** Browser audit — Ashram HUD differs from travel map, title has no HUD, bazaar unknown
+
+### Phase 169: Error Boundaries & Graceful Degradation
+**Goal:** Scene-level error boundaries, fallback UI for failed loads, console error capture, recovery flows
+**Depends on:** 168
+**Based on:** Browser audit — no errors encountered but no error boundary infrastructure visible
+
+### Phase 170: v23.0 Final QA & Ship
+**Goal:** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean
+**Depends on:** 169
+**Based on:** Browser audit — establishes complete verification checklist
