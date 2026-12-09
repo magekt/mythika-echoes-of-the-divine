@@ -13,6 +13,15 @@
 - ✅ **v17.3 Save/Load Enhancements** — Phases 103–106 (shipped 2026-12-01)
 - ✅ **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (shipped 2026-12-01)
 - 🚧 **v17.5 Deferred Evidence Walkthroughs** — Phases 114–117 (planned)
+- ✅ **v22.0 UI Polish & Frontend Refinement** — Phases 141–146 (shipped 2026-12-09)
+
+- [x] Phase 141: UI Design Pass (Depends on: none) — UI-01–05: design system tokens, typography scale, color palette, spacing system, component variants (completed 2026-12-09)
+- [x] Phase 142: Component Refactoring (Depends on: 141) — UI-06–10: button refactor, card refactor, modal refactor, form field refactor, navigation refactor (completed 2026-12-09)
+- [x] Phase 143: Layout & Responsiveness (Depends on: 142) — RSP-01–05: portrait viewport, landscape viewport, desktop viewport, tablet breakpoint, fluid typography (completed 2026-12-09)
+- [x] Phase 144: Design System Tokens (Depends on: 143) — DS-01–05: color tokens, spacing tokens, typography tokens, radius tokens, shadow tokens (completed 2026-12-09)
+- [x] Phase 145: Accessibility & A11y (Depends on: 144) — A11Y-01–05: touch targets, focus states, screen reader labels, color contrast, reduced motion (completed 2026-12-09)
+- [x] Phase 146: Final UI QA (Depends on: 141, 142, 143, 144, 145) — QA-01–05: UI invariants check, browser matrix, visual regression, performance, smoke test (completed 2026-12-09)
+
 <details>
 <summary>🚧 v17.5 Deferred Evidence Walkthroughs (Phases 114–117) — PLANNED</summary>
 
@@ -422,3 +431,29 @@
 | QA-13 | 134 | check_ui_invariants.sh clean — syntax, script loading, UI invariants pass |
 
 **Coverage:** 54 phases | 145 requirements mapped | All covered ✓
+
+## v22.0 UI Polish & Frontend Refinement
+
+### Phase 141: UI Design Pass
+**Goal:** Establish design system tokens, typography scale, color palette, spacing system, and component variants
+**Depends on:** none
+
+### Phase 142: Component Refactoring
+**Goal:** Refactor button, card, modal, form field, and navigation components using design system tokens
+**Depends on:** 141
+
+### Phase 143: Layout & Responsiveness
+**Goal:** Implement portrait, landscape, desktop, tablet viewports with fluid typography
+**Depends on:** 142
+
+### Phase 144: Design System Tokens
+**Goal:** Create color, spacing, typography, radius, and shadow tokens
+**Depends on:** 143
+
+### Phase 145: Accessibility & A11y
+**Goal:** Implement touch targets, focus states, screen reader labels, color contrast, reduced motion
+**Depends on:** 144
+
+### Phase 146: Final UI QA
+**Goal:** UI invariants check, browser matrix, visual regression, performance, smoke test
+**Depends on:** 141, 142, 143, 144, 145

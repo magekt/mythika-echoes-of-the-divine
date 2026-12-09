@@ -1,5 +1,20 @@
 # Milestones
 
+## v22.0 v22.0 (Shipped: 2026-12-09)
+
+**Phases completed:** 6 phases, 6 plans, 0 tasks
+
+**Key accomplishments:**
+
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+
+---
+
 ## v17.5 Deferred Evidence Walkthroughs (Shipped: 2026-12-01)
 
 **Phases completed:** 4 phases, 4 plans, 0 tasks

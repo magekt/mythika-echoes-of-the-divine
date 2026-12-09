@@ -1,10 +1,10 @@
 ---
 gsd_state_version: 1.0
-milestone: v21.0
-milestone_name: QA & Code Review
-status: complete
-last_updated: "2026-12-02T18:45:00.000Z"
-last_activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirements, audited, archived, cleaned up
+milestone: v22.0
+milestone_name: UI Polish & Frontend Refinement
+status: Awaiting next milestone
+last_updated: "2026-12-09T07:25:35.674Z"
+last_activity: 2026-12-09 — Milestone v22.0 completed and archived
 progress:
   total_phases: 6
   completed_phases: 6
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Lifecycle complete (audit → complete → cleanup pending)
+Phase: Milestone v22.0 complete
 Plan: —
-Status: Complete
-Last activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirements, audited, archived, cleaned up
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v22.0 completed and archived
 
 ## Performance Metrics
 
@@ -117,5 +117,4 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 123` — gather context and clarify approach for code logic review
-- `/gsd-plan-phase 123` — skip discussion, plan directly
+- Start the next milestone with /gsd-new-milestone
