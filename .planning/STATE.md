@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v22.0
 milestone_name: UI Polish & Frontend Refinement
 status: executing
-last_updated: "2026-12-10T12:52:28.624Z"
-last_activity: 2026-12-10 -- Phase 141 execution started
+last_updated: "2026-12-10T19:39:52.359Z"
+last_activity: 2026-12-10
 progress:
   total_phases: 30
-  completed_phases: 15
-  total_plans: 18
-  completed_plans: 16
-  percent: 50
+  completed_phases: 16
+  total_plans: 19
+  completed_plans: 19
+  percent: 53
 ---
 
 # State: Mythika v17.0
@@ -28,9 +28,9 @@ progress:
 ## Current Position
 
 Phase: 141 (ui-design-pass) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 141
-Last activity: 2026-12-10 -- Phase 141 execution started
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-12-10
 
 ## Performance Metrics
 
@@ -49,6 +49,9 @@ Last activity: 2026-12-10 -- Phase 141 execution started
 - Firebase removed entirely; localStorage remains the canonical persistence; authScene sign-in UI removed
 - Phase numbering continues from v12.0 (ended at Phase 64) → v13.0 phases 65–71
 - Title version number v1.0 → v13.0 (the only stale version display across all 26 scenes)
+- [Phase 141]: HeroSurface variant property drives visual background rendering; context property drives layout — orthogonal concerns — Separates visual variant rendering from context-based layout logic
+- [Phase 141]: Fallback logic validates object structure (typeof === 'object' && requiredProperty) to handle test mocks with primitive values — Test mocks provide primitive strings (e.g., R.colors.text = 'text') which pass truthy checks but lack required properties
+- [Phase 141]: UI-01 and UI-05 are scene-specific (game.js, title scene) — excluded from design token phase scope — These requirements require changes to src/engine/game.js and title scene, not design tokens
 
 ### Todos
 
@@ -65,6 +68,7 @@ Last activity: 2026-12-10 -- Phase 141 execution started
 | 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | 63402c6 | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
 | 261202-neg | review the latest changes done by the debugger | 2026-12-02 | 261202-neg | [261202-neg-review-the-latest-changes-done-by-the-de](./quick/261202-neg-review-the-latest-changes-done-by-the-de/) |
 | 261209-browser-audit-roadmap-phases | Browser audit & roadmap creation (v23.0 phases 147-156) | 2026-12-09 | (uncommitted) | [261209-browser-audit-roadmap-phases](./quick/261209-browser-audit-roadmap-phases/) |
+| Phase 141 P02 | 45 | 2 tasks | 2 files |
 
 ## Deferred Items
 
