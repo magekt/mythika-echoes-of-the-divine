@@ -1,123 +1,24 @@
+/**
+ * Renderer Module — Re-exports design tokens for backward compatibility
+ * and provides rendering primitives, utilities, and effects.
+ * 
+ * The R object merges designTokens (from design-tokens.js) with
+ * renderer-specific utilities. All token references should come from
+ * designTokens via this merged object.
+ */
+
+// Load design tokens from centralized module (browser + Node)
+const designTokens = (typeof globalThis !== 'undefined' && globalThis.designTokens) 
+  ? globalThis.designTokens 
+  : (typeof module !== 'undefined' && module.exports && require) 
+    ? require('../ui/design-tokens.js') 
+    : {};
+
 const R = {
-  colors: {
-    bg: '#0a0a1a', bg2: '#15152a', panel: '#1a1a30', panelLight: '#2a2a45',
-    orange: '#e8a030', orangeLight: '#f0c060', orangeDark: '#b07020',
-    blue: '#3080c8', blueLight: '#60a0e0', blueDark: '#1a4060',
-    gold: '#e8a030', goldLight: '#f0c060', goldDark: '#b07020',
-    red: '#c83030', green: '#30c830', white: '#e8e0d0',
-    hp: '#c83030', mp: '#3080c8', exp: '#30c830',
-    text: '#e8e0d0', textDim: '#98a0b8', textDark: '#6a7088',
-    btn: '#1a2040', btnHover: '#252555', btnGold: '#e8a030', btnRed: '#a03030',
-    highlight: '#e8a030',
-    indian: { saffron: '#e8a030', crimson: '#c83030', gold: '#e8a030',
-              peacock: '#2080a0', lotus: '#e8a0a0', sandal: '#d0b080' },
-    // Semantic tokens for premium theming
-    surface: '#1a1a30',
-    surfaceElevated: '#222240',
-    surfaceGlass: 'rgba(26,26,48,0.85)',
-    borderHairline: 'rgba(232,160,48,0.12)',
-    borderFocus: 'rgba(232,160,48,0.6)',
-    accent: '#e8a030',
-    accentMuted: 'rgba(232,160,48,0.15)',
-    subtleWhite: 'rgba(255,255,255,0.08)',
-    hpBarBackground: 'rgba(48,200,48,0.2)',
-    damageBarBackground: 'rgba(200,48,48,0.2)',
-    overlayDark: 'rgba(0,0,0,0.6)',
-    overlayMuted: 'rgba(0,0,0,0.4)',
-    overlayMedium: 'rgba(0,0,0,0.5)',
-    goldMuted: 'rgba(232,160,48,0.25)',
-    textPrimary: '#e8e0d0',
-    textSecondary: '#98a0b8',
-    textMuted: '#6a7088',
-    info: '#3080c8',
-    // Phase 46 semantic tokens — additive, do not remove existing keys
-    overlay: 'rgba(0,0,0,0.6)',
-    insetHighlight: 'rgba(255,255,255,0.10)',
-    insetShade: 'rgba(0,0,0,0.30)',
-    disabled: 'rgba(120,120,140,0.5)',
-    hairline: 'rgba(255,255,255,0.08)',
-    shadow: 'rgba(0,0,0,0.40)',
-    shadowSm: 'rgba(0,0,0,0.20)',
-    shadowLg: 'rgba(0,0,0,0.60)',
-    // Phase 52 semantic tokens — additive, do not remove existing keys
-    focus: 'rgba(232,160,48,0.6)',
-    success: 'rgba(76,200,48,0.9)',
-    warning: 'rgba(232,160,48,0.9)',
-    danger: 'rgba(200,48,48,0.9)',
-    // Phase 55: element color tokens for burst + floater tint
-    elements: {
-      fire:      { primary: '#ff6020', secondary: '#ff9040' },
-      ice:       { primary: '#a0e0ff', secondary: '#d0f0ff' },
-      lightning: { primary: '#c0c0ff', secondary: '#ffffff' },
-      dark:      { primary: '#8040ff', secondary: '#402060' },
-      holy:      { primary: '#e8e0d0', secondary: '#f0c060' },
-      default:   { primary: '#e8a030', secondary: '#f0c060' }
-    }
-  },
-  // Corner-radius scale (Shape Consistency Lock): xs=3 chips/ticks, s=5
-  // buttons/small bars, m=8 panels/headers, l=10 large cards. New UI adopts
-  // these instead of ad-hoc numbers.
-  radius: { xs: 3, s: 5, m: 8, l: 10 },
-  // 8px grid spacing scale for consistent layout across all UI components.
-  // Use these instead of ad-hoc pixel values in scenes and components.
-  spacing: {
-    xs: 4,   // chips, ticks, tight internal gaps (icon-text, inline gaps)
-    s: 8,    // button padding, small component gaps, label-input pairs
-    m: 16,   // standard section gap, card padding, between fields
-    l: 24,   // large section gap, modal padding, between groups
-    xl: 32,  // page margins, major section separation
-    xxl: 48, // hero sections, full-screen overlays
-    xxxl: 64, // page-level rhythm, section separation
-  },
-  fonts: {
-    // Display serif for lore/hero moments
-    display: '36px "PP Editorial New", Georgia, serif',
-    displayLg: '30px "PP Editorial New", Georgia, serif',
-    displayMd: '24px "PP Editorial New", Georgia, serif',
-    displaySm: '18px "PP Editorial New", Georgia, serif',
-    // Sans for UI/body - modular scale ~1.25
-    xl: '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    mono: '12px "Geist Mono", monospace',
-    // Tabular figures for numbers in UI tables
-    tabular: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'
-  },
+  // Spread all design tokens into R for backward compatibility
+  ...designTokens,
 
-  // Accessibility: rebuild the font ladder at a user-chosen scale (1 / 1.15 / 1.3).
-  fontScale: 1,
-  applyFontScale: function(scale) {
-    this.fontScale = scale;
-    const px = function(base) { return Math.round(base * scale) + 'px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; };
-    this.fonts.xs = px(10);
-    this.fonts.sm = px(12);
-    this.fonts.md = px(14);
-    this.fonts.lg = px(16);
-    this.fonts.xl = px(20);
-    this.fonts.display = Math.round(36 * scale) + 'px "PP Editorial New", Georgia, serif';
-    this.fonts.displayLg = Math.round(30 * scale) + 'px "PP Editorial New", Georgia, serif';
-    this.fonts.displayMd = Math.round(24 * scale) + 'px "PP Editorial New", Georgia, serif';
-    this.fonts.displaySm = Math.round(18 * scale) + 'px "PP Editorial New", Georgia, serif';
-    this.fonts.mono = Math.round(12 * scale) + 'px "Geist Mono", monospace';
-    this.fonts.tabular = Math.round(14 * scale) + 'px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
-  },
-
-  // Fluid typography: automatically scales fonts based on viewport size.
-  // Computes a scale from the smaller viewport dimension relative to a base
-  // (400px portrait / 720px landscape), clamped to [0.75, 1.5]. Combines with
-  // the user's accessibility fontScale.
-  fluidFontScale: 1,
-  applyFluidFontScale: function() {
-    var w = G.W || 400;
-    var h = G.H || 720;
-    var baseDim = (w > h) ? h : w;
-    var baseRef = (w > h) ? 720 : 400;
-    var scale = Math.max(0.75, Math.min(1.5, baseDim / baseRef));
-    this.fluidFontScale = scale;
-    this.applyFontScale(this.fontScale * scale);
-  },
+  // Existing utilities that are not tokens (rendering primitives, effects, etc.)
 
   // Noise/grain overlay for editorial luxury feel
   noiseCanvas: null,
@@ -686,7 +587,7 @@ R.renderEffects = function(ctx) {
     var isCrit = !!d.crit;
     var isHeal = !!d.heal;
     var elPrimary = d.elPrimary || d.color || R.colors.red;
-    var elSecondary = d.elSecondary || R.colors.red;
+    var elSecondary = d.elSecondary || d.elSecondary || R.colors.red;
     var dispX = d.x + R.shakeX;
     var dispY = d.y + R.shakeY;
 
@@ -945,7 +846,7 @@ R.renderClickFx = function(ctx) {
     ctx.fill();
     // Dent ticks: pop in with the impact, then stay put.
     ctx.strokeStyle = 'rgba(232,224,208,0.5)';
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.
     for (const ta of f.ticks) {
       ctx.beginPath();
       ctx.moveTo(ix + Math.cos(ta) * 6, iy + Math.sin(ta) * 6);
@@ -965,7 +866,7 @@ R.renderClickFx = function(ctx) {
         ctx.stroke();
       }
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1.
   });
 };
 
@@ -1119,7 +1020,7 @@ R.renderLevelUp = function(ctx) {
     ctx.globalAlpha = alpha;
     R.rect(ctx, p.x, p.y, p.size, p.size, p.color);
   });
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1.
 };
 
 R.renderEnlightenmentAura = function(ctx, dt) {
@@ -1235,35 +1136,12 @@ R.drawZoneBackground = function(ctx, zoneId) {
   }
 };
 
-R.drawFishingBobber = function(ctx, x, y, phase, isRare) {
-  // Reduce Motion: pin the bobber and drop the expanding ripples.
-  const rm = R.reducedMotion();
-  const bobX = rm ? x : x + Math.sin(phase) * 15;
-  const bobY = rm ? y : y + Math.cos(phase * 0.7) * 3;
-
-  ctx.strokeStyle = '#5a5040';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x, y - 50);
-  ctx.lineTo(bobX, bobY);
-  ctx.stroke();
-
-  if (!rm) {
-    const rippleR = 10 + Math.sin(phase * 2) * 3;
-    ctx.strokeStyle = isRare ? 'rgba(232, 200, 128, 0.4)' : 'rgba(48, 128, 200, 0.3)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(bobX, bobY, rippleR, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = isRare ? '#e8c880' : '#c83030';
-  ctx.fillRect(bobX - 3, bobY - 3, 6, 6);
-  ctx.fillStyle = '#e8e0d0';
-  ctx.fillRect(bobX - 1, bobY - 1, 2, 2);
-};
-
 // Node.js / test environment export
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = R;
+}
+
+// Also expose designTokens on globalThis for other modules to import
+if (typeof globalThis !== 'undefined') {
+  globalThis.designTokens = designTokens;
 }
