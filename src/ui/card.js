@@ -5,9 +5,9 @@ UI.Card = function(x, y, w, h, opts) {
     title: o.title || '',
     subtitle: o.subtitle || '',
     stats: o.stats || [],
-    color: o.color || R.colors.panel,
-    borderColor: o.borderColor || R.colors.panelLight,
-    highlightColor: o.highlightColor || R.colors.orange,
+    color: o.color || R.colors.surface,
+    borderColor: o.borderColor || R.colors.hairline,
+    highlightColor: o.highlightColor || R.colors.gold,
     highlighted: false,
     visible: true,
     onClick: o.onClick || null,
@@ -43,8 +43,9 @@ UI.Card = function(x, y, w, h, opts) {
 
     render: function(ctx) {
       if (!this.visible) return;
-      const r = 8;
-      R.roundRect(ctx, this.x, this.y, this.w, this.h, r, this.highlighted ? this.highlightColor : this.color);
+      const r = R.radius.l;
+      const bgColor = this.highlighted ? this.highlightColor : this.color;
+      R.roundRect(ctx, this.x, this.y, this.w, this.h, r, bgColor);
       if (this.borderColor && !this.highlighted) {
         ctx.strokeStyle = this.borderColor;
         ctx.lineWidth = 1;
@@ -61,25 +62,24 @@ UI.Card = function(x, y, w, h, opts) {
         ctx.quadraticCurveTo(x, y, x + r, y);
         ctx.closePath();
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.04)';
-        ctx.fillRect(this.x + 4, this.y + 2, this.w - 8, 1);
+        // Subtle top highlight
+        ctx.fillStyle = R.colors.insetHighlight;
+        R.roundRect(ctx, x + 2, y, Math.max(0, w - 4), 1, 1, R.colors.insetHighlight);
       }
       if (this.title) {
-        R.textCenter(ctx, this.title, this.x + this.w / 2, this.y + 16, R.colors.orange, R.fonts.md);
+        R.textCenter(ctx, this.title, this.x + this.w / 2, this.y + R.spacing.m, R.colors.gold, R.fonts.displaySm);
       }
       if (this.subtitle) {
-        R.textCenter(ctx, this.subtitle, this.x + this.w / 2, this.y + 30, R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, this.subtitle, this.x + this.w / 2, this.y + R.spacing.m * 2, R.colors.textMuted, R.fonts.sm);
       }
-      let sy = this.subtitle ? this.y + 42 : this.y + 28;
+      let sy = this.subtitle ? this.y + R.spacing.m * 3 : this.y + R.spacing.m * 2;
       const col1 = this.stats.length <= 4 ? this.x + this.w / 2 : this.x + this.w / 4;
       const col2 = this.x + this.w * 3 / 4;
       for (let i = 0; i < this.stats.length; i++) {
         const s = this.stats[i];
         const cx = i < 4 ? col1 : col2;
-        R.textCenter(ctx, s.label + ': ' + s.value, cx, sy, s.color || R.colors.text, R.fonts.sm);
-        if (i === 3) { sy += 14; }
-        if (i > 3) { sy += 14; }
-        if (i < 3) sy += 14;
+        R.textCenter(ctx, s.label + ': ' + s.value, cx, sy, s.color || R.colors.textPrimary, R.fonts.md);
+        sy += R.spacing.s;
       }
     }
   };

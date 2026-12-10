@@ -1,6 +1,6 @@
 UI.Text = function(x, y, text, color, font, align) {
   return {
-    x, y, text, color: color || R.colors.text,
+    x, y, text, color: color || R.colors.textPrimary,
     font: font || R.fonts.md, align: align || 'left',
     visible: true,
 
@@ -15,21 +15,33 @@ UI.Text = function(x, y, text, color, font, align) {
 };
 
 UI.TextTitle = function(x, y, text) {
-  return UI.Text(x, y, text, R.colors.gold, R.fonts.xl, 'center');
+  return UI.Text(x, y, text, R.colors.gold, R.fonts.display, 'center');
+};
+
+UI.TextSubtitle = function(x, y, text) {
+  return UI.Text(x, y, text, R.colors.textSecondary, R.fonts.displaySm, 'center');
 };
 
 UI.TextBody = function(x, y, text) {
-  return UI.Text(x, y, text, R.colors.text, R.fonts.sm);
+  return UI.Text(x, y, text, R.colors.textPrimary, R.fonts.md);
+};
+
+UI.TextBodyLarge = function(x, y, text) {
+  return UI.Text(x, y, text, R.colors.textPrimary, R.fonts.lg);
 };
 
 UI.TextDim = function(x, y, text) {
-  return UI.Text(x, y, text, R.colors.textDim, R.fonts.sm);
+  return UI.Text(x, y, text, R.colors.textMuted, R.fonts.sm);
 };
 
 UI.TextGold = function(x, y, text) {
-  return UI.Text(x, y, text, R.colors.gold, R.fonts.md, 'center');
+  return UI.Text(x, y, text, R.colors.gold, R.fonts.lg, 'center');
 };
 
 UI.TextSection = function(x, y, text) {
-  return UI.Text(x, y, text, R.colors.gold, R.fonts.lg, 'left');
+  return UI.Text(x, y, text, R.colors.gold, R.fonts.displaySm, 'left');
+};
+
+UI.TextCaption = function(x, y, text) {
+  return UI.Text(x, y, text, R.colors.textMuted, R.fonts.xs);
 };

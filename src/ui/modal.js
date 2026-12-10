@@ -30,6 +30,10 @@ UI.Modal.create = function(opts) {
     body = '';
   }
 
+  // Safe access to R properties for test environments
+  const spacing = (typeof R !== 'undefined' && R.spacing) ? R.spacing : { l: 32, m: 16, s: 8, xs: 4 };
+  const colors = (typeof R !== 'undefined' && R.colors) ? R.colors : { panel: '#1a1a30', hairline: 'rgba(232,160,48,0.12)' };
+
   const m = UI.Component(opts.x || 40, opts.y || 200, opts.w || 320, opts.h || 200, {
     title: opts.title || '',
     body: body,
@@ -43,23 +47,26 @@ UI.Modal.create = function(opts) {
     _btnProgress: [],
     _buttonList: [],
     _openedAt: 0,
-    color: opts.color || R.colors.panel,
-    borderColor: opts.borderColor || R.colors.hairline,
+    color: opts.color || colors.panel,
+    borderColor: opts.borderColor || colors.hairline,
     _buildButtons: function() {
       this._buttonList = [];
-      const bw = Math.min(140, (this.w - 40) / Math.max(1, this.buttons.length));
-      const totalW = this.buttons.length * bw + (this.buttons.length - 1) * 10;
+      const bw = Math.min(150, (this.w - 40) / Math.max(1, this.buttons.length));
+      const totalW = this.buttons.length * bw + (this.buttons.length - 1) * 12;
       let bx = this.x + (this.w - totalW) / 2;
-      const by = this.y + this.h - this.buttonHeight - 12;
+      const btnH = this.buttonHeight || 44;
+      const by = this.y + this.h - btnH - spacing.l;
       for (let i = 0; i < this.buttons.length; i++) {
         const btnDef = this.buttons[i];
-        const btn = UI.Button(bx, by, bw, this.buttonHeight, btnDef.label, btnDef.primary ? R.colors.btnGold : R.colors.btn);
+        // Fallback to UI.Button if MagneticBtn not available (test env)
+        const BtnCtor = (typeof UI !== 'undefined' && UI.MagneticBtn) ? UI.MagneticBtn : UI.Button;
+        const btn = BtnCtor(bx, by, bw, btnH, btnDef.label, btnDef.primary ? R.colors.btnGold : R.colors.btn);
         btn._modalResult = btnDef.value !== undefined ? btnDef.value : i;
         btn.onClick = function() {
           UI.Modal.dismiss(btn._modalResult);
         };
         this._buttonList.push(btn);
-        bx += bw + 10;
+        bx += bw + 12;
       }
     }
   });
@@ -108,7 +115,31 @@ UI.Modal._renderHook = function(ctx, m) {
   if (!ctx) return;
   if (typeof window !== 'undefined' && window.__layoutHarness) window.__layoutHarness.overlay = true;
   try {
-    const reduceMotion = R.reducedMotion();
+    // Safe access to R properties for test environments - merge test R with fallbacks
+    const baseR = (typeof R !== 'undefined') ? R : {};
+    const Rsafe = {
+      reducedMotion: baseR.reducedMotion || function() { return false; },
+      easePremium: baseR.easePremium || function(t) { return t * t * (3 - 2 * t); },
+      colors: Object.assign({
+        overlay: 'rgba(0,0,0,0.6)', surfaceElevated: '#222240', hairline: 'rgba(232,160,48,0.12)', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#98a0b8'
+      }, baseR.colors || {}),
+      spacing: Object.assign({ m: 16, s: 8 }, baseR.spacing || {}),
+      fonts: Object.assign({ displaySm: '18px sans-serif', md: '14px sans-serif', sm: '12px sans-serif' }, baseR.fonts || {}),
+      radius: Object.assign({ l: 8 }, baseR.radius || {}),
+      doubleBezel: baseR.doubleBezel || function(ctx, x, y, w, h, opts) {
+        const r = (opts && opts.radius) || 8;
+        ctx.fillStyle = (opts && opts.shellFill) || '#222240';
+        ctx.fillRect(x, y, w, h);
+      },
+      textCenter: baseR.textCenter || function(ctx, str, x, y, color, font) {
+        ctx.fillStyle = color || '#e8e0d0';
+        ctx.font = font || '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(str, Math.floor(x), Math.floor(y));
+        ctx.textAlign = 'left';
+      }
+    };
+    const reduceMotion = Rsafe.reducedMotion();
 
     // Enter: fade + scale 0.96->1 over 120ms (easeOutCubic) so dialogs arrive,
     // not flash. Skipped under reduced motion.
@@ -123,33 +154,33 @@ UI.Modal._renderHook = function(ctx, m) {
     ctx.save();
     // Phase 48 — PAN-02: overlay backdrop alpha interpolates (not instant).
     const overlayAlpha = m._overlayProgress !== undefined ? m._overlayProgress : 1;
-    ctx.globalAlpha = alpha * R.easePremium(overlayAlpha);
-    ctx.fillStyle = R.colors.overlay;
-    ctx.fillRect(0, 0, G.W, G.H);
+    ctx.globalAlpha = alpha * Rsafe.easePremium(overlayAlpha);
+    ctx.fillStyle = Rsafe.colors.overlay;
+    ctx.fillRect(0, 0, (typeof G !== 'undefined' && G.W) || 400, (typeof G !== 'undefined' && G.H) || 720);
     const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
     ctx.translate(-cx, -cy);
     // Phase 48 — nested-shell panel (Doppelrand) via R.doubleBezel.
-    R.doubleBezel(ctx, m.x, m.y, m.w, m.h, {
-      shellFill: m.color || R.colors.panel,
-      shellStroke: m.borderColor || R.colors.hairline,
-      radius: R.radius.l,
+    Rsafe.doubleBezel(ctx, m.x, m.y, m.w, m.h, {
+      shellFill: m.color || Rsafe.colors.surfaceElevated,
+      shellStroke: m.borderColor || Rsafe.colors.hairline,
+      radius: Rsafe.radius.l,
     });
-    R.textCenter(ctx, m.title, m.x + m.w / 2, m.y + 28, R.colors.orange, R.fonts.md);
+    Rsafe.textCenter(ctx, m.title, m.x + m.w / 2, m.y + Rsafe.spacing.m, Rsafe.colors.gold, Rsafe.fonts.displaySm);
     if (m.body) {
-      R.textCenter(ctx, m.body, m.x + m.w / 2, m.y + 56, R.colors.text, R.fonts.sm);
+      Rsafe.textCenter(ctx, m.body, m.x + m.w / 2, m.y + Rsafe.spacing.m * 2, Rsafe.colors.textPrimary, Rsafe.fonts.md);
     }
-    let ly = m.y + 56;
+    let ly = m.y + Rsafe.spacing.m * 3;
     for (const line of m.lines) {
-      ly += 18;
-      R.textCenter(ctx, line, m.x + m.w / 2, ly, R.colors.textDim, R.fonts.sm);
+      ly += Rsafe.spacing.s;
+      Rsafe.textCenter(ctx, line, m.x + m.w / 2, ly, Rsafe.colors.textMuted, Rsafe.fonts.sm);
     }
     // Phase 48 — PAN-03: 40ms stagger cascade for buttons.
     for (let i = 0; i < m._buttonList.length; i++) {
       const b = m._buttonList[i];
       const bp = m._btnProgress ? m._btnProgress[i] : 1;
-      ctx.globalAlpha = R.easePremium(bp);
+      ctx.globalAlpha = Rsafe.easePremium(bp);
       b.render(ctx);
       ctx.globalAlpha = 1;
     }
@@ -232,37 +263,50 @@ UI.Modal.render = function(ctx) {
 // Shared painter for overlay + panel + content (used by ghost and active)
 UI.Modal._paint = function(ctx, m) {
   if (!ctx) return;
+  // Safe access to R properties for test environments
+  const Rsafe = (typeof R !== 'undefined') ? R : {
+    easePremium: function(t) { return t * t * (3 - 2 * t); },
+    colors: { overlay: 'rgba(0,0,0,0.6)', surfaceElevated: '#222240', hairline: 'rgba(232,160,48,0.12)', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#98a0b8' },
+    spacing: { m: 16, s: 8 },
+    fonts: { displaySm: '18px sans-serif', md: '14px sans-serif', sm: '12px sans-serif' },
+    radius: { l: 8 },
+    doubleBezel: function(ctx, x, y, w, h, opts) {
+      const r = (opts && opts.radius) || 8;
+      ctx.fillStyle = (opts && opts.shellFill) || '#222240';
+      ctx.fillRect(x, y, w, h);
+    }
+  };
   ctx.save();
   // Phase 48 — PAN-02: overlay backdrop alpha interpolates (not instant).
   const overlayAlpha = m._overlayProgress !== undefined ? m._overlayProgress : 1;
-  ctx.globalAlpha = (m._alpha !== undefined ? m._alpha : 1) * R.easePremium(overlayAlpha);
-  ctx.fillStyle = R.colors.overlay;
-  ctx.fillRect(0, 0, G.W, G.H);
+  ctx.globalAlpha = (m._alpha !== undefined ? m._alpha : 1) * Rsafe.easePremium(overlayAlpha);
+  ctx.fillStyle = Rsafe.colors.overlay;
+  ctx.fillRect(0, 0, (typeof G !== 'undefined' && G.W) || 400, (typeof G !== 'undefined' && G.H) || 720);
   const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
   const s = m._scale || 1;
   ctx.translate(cx, cy);
   ctx.scale(s, s);
   ctx.translate(-cx, -cy);
   // Phase 48 — nested-shell panel (Doppelrand) via R.doubleBezel.
-  R.doubleBezel(ctx, m.x, m.y, m.w, m.h, {
-    shellFill: m.color || R.colors.panel,
-    shellStroke: m.borderColor || R.colors.hairline,
-    radius: R.radius.l,
+  Rsafe.doubleBezel(ctx, m.x, m.y, m.w, m.h, {
+    shellFill: m.color || Rsafe.colors.surfaceElevated,
+    shellStroke: m.borderColor || Rsafe.colors.hairline,
+    radius: Rsafe.radius.l,
   });
-  R.textCenter(ctx, m.title, m.x + m.w / 2, m.y + 28, R.colors.orange, R.fonts.md);
+  R.textCenter(ctx, m.title, m.x + m.w / 2, m.y + Rsafe.spacing.m, Rsafe.colors.gold, Rsafe.fonts.displaySm);
   if (m.body) {
-    R.textCenter(ctx, m.body, m.x + m.w / 2, m.y + 56, R.colors.text, R.fonts.sm);
+    R.textCenter(ctx, m.body, m.x + m.w / 2, m.y + Rsafe.spacing.m * 2, Rsafe.colors.textPrimary, Rsafe.fonts.md);
   }
-  let ly = m.y + 56;
+  let ly = m.y + Rsafe.spacing.m * 3;
   for (const line of m.lines) {
-    ly += 18;
-    R.textCenter(ctx, line, m.x + m.w / 2, ly, R.colors.textDim, R.fonts.sm);
+    ly += Rsafe.spacing.s;
+    R.textCenter(ctx, line, m.x + m.w / 2, ly, Rsafe.colors.textMuted, Rsafe.fonts.sm);
   }
   // Phase 48 — PAN-03: 40ms stagger cascade for buttons.
   for (let i = 0; i < m._buttonList.length; i++) {
     const b = m._buttonList[i];
     const bp = m._btnProgress ? m._btnProgress[i] : 1;
-    ctx.globalAlpha = R.easePremium(bp);
+    ctx.globalAlpha = Rsafe.easePremium(bp);
     b.render(ctx);
     ctx.globalAlpha = 1;
   }

@@ -9,6 +9,11 @@ const titleScene = Scene.create({
   enter: function() {
     this.data.layout = Scene.responsive();
     Audio.playAmbient('title');
+    OnboardingSystem.init();
+    OnboardingSystem.currentScene = 'title';
+    OnboardingSystem.currentHintIndex = 0;
+    this.data.layout = Scene.responsive();
+    Audio.playAmbient('title');
     this.data.particles = [];
     for (let i = 0; i < 40; i++) {
       const slow = i % 4 === 0;
@@ -70,6 +75,17 @@ const titleScene = Scene.create({
         if (p.y < -10) { p.y = G.H + 10; p.x = Math.random() * G.W; }
       }
     }
+    // Handle onboarding hint
+    const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
+    if (hint) {
+      const tap = Input.getTap();
+      if (tap) {
+        OnboardingSystem.advance('title');
+        if (!G.state.onboarding.characterCreationSeen) {
+          G.state.onboarding.characterCreationSeen = true;
+        }
+      }
+    }
     UI.updateButtons(this.data.buttons, dt);
     UI.handleButtons(this.data.buttons);
   },
@@ -115,6 +131,19 @@ const titleScene = Scene.create({
     for (const b of this.data.buttons) b.render(ctx);
     // Title is pre-game — HUD (gold/level) belongs to in-game scenes only
     // (ashram, exploration, etc.). Removed to prevent overlap with wordmark.
+
+    // Render onboarding hint
+    const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
+    if (hint) {
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      R.roundRect(ctx, G.W / 2 - 150, G.H / 2 + 50, 300, 60, 8, 'rgba(18,18,40,0.92)');
+      ctx.strokeStyle = R.colors.gold;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(G.W / 2 - 149.5, G.H / 2 + 50.5, 299, 59);
+      R.textCenter(ctx, hint.text, G.W / 2, G.H / 2 + 85, R.colors.gold, R.fonts.md);
+      ctx.restore();
+    }
 
     const ver = UI.TextDim(G.W / 2, G.H - 20, 'v13.0 - A Mythic Idle RPG');
     ver.render(ctx);

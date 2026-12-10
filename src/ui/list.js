@@ -20,8 +20,8 @@ UI.ScrollList = function(x, y, w, h, opts) {
     scrollY: 0,
     contentHeight: 0,
     itemHeight: o.itemHeight || 34,
-    itemGap: o.itemGap || 4,
-    padding: o.padding || 4,
+    itemGap: o.itemGap || R.spacing.xs,
+    padding: o.padding || R.spacing.xs,
     selectedIndex: -1,
     onClick: o.onClick || null,
     onRenderItem: o.onRenderItem || null,
@@ -81,8 +81,8 @@ UI.ScrollList = function(x, y, w, h, opts) {
         if (l.onRenderItem) {
           l.onRenderItem(ctx, item, i, l.x, itemY, l.w, itemH, selected);
         } else {
-          R.roundRect(ctx, l.x, itemY, l.w, itemH, R.radius.xs, selected ? R.colors.orange : R.colors.btn);
-          R.textCenter(ctx, item.label || item.name || String(item), l.x + l.w / 2, itemY + itemH / 2 + 3, R.colors.text, R.fonts.sm);
+          R.roundRect(ctx, l.x, itemY, l.w, itemH, R.radius.xs, selected ? R.colors.gold : R.colors.btn);
+          R.textCenter(ctx, item.label || item.name || String(item), l.x + l.w / 2, itemY + itemH / 2 + 3, R.colors.textPrimary, R.fonts.md);
         }
         ctx.restore();
       }
@@ -90,10 +90,10 @@ UI.ScrollList = function(x, y, w, h, opts) {
     }
 
     if (l.scrollY > 0) {
-      R.textCenter(ctx, '\u25B2', l.x + l.w / 2, l.y + 6, 'rgba(232,160,48,0.5)', R.fonts.sm);
+      R.textCenter(ctx, '\u25B2', l.x + l.w / 2, l.y + R.spacing.xs, 'rgba(232,160,48,0.5)', R.fonts.md);
     }
     if (l.scrollY + l.h < l.contentHeight) {
-      R.textCenter(ctx, '\u25BC', l.x + l.w / 2, l.y + l.h - 8, 'rgba(232,160,48,0.5)', R.fonts.sm);
+      R.textCenter(ctx, '\u25BC', l.x + l.w / 2, l.y + l.h - R.spacing.s, 'rgba(232,160,48,0.5)', R.fonts.md);
     }
 
     ctx.restore();

@@ -67,10 +67,10 @@ UI.Panel = function(x, y, w, h, color, borderColor) {
     R.doubleBezel(ctx, p.x, p.y, p.w, p.h, {
       shellFill: p.color || R.colors.surfaceElevated,
       shellStroke: p.borderColor || R.colors.hairline,
-      radius: R.radius.m,
+      radius: R.radius.l,
     });
     if (p.title) {
-      R.textCenter(ctx, p.title.text, p.x + p.w / 2, p.y + 16, p.title.color, R.fonts.lg);
+      R.textCenter(ctx, p.title.text, p.x + p.w / 2, p.y + R.spacing.m, p.title.color, R.fonts.displaySm);
     }
     ctx.globalAlpha = 1;
     // Children manage their own alpha (buttons), so render at full opacity.
@@ -101,13 +101,13 @@ UI.Dialog = function(x, y, w, h, title, text) {
   const d = UI.Panel(x, y, w, h);
   d.setTitle(title);
   const lines = text.split('\n');
-  let ty = y + 36;
+  let ty = y + 48;
   for (const line of lines) {
-    const t = { render: function(ctx) { R.textCenter(ctx, line, d.x + d.w / 2, ty, R.colors.text, R.fonts.sm); } };
+    const t = { render: function(ctx) { R.textCenter(ctx, line, d.x + d.w / 2, ty, R.colors.textPrimary, R.fonts.md); } };
     d.addChild({ render: t.render });
-    ty += 18;
+    ty += 24;
   }
-  const closeBtn = UI.Button(x + w / 2 - 40, y + h - 32, 80, 24, 'Close');
+  const closeBtn = UI.MagneticBtn(x + w / 2 - 50, y + h - R.spacing.xl - 8, 100, 40, 'Close', { variant: 'secondary' });
   closeBtn.onClick = function() { d.visible = false; };
   d.closeBtn = closeBtn;
   return d;

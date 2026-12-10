@@ -58,12 +58,12 @@ UI.TabBar = function(x, y, w, h, opts) {
     for (let i = 0; i < tb.tabs.length; i++) {
       const tx = tb.x + i * tabW;
       const active = i === tb.activeIndex;
-      R.roundRect(ctx, tx + 2, tb.y, tabW - 4, tb.h, 4, active ? R.colors.orange : R.colors.btn);
+      R.roundRect(ctx, tx + 2, tb.y, tabW - 4, tb.h, R.radius.s, active ? R.colors.gold : R.colors.btn);
       if (active) {
-        ctx.fillStyle = R.colors.orangeLight;
+        ctx.fillStyle = R.colors.goldLight;
         ctx.fillRect(tx + 4, tb.y + tb.h - 3, tabW - 8, 3);
       }
-      R.textCenter(ctx, tb.tabs[i].label, tx + tabW / 2, tb.y + tb.h / 2 + 4, active ? R.colors.white : R.colors.textDim, R.fonts.sm);
+      R.textCenter(ctx, tb.tabs[i].label, tx + tabW / 2, tb.y + tb.h / 2 + 4, active ? R.colors.white : R.colors.textMuted, R.fonts.md);
     }
   };
 

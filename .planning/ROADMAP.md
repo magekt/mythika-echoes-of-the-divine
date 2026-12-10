@@ -658,14 +658,3 @@
 **Goal:** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean
 **Depends on:** 169
 **Based on:** Browser audit — establishes complete verification checklist
-
-### Phase 171: 157
-
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 170
-**Plans:** 0 plans
-
-Plans:
-
-- [ ] TBD (run /gsd:plan-phase 171 to break down)
