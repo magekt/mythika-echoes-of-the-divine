@@ -86,11 +86,32 @@
   Scene.responsive = function(viewport) {
     const w = Math.max(1, Number(viewport && viewport.width) || G.W);
     const h = Math.max(1, Number(viewport && viewport.height) || G.H);
-    const profile = w > h ? 'landscape' : (w >= 800 ? 'wide-desktop' : (w >= 500 ? 'large-portrait' : 'portrait'));
-    if (profile === 'landscape') {
-      return { profile, safe: { x: 14, y: 8, w: G.W - 28, h: G.H - 16 }, header: { x: 14, y: 6, w: G.W - 28, h: 56 }, primary: { x: 40, y: G.H - 80, w: G.W - 80, h: 40 }, back: { x: 40, y: G.H - 34, w: G.W - 80, h: 28 } };
+    const shortDim = Math.min(w, h);
+    const isTablet = shortDim >= 600 && shortDim <= 1024;
+
+    let profile;
+    if (w > h) {
+      profile = isTablet ? 'tablet-land' : 'landscape';
+    } else if (shortDim >= 600) {
+      profile = 'tablet';
+    } else if (w >= 800) {
+      profile = 'wide-desktop';
+    } else if (w >= 500) {
+      profile = 'large-portrait';
+    } else {
+      profile = 'portrait';
     }
-    return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: 8, w: G.W - 28, h: 72 }, primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 }, back: { x: 40, y: G.H - 40, w: G.W - 80, h: 32 } };
+
+    // Fall back to hardcoded values when R is not available (e.g. in tests)
+    const Rsp = (typeof R !== 'undefined' && R.spacing) ? R.spacing : { s: 8, m: 16, xl: 32 };
+
+    if (profile === 'landscape' || profile === 'tablet-land') {
+      return { profile, safe: { x: 14, y: Rsp.s, w: G.W - 28, h: G.H - Rsp.m }, header: { x: 14, y: 6, w: G.W - 28, h: 56 }, primary: { x: 40, y: G.H - 80, w: G.W - 80, h: 40 }, back: { x: 40, y: G.H - 34, w: G.W - 80, h: 28 } };
+    }
+    if (profile === 'tablet') {
+      return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: Rsp.s, w: G.W - 28, h: 88 }, primary: { x: 40, y: G.H - 100, w: G.W - 80, h: 56 }, back: { x: 40, y: G.H - 48, w: G.W - 80, h: Rsp.xl } };
+    }
+    return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: Rsp.s, w: G.W - 28, h: 72 }, primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 }, back: { x: 40, y: G.H - 40, w: G.W - 80, h: Rsp.xl } };
   };
   Scene.contextHeader = function(ctx, title, context, opts) {
     const box = (opts && opts.rect) || Scene.responsive().header;

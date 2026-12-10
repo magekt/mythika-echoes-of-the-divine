@@ -37,6 +37,8 @@ const R = {
     disabled: 'rgba(120,120,140,0.5)',
     hairline: 'rgba(255,255,255,0.08)',
     shadow: 'rgba(0,0,0,0.40)',
+    shadowSm: 'rgba(0,0,0,0.20)',
+    shadowLg: 'rgba(0,0,0,0.60)',
     // Phase 52 semantic tokens — additive, do not remove existing keys
     focus: 'rgba(232,160,48,0.6)',
     success: 'rgba(76,200,48,0.9)',
@@ -56,16 +58,32 @@ const R = {
   // buttons/small bars, m=8 panels/headers, l=10 large cards. New UI adopts
   // these instead of ad-hoc numbers.
   radius: { xs: 3, s: 5, m: 8, l: 10 },
+  // 8px grid spacing scale for consistent layout across all UI components.
+  // Use these instead of ad-hoc pixel values in scenes and components.
+  spacing: {
+    xs: 4,   // chips, ticks, tight internal gaps (icon-text, inline gaps)
+    s: 8,    // button padding, small component gaps, label-input pairs
+    m: 16,   // standard section gap, card padding, between fields
+    l: 24,   // large section gap, modal padding, between groups
+    xl: 32,  // page margins, major section separation
+    xxl: 48, // hero sections, full-screen overlays
+    xxxl: 64, // page-level rhythm, section separation
+  },
   fonts: {
     // Display serif for lore/hero moments
-    display: '24px "PP Editorial New", Georgia, serif',
+    display: '36px "PP Editorial New", Georgia, serif',
+    displayLg: '30px "PP Editorial New", Georgia, serif',
+    displayMd: '24px "PP Editorial New", Georgia, serif',
     displaySm: '18px "PP Editorial New", Georgia, serif',
-    // Sans for UI/body
+    // Sans for UI/body - modular scale ~1.25
+    xl: '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
     lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    md: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    sm: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    xs: '8px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
-    mono: '10px "Geist Mono", monospace'
+    md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
+    sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
+    xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif',
+    mono: '12px "Geist Mono", monospace',
+    // Tabular figures for numbers in UI tables
+    tabular: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'
   },
 
   // Accessibility: rebuild the font ladder at a user-chosen scale (1 / 1.15 / 1.3).
@@ -73,13 +91,32 @@ const R = {
   applyFontScale: function(scale) {
     this.fontScale = scale;
     const px = function(base) { return Math.round(base * scale) + 'px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; };
-    this.fonts.xs = px(8);
-    this.fonts.sm = px(10);
-    this.fonts.md = px(12);
+    this.fonts.xs = px(10);
+    this.fonts.sm = px(12);
+    this.fonts.md = px(14);
     this.fonts.lg = px(16);
-    this.fonts.xl = px(24);
-    this.fonts.display = Math.round(24 * scale) + 'px "PP Editorial New", Georgia, serif';
+    this.fonts.xl = px(20);
+    this.fonts.display = Math.round(36 * scale) + 'px "PP Editorial New", Georgia, serif';
+    this.fonts.displayLg = Math.round(30 * scale) + 'px "PP Editorial New", Georgia, serif';
+    this.fonts.displayMd = Math.round(24 * scale) + 'px "PP Editorial New", Georgia, serif';
     this.fonts.displaySm = Math.round(18 * scale) + 'px "PP Editorial New", Georgia, serif';
+    this.fonts.mono = Math.round(12 * scale) + 'px "Geist Mono", monospace';
+    this.fonts.tabular = Math.round(14 * scale) + 'px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+  },
+
+  // Fluid typography: automatically scales fonts based on viewport size.
+  // Computes a scale from the smaller viewport dimension relative to a base
+  // (400px portrait / 720px landscape), clamped to [0.75, 1.5]. Combines with
+  // the user's accessibility fontScale.
+  fluidFontScale: 1,
+  applyFluidFontScale: function() {
+    var w = G.W || 400;
+    var h = G.H || 720;
+    var baseDim = (w > h) ? h : w;
+    var baseRef = (w > h) ? 720 : 400;
+    var scale = Math.max(0.75, Math.min(1.5, baseDim / baseRef));
+    this.fluidFontScale = scale;
+    this.applyFontScale(this.fontScale * scale);
   },
 
   // Noise/grain overlay for editorial luxury feel
@@ -154,6 +191,33 @@ R.roundRect = function(ctx, x, y, w, h, r, color) {
   ctx.quadraticCurveTo(x, y, x + r, y);
 ctx.closePath();
 ctx.fill();
+};
+
+R.focusRing = function(ctx, x, y, w, h, opts = {}) {
+  // WCAG 2.2 focus indicator: ≥2px thick, contrasting color, ≥1px offset,
+  // adjacent to the element boundary. Uses R.colors.focus (WCAG AA vs surface).
+  const r = opts.radius || R.radius.s;
+  const offset = opts.offset || 2;
+  const thickness = opts.thickness || 2;
+  const gap = opts.gap || 2;
+  const outerR = r + offset + gap;
+  const innerR = Math.max(0, r - gap);
+  ctx.save();
+  ctx.strokeStyle = opts.color || R.colors.focus;
+  ctx.lineWidth = thickness;
+  ctx.beginPath();
+  ctx.moveTo(x - offset - gap + outerR, y - offset - gap);
+  ctx.lineTo(x + w + offset + gap - outerR, y - offset - gap);
+  ctx.quadraticCurveTo(x + w + offset + gap, y - offset - gap, x + w + offset + gap, y - offset - gap + outerR);
+  ctx.lineTo(x + w + offset + gap, y + h + offset + gap - outerR);
+  ctx.quadraticCurveTo(x + w + offset + gap, y + h + offset + gap, x + w + offset + gap - outerR, y + h + offset + gap);
+  ctx.lineTo(x - offset - gap + outerR, y + h + offset + gap);
+  ctx.quadraticCurveTo(x - offset - gap, y + h + offset + gap, x - offset - gap, y + h + offset + gap - outerR);
+  ctx.lineTo(x - offset - gap, y - offset - gap + outerR);
+  ctx.quadraticCurveTo(x - offset - gap, y - offset - gap, x - offset - gap + outerR, y - offset - gap);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
 };
 
 // Phase 98 — Touch target helper for ≥48px accessible touch areas.

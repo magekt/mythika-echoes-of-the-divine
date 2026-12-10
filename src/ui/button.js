@@ -67,6 +67,7 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
     visible: true,
     _hovered: false,
     _pressed: false,
+    _focused: false,
     _pressTimer: 0,
     scrollY: 0,
     // Spring state for press scale (allocated once)
@@ -81,7 +82,7 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
 
   // Hit-area padding for touch targets (≥48px minimum).  Default 4px means
   // a 40px visual button gets a 48px touch target.
-  btn._hitAreaPadding = hitAreaPadding == null ? 4 : hitAreaPadding;
+  btn._hitAreaPadding = hitAreaPadding == null ? R.spacing.xs : hitAreaPadding;
   btn._hitArea = R.touchTarget(x, y, w, h, btn._hitAreaPadding);
 
   // Update hook: advances spring based on press/hover state
@@ -164,8 +165,13 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
     if (!b.enabled) {
       ctx.globalAlpha = 0.5;
     }
-    R.textCenter(ctx, b.text, cx, b.y + oy + b.h / 2 + 4, pressed ? R.colors.white : b.textColor, R.fonts.md);
+    R.textCenter(ctx, b.text, cx, b.y + oy + b.h / 2 + R.spacing.xs, pressed ? R.colors.white : b.textColor, R.fonts.lg);
     ctx.globalAlpha = 1;
+
+    // Focus ring for keyboard navigation (WCAG 2.2)
+    if (b._focused) {
+      R.focusRing(ctx, b.x, b.y + oy, b.w, b.h, { radius: R.radius.s, color: R.colors.focus, thickness: 2, offset: 2 });
+    }
 
     ctx.restore();
   };
@@ -179,6 +185,9 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
     if (!btn.enabled || !btn.visible) return false;
     return R.touchHit(btn._hitArea, px, py - (btn.scrollY || 0));
   };
+
+  btn.focus = function() { b._focused = true; };
+  btn.blur = function() { b._focused = false; };
 
   return btn;
 };
@@ -244,13 +253,13 @@ UI.Input = function(x, y, w, h, value, options) {
     ctx.strokeRect(f.x + 0.5, fieldY + 0.5, f.w - 1, f.h - 1);
 
     if (f.label) {
-      R.text(ctx, f.label, f.x + 14, fieldY + 15, focused ? R.colors.accent : R.colors.textSecondary, R.fonts.xs);
+      R.text(ctx, f.label, f.x + R.spacing.s, fieldY + R.spacing.s, focused ? R.colors.accent : R.colors.textSecondary, R.fonts.xs);
     }
     if (!f.value && !focused && f.placeholder) {
-      R.text(ctx, f.placeholder, f.x + 14, fieldY + f.h - 12, R.colors.textDim, R.fonts.md);
+      R.text(ctx, f.placeholder, f.x + R.spacing.s, fieldY + f.h - R.spacing.s, R.colors.textDim, R.fonts.md);
     }
     if (hasError) {
-      R.textRight(ctx, f.error, f.x + f.w - 12, fieldY + f.h - 12, R.colors.danger, R.fonts.xs);
+      R.textRight(ctx, f.error, f.x + f.w - R.spacing.s, fieldY + f.h - R.spacing.s, R.colors.danger, R.fonts.xs);
     }
     f._syncDom();
   };
@@ -358,17 +367,17 @@ UI.Input = function(x, y, w, h, value, options) {
 
 UI.makeTooltip = function(ctx, text, x, y) {
   const lines = text.split('\n');
-  const lineH = 16;
+  const lineH = R.spacing.m;
   const w = 200;
-  const h = lines.length * lineH + 10;
+  const h = lines.length * lineH + R.spacing.s * 2;
   let tx = x - w / 2;
-  let ty = y - h - 10;
-  if (tx < 5) tx = 5;
-  if (ty < 5) ty = 5;
-  if (tx + w > G.W - 5) tx = G.W - w - 5;
+  let ty = y - h - R.spacing.s * 2;
+  if (tx < R.spacing.xs) tx = R.spacing.xs;
+  if (ty < R.spacing.xs) ty = R.spacing.xs;
+  if (tx + w > G.W - R.spacing.xs) tx = G.W - w - R.spacing.xs;
   R.roundRect(ctx, tx, ty, w, h, 4, 'rgba(0,0,0,0.9)');
   R.roundRect(ctx, tx, ty, w, h, 4, 'rgba(232,160,48,0.3)');
-  let ly = ty + 8;
+  let ly = ty + R.spacing.xs * 2;
   for (const line of lines) {
     R.textCenter(ctx, line, tx + w / 2, ly + lineH / 2, R.colors.orangeLight, R.fonts.sm);
     ly += lineH;
@@ -544,28 +553,33 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
 
     if (b._variant === 'primary') {
       // Primary: Gold background, white text
-      R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.gold);
-      if (b._pressed || b._hovered) {
+      const bgColor = b.enabled ? R.colors.gold : R.colors.disabled;
+      R.roundRect(ctx, bx, by, bw, bh, 8, bgColor);
+      if (!b.enabled) {
+        ctx.strokeStyle = R.colors.borderHairline;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      } else if (b._pressed || b._hovered) {
         ctx.strokeStyle = R.colors.goldLight;
         ctx.lineWidth = 2;
         ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
       }
-      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.white, R.fonts.md);
+      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.white, R.fonts.lg);
     } else if (b._variant === 'secondary') {
       // Secondary: Surface background, gold border
       if (b.enabled) {
         R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
-        ctx.strokeStyle = R.colors.gold;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = b._hovered ? R.colors.goldLight : R.colors.gold;
+        ctx.lineWidth = b._hovered ? 2.5 : 2;
         ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
-        R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.textPrimary, R.fonts.md);
+        R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.textPrimary, R.fonts.lg);
       } else {
         R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
         ctx.strokeStyle = R.colors.borderHairline;
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
         ctx.globalAlpha = 0.5;
-        R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.textDim, R.fonts.md);
+        R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, R.colors.textDim, R.fonts.lg);
         ctx.globalAlpha = 1;
       }
     } else if (b._variant === 'ghost') {
@@ -578,7 +592,12 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
         ctx.lineTo(bx + bw, by + bh - 4);
         ctx.stroke();
       }
-      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, b._hovered ? R.colors.gold : R.colors.textPrimary, R.fonts.md);
+      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, b._hovered ? R.colors.gold : R.colors.textPrimary, R.fonts.lg);
+    }
+
+    // Focus ring for keyboard navigation (WCAG 2.2)
+    if (b._focused) {
+      R.focusRing(ctx, bx, by, bw, bh, { radius: 8, color: R.colors.focus, thickness: 2, offset: 2 });
     }
 
     ctx.restore();
@@ -811,7 +830,7 @@ UI.FluidNav = function() {
 
 // Empty State Illustrations
 UI.EmptyState = function(opts) {
-  const { type, title, hint, ctaLabel, ctaAction } = opts;
+  const { type, title, hint, ctaLabel, ctaAction, illustration } = opts;
   const illustrations = {
     journey: function(ctx, cx, cy) {
       ctx.strokeStyle = 'rgba(232,160,48,0.4)';
@@ -854,23 +873,59 @@ UI.EmptyState = function(opts) {
       ctx.fillStyle = 'rgba(48,200,48,0.5)';
       ctx.beginPath();
       ctx.ellipse(cx, cy - 35, 6, 12, -0.3, 0, Math.PI*2); ctx.fill();
+    },
+    party: function(ctx, cx, cy) {
+      ctx.strokeStyle = 'rgba(232,160,48,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy - 15, 24, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(232,160,48,0.2)';
+      ctx.beginPath(); ctx.arc(cx - 10, cy - 15, 6, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 10, cy - 15, 6, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy + 5, 6, 0, Math.PI*2); ctx.fill();
+    },
+    inventory: function(ctx, cx, cy) {
+      ctx.strokeStyle = 'rgba(232,160,48,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.rect(cx - 20, cy - 25, 40, 50);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(232,160,48,0.2)';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 25); ctx.lineTo(cx, cy + 25); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 20, cy); ctx.lineTo(cx + 20, cy); ctx.stroke();
+    },
+    quest: function(ctx, cx, cy) {
+      ctx.strokeStyle = 'rgba(232,160,48,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy - 10, 20, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(232,160,48,0.3)';
+      ctx.beginPath(); ctx.arc(cx, cy - 10, 8, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(232,160,48,0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 15, cy + 15); ctx.lineTo(cx + 15, cy + 15);
+      ctx.moveTo(cx - 10, cy + 25); ctx.lineTo(cx + 10, cy + 25);
+      ctx.stroke();
     }
   };
+
+  // Allow custom illustration function
+  const customIllustration = illustration || illustrations[type] || illustrations.journey;
 
   // REV-04: construct the CTA ONCE at factory time. cx/cy derive from
   // G.W/G.H (stable at init) and type is fixed, so the button instance is
   // reusable — render() only drives update(dt) + render(ctx), no allocation.
   const cx = G.W/2, cy = G.H/2 - 40;
-  const ctaBtn = ctaLabel ? UI.MagneticBtn(cx - 90, cy + 100, 180, 40, ctaLabel) : null;
+  const ctaBtn = ctaLabel ? UI.MagneticBtn(cx - 90, cy + 100, 180, 44, ctaLabel, { variant: 'primary' }) : null;
   if (ctaBtn) {
     ctaBtn.onClick = ctaAction;
   }
 
-  const emptyState = UI.Component(cx - 150, cy - 100, 300, 250, {
+  const emptyState = UI.Component(cx - 160, cy - 120, 320, 280, {
     type: type,
     title: title,
     hint: hint,
     ctaBtn: ctaBtn,
+    customIllustration: customIllustration,
     visible: true
   });
 
@@ -879,13 +934,108 @@ UI.EmptyState = function(opts) {
   };
 
   emptyState._renderHook = function(ctx, es) {
-    illustrations[es.type]?.(ctx, cx, cy);
-    R.textCenter(ctx, es.title, cx, cy + 50, R.colors.gold, R.fonts.md);
-    R.textCenter(ctx, es.hint, cx, cy + 70, R.colors.textDim, R.fonts.sm);
+    es.customIllustration(ctx, cx, cy);
+    // Title with display typography
+    R.textCenter(ctx, es.title, cx, cy + 60, R.colors.gold, R.fonts.displaySm);
+    // Hint with body typography and proper line length
+    R.textCenter(ctx, es.hint, cx, cy + 90, R.colors.textSecondary, R.fonts.md);
     if (es.ctaBtn) es.ctaBtn.render(ctx);
   };
 
   return emptyState;
+};
+
+// Loading State - Skeleton screen that matches final layout
+UI.LoadingState = function(opts) {
+  const { title, skeletonRects } = opts;
+  const cx = G.W/2, cy = G.H/2 - 40;
+
+  const loadingState = UI.Component(cx - 160, cy - 120, 320, 280, {
+    title: title,
+    skeletonRects: skeletonRects || [
+      { x: cx - 100, y: cy + 50, w: 200, h: 16 },
+      { x: cx - 100, y: cy + 80, w: 150, h: 16 },
+      { x: cx - 100, y: cy + 110, w: 180, h: 16 },
+      { x: cx - 100, y: cy + 140, w: 120, h: 16 },
+    ],
+    visible: true,
+    _pulsePhase: 0
+  });
+
+  loadingState._updateHook = function(dt, ls) {
+    ls._pulsePhase = (ls._pulsePhase + dt * 2) % (Math.PI * 2);
+  };
+
+  loadingState._renderHook = function(ctx, ls) {
+    // Title
+    R.textCenter(ctx, ls.title, cx, cy + 20, R.colors.gold, R.fonts.displaySm);
+
+    // Pulsing skeleton rectangles
+    const alpha = 0.3 + Math.sin(ls._pulsePhase) * 0.2;
+    ctx.globalAlpha = alpha;
+    for (const rect of ls.skeletonRects) {
+      R.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 6, R.colors.borderHairline);
+    }
+    ctx.globalAlpha = 1;
+
+    // Loading indicator
+    const dotCount = Math.floor((ls._pulsePhase / (Math.PI * 2)) * 3) + 1;
+    let dots = '';
+    for (let i = 0; i < dotCount; i++) dots += '.';
+    R.textCenter(ctx, 'Loading' + dots, cx, cy + 200, R.colors.textMuted, R.fonts.sm);
+  };
+
+  return loadingState;
+};
+
+// Error State with clear messaging and retry action
+UI.ErrorState = function(opts) {
+  const { title, message, retryLabel, retryAction, dismissLabel, dismissAction } = opts;
+  const cx = G.W/2, cy = G.H/2 - 40;
+
+  const retryBtn = retryLabel ? UI.MagneticBtn(cx - 90, cy + 100, 180, 44, retryLabel, { variant: 'primary' }) : null;
+  if (retryBtn) retryBtn.onClick = retryAction;
+
+  const dismissBtn = dismissLabel ? UI.MagneticBtn(cx - 90, cy + 150, 180, 40, dismissLabel, { variant: 'ghost' }) : null;
+  if (dismissBtn) dismissBtn.onClick = dismissAction;
+
+  const errorState = UI.Component(cx - 160, cy - 120, 320, 280, {
+    title: title,
+    message: message,
+    retryBtn: retryBtn,
+    dismissBtn: dismissBtn,
+    visible: true
+  });
+
+  errorState._updateHook = function(dt, es) {
+    if (es.retryBtn && es.retryBtn.update) es.retryBtn.update(dt);
+    if (es.dismissBtn && es.dismissBtn.update) es.dismissBtn.update(dt);
+  };
+
+  errorState._renderHook = function(ctx, es) {
+    // Error icon
+    ctx.strokeStyle = R.colors.danger;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 30, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, cy - 30); ctx.lineTo(cx + 8, cy - 30);
+    ctx.moveTo(cx, cy - 38); ctx.lineTo(cx, cy - 22);
+    ctx.stroke();
+
+    // Title
+    R.textCenter(ctx, es.title, cx, cy + 20, R.colors.danger, R.fonts.displaySm);
+
+    // Message with proper line length
+    R.textCenter(ctx, es.message, cx, cy + 55, R.colors.textSecondary, R.fonts.md);
+
+    // Actions
+    if (es.retryBtn) es.retryBtn.render(ctx);
+    if (es.dismissBtn) es.dismissBtn.render(ctx);
+  };
+
+  return errorState;
 };
 
 // Fix disabled gold button contrast (WCAG AA)

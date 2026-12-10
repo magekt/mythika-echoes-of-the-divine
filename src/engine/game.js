@@ -242,6 +242,18 @@ function createDefaultGameState() {
     // v17.2 Save/Load Persistence Hardening
     saveVersion: 1,
     _migrationLog: [],
+    // v23.0 First-Time User Onboarding
+    onboarding: {
+      currentStep: 'title',
+      completedSteps: [],
+      characterCreationSeen: false,
+      welcomeSeen: false,
+      ashramIntroSeen: false,
+      travelMapIntroSeen: false,
+      firstCombatTriggered: false,
+      onboardingComplete: false,
+      dismissedHints: {}
+    },
   }
 }
 

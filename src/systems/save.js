@@ -45,7 +45,8 @@ SaveSystem.backupSave = function() {
 SaveSystem.compactSave = function(state) {
   // Prune deprecated, empty, or null fields before write to prevent localStorage bloat
   const protectedFields = ['saveVersion', 'party', 'inventory', 'gold', 'karma', 'divineFragments',
-    'prana', 'cultivationBase', 'camera', 'fogOfWar', 'stealth', 'enemyAI', 'mapElements'];
+    'prana', 'cultivationBase', 'camera', 'fogOfWar', 'stealth', 'enemyAI', 'mapElements',
+    'onboarding'];
   const compacted = {};
   let pruned = 0;
   for (const key of Object.keys(state)) {
@@ -259,6 +260,27 @@ SaveSystem.migrate = function() {
       timestamp: Date.now(),
       action: 'migrate_v0_to_v1',
       details: 'healed missing fields and types'
+    });
+  }
+  // v23.0: Add onboarding state for legacy saves
+  if (!G.state.onboarding) {
+    G.state.onboarding = {
+      currentStep: 'title',
+      completedSteps: [],
+      characterCreationSeen: false,
+      welcomeSeen: false,
+      ashramIntroSeen: false,
+      travelMapIntroSeen: false,
+      firstCombatTriggered: false,
+      onboardingComplete: false,
+      dismissedHints: {}
+    };
+    if (!G.state._migrationLog) G.state._migrationLog = [];
+    G.state._migrationLog.push({
+      version: 1,
+      timestamp: Date.now(),
+      action: 'migrate_add_onboarding',
+      details: 'added onboarding state for FTUE'
     });
   }
   G.state.saveVersion = 1;

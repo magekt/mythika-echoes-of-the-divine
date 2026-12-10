@@ -128,31 +128,37 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     const R = global.R;
     if (!R || !ctx) return;
 
+    const radius = (R.radius && R.radius.l) ? R.radius.l : 8;
+    const spacing = (R.spacing && R.spacing.m) ? R.spacing.m : 16;
+    const colors = R.colors || { surface: '#1a1a30', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#6a7088', borderHairline: 'rgba(232,160,48,0.12)', info: '#3080c8', success: '#30c830' };
+    const fonts = R.fonts || { displaySm: '18px sans-serif', sm: '12px sans-serif', xs: '10px sans-serif' };
+
     const { x, y, w, h } = hs;
-    R.roundRect(ctx, x, y, w, h, R.radius ? R.radius.m : 8, R.colors.panel);
-    R.text(ctx, model.name, x + 12, y + 20, R.colors.gold, R.fonts.md);
-    R.text(ctx, model.role + ' · Lv.' + model.level, x + 12, y + 38, R.colors.text, R.fonts.sm);
-    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + 12, y + 55, R.colors.text, R.fonts.xs);
-    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + 12, y + 71, R.colors.textDim, R.fonts.xs);
+    R.roundRect(ctx, x, y, w, h, radius, colors.surface);
+    R.text(ctx, model.name, x + spacing, y + spacing, colors.gold, fonts.displaySm);
+    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacing, y + spacing * 2, colors.textPrimary, fonts.sm);
+    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacing, y + spacing * 3.5, colors.textPrimary, fonts.sm);
+    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacing, y + spacing * 5, colors.textMuted, fonts.sm);
     if (model.affinity && model.affinity.visible === true) {
-      const tierFills = { Wary: R.colors.textDim, Trusted: R.colors.info, Sworn: R.colors.success, Legend: R.colors.gold };
+      const tierFills = { Wary: colors.textMuted, Trusted: colors.info, Sworn: colors.success, Legend: colors.gold };
       const barH = 5;
-      const barX = x + 12;
-      const barW = Math.max(0, w - 24);
-      const barY = hs.context !== 'compact' ? y + 80 : y + 64;
+      const barX = x + spacing;
+      const barW = Math.max(0, w - spacing * 2);
+      const barY = hs.context !== 'compact' ? y + spacing * 6.5 : y + spacing * 4;
       const ratio = Math.max(0, Math.min(1, finite(model.affinity.ratio, 0)));
-      R.roundRect(ctx, barX, barY, barW, barH, R.radius ? R.radius.xs : 3, R.colors.borderHairline);
+      const radiusXs = (R.radius && R.radius.xs) ? R.radius.xs : 3;
+      R.roundRect(ctx, barX, barY, barW, barH, radiusXs, colors.borderHairline);
       if (ratio > 0 && barW > 0) {
-        R.roundRect(ctx, barX, barY, Math.max(0, barW * ratio), barH, R.radius ? R.radius.xs : 3, tierFills[model.affinity.tier] || R.colors.textDim);
+        R.roundRect(ctx, barX, barY, Math.max(0, barW * ratio), barH, radiusXs, tierFills[model.affinity.tier] || colors.textMuted);
       }
-      R.text(ctx, model.affinity.tier + ' ' + Math.floor(model.affinity.value) + '/100', barX, barY + barH + 11, R.colors.textDim, R.fonts.xs);
+      R.text(ctx, model.affinity.tier + ' ' + Math.floor(model.affinity.value) + '/100', barX, barY + barH + 12, colors.textMuted, fonts.xs);
     }
     // Phase 24: one bond-bonus line when the hero is combat-eligible with a passive
     if (hs.context !== 'compact' && model.bond && model.bond.eligible === true && model.bond.passive > 0) {
       const bondLine = '+' + model.bond.passive + ' ' + String(model.bond.roleStat).toUpperCase() + ' bond'
         + (model.bond.synergyTag ? ' · ' + model.bond.synergyTag : '')
         + (model.bond.lingering ? ' (lingering)' : '');
-      R.text(ctx, bondLine, x + 12, y + h - 10, R.colors.gold, R.fonts.xs);
+      R.text(ctx, bondLine, x + spacing, y + h - spacing, colors.gold, fonts.xs);
     }
   };
 

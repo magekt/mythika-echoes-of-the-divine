@@ -47,6 +47,7 @@ const ASSETS = [
   'src/systems/alchemy.js',
   'src/systems/bond.js',
   'src/systems/save.js',
+  'src/systems/onboarding.js',
   'src/systems/world_state.js',
   'src/systems/influence.js',
   'src/systems/landmarks.js',

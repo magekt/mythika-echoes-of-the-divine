@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v21.0
-milestone_name: QA & Code Review
-status: complete
-last_updated: "2026-12-02T18:45:00.000Z"
-last_activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirements, audited, archived, cleaned up
+milestone: v22.0
+milestone_name: UI Polish & Frontend Refinement
+status: Complete
+last_updated: "2026-12-09T16:15:00.000Z"
+last_activity: 2026-12-09 — Milestone v22.0 complete: 16 phases, audited, archived, cleaned up
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 6
-  completed_plans: 6
+  total_phases: 16
+  completed_phases: 16
+  total_plans: 16
+  completed_plans: 16
   percent: 100
 ---
 
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: Lifecycle complete (audit → complete → cleanup pending)
+Phase: Milestone v22.0 complete
 Plan: —
-Status: Complete
-Last activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirements, audited, archived, cleaned up
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v22.0 completed and archived
 
 ## Performance Metrics
 
@@ -64,6 +64,7 @@ Last activity: 2026-12-02 — Milestone v21.0 complete: 6 phases, 13 requirement
 |---|-------------|------|--------|-----------|
 | 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | 63402c6 | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
 | 261202-neg | review the latest changes done by the debugger | 2026-12-02 | 261202-neg | [261202-neg-review-the-latest-changes-done-by-the-de](./quick/261202-neg-review-the-latest-changes-done-by-the-de/) |
+| 261209-browser-audit-roadmap-phases | Browser audit & roadmap creation (v23.0 phases 147-156) | 2026-12-09 | (uncommitted) | [261209-browser-audit-roadmap-phases](./quick/261209-browser-audit-roadmap-phases/) |
 
 ## Deferred Items
 
@@ -117,5 +118,4 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Operator Next Steps
 
-- `/gsd-discuss-phase 123` — gather context and clarify approach for code logic review
-- `/gsd-plan-phase 123` — skip discussion, plan directly
+- Start the next milestone with /gsd-new-milestone

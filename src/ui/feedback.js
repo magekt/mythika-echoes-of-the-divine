@@ -104,16 +104,16 @@ Toast.render = function(ctx) {
       ctx.font = R.fonts.md;
       ctx.textAlign = 'left';
       ctx.fillText(t.icon, 50, y + h / 2 + 4);
-      R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.md);
+      R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.lg);
       if (lines.length > 1) {
-        R.textCenter(ctx, lines[1], G.W / 2, y + 28, t.color, R.fonts.md);
+        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, R.fonts.lg);
       }
     } else {
       if (lines.length > 1) {
-        R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.md);
-        R.textCenter(ctx, lines[1], G.W / 2, y + 28, t.color, R.fonts.md);
+        R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.lg);
+        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, R.fonts.lg);
       } else {
-        R.textCenter(ctx, lines[0], G.W / 2, y + 17, t.color, R.fonts.md);
+        R.textCenter(ctx, lines[0], G.W / 2, y + 19, t.color, R.fonts.lg);
       }
     }
 
@@ -186,12 +186,12 @@ globalThis.UI.InlineHint = function(id, message, options) {
     ctx.fillRect(h.x, h.y, barW, h.h);
 
     // Text
-    R.text(ctx, h.message, h.x + 14, h.y + h.h / 2 + 4, R.colors.text, R.fonts.md);
+    R.text(ctx, h.message, h.x + 14, h.y + h.h / 2 + 4, R.colors.textPrimary, R.fonts.md);
 
     // Dismiss button (X)
     const btnX = h.x + h.w - 36;
     const btnY = h.y + 6;
-    const btnSize = 24;
+    const btnSize = R.spacing.l;
     const hover = h.contains(G.inputX || 0, G.inputY || 0);
 
     ctx.fillStyle = hover ? R.colors.borderFocus : R.colors.borderHairline;
@@ -205,17 +205,17 @@ globalThis.UI.InlineHint = function(id, message, options) {
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(btnX + 8, btnY + 8);
-    ctx.lineTo(btnX + btnSize - 8, btnY + btnSize - 8);
-    ctx.moveTo(btnX + btnSize - 8, btnY + 8);
-    ctx.lineTo(btnX + 8, btnY + btnSize - 8);
+    ctx.moveTo(btnX + R.spacing.s, btnY + R.spacing.s);
+    ctx.lineTo(btnX + btnSize - R.spacing.s, btnY + btnSize - R.spacing.s);
+    ctx.moveTo(btnX + btnSize - R.spacing.s, btnY + R.spacing.s);
+    ctx.lineTo(btnX + R.spacing.s, btnY + btnSize - R.spacing.s);
     ctx.stroke();
   };
 
   hint.handleTap = function(px, py) {
     const btnX = this.x + this.w - 36;
     const btnY = this.y + 6;
-    const btnSize = 24;
+    const btnSize = R.spacing.l;
 
     if (px >= btnX && px <= btnX + btnSize && py >= btnY && py <= btnY + btnSize) {
       addDismissed(this.dismissKey);
@@ -297,7 +297,7 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
 
     // Icon
     ctx.fillStyle = R.colors.white;
-    ctx.font = '12px "Geist", sans-serif';
+    ctx.font = R.fonts.md;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(b.icon, b.x + b.size / 2, b.y + b.size / 2 + 2);
@@ -305,8 +305,8 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
     // Tooltip
     if (tooltipVisible && b.tooltipText) {
       const lines = b.tooltipText.split('\n');
-      const lineH = 16;
-      const pad = 8;
+      const lineH = R.spacing.m;
+      const pad = R.spacing.s;
       const maxW = 180;
       let w = 0;
       ctx.font = R.fonts.sm;
@@ -434,8 +434,8 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     if (!t.visible) return;
 
     const lines = t.getLines();
-    const lineH = 16;
-    const pad = 10;
+    const lineH = R.spacing.m;
+    const pad = R.spacing.s * 1.25;
     const w = Math.min(maxWidth, t.getMaxLineWidth(lines) + pad * 2);
     const h = lines.length * lineH + pad * 2;
     const tx = t.getTx(w);
@@ -457,12 +457,12 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     // Content
     let ly = ty + pad + lineH / 2;
     for (const line of lines) {
-      R.text(ctx, line, tx + pad, ly, R.colors.orangeLight, R.fonts.sm);
+      R.text(ctx, line, tx + pad, ly, R.colors.orangeLight, R.fonts.md);
       ly += lineH;
     }
 
     // Arrow pointing to trigger
-    const arrowSize = 8;
+    const arrowSize = R.spacing.s;
     ctx.fillStyle = 'rgba(0,0,0,0.95)';
     ctx.beginPath();
     const cx = anchorX;

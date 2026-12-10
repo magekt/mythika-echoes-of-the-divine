@@ -107,6 +107,8 @@
     if (bootProbe) console.log('[Mythika] boot-phase scene-enter=' + (performance.now() - bootStarted).toFixed(1) + 'ms');
     // gInit (canvas, input, audio, rAF loop) lives in game.js.
     if (typeof gInit === 'function') gInit();
+    // Fluid typography: auto-scale fonts based on viewport size after G.W/G.H are set.
+    if (typeof R !== 'undefined' && R.applyFluidFontScale) R.applyFluidFontScale();
     if (bootProbe) console.log('[Mythika] boot-phase gInit=' + (performance.now() - bootStarted).toFixed(1) + 'ms');
     Input._ready = true;
     if (window.console && G.state) console.log('[Mythika] booted scene=' + G.state.scene);
