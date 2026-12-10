@@ -3,6 +3,30 @@
 globalThis.UI = globalThis.UI || {};
 const ui = globalThis.UI;
 
+// Import design tokens from centralized module (browser + Node)
+// Use a getter function to avoid re-declaration issues in test VM contexts
+function getDesignTokens() {
+  return (typeof globalThis !== 'undefined' && globalThis.designTokens) 
+    ? globalThis.designTokens 
+    : (typeof R !== 'undefined' && R.colors) ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts } : {};
+}
+
+// Destructure once - use var to allow re-assignment in test VM contexts
+var tokens = getDesignTokens();
+var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
+
+// Fallback for test environments without designTokens or R
+var c = colors || (typeof R !== 'undefined' ? R.colors : {
+  gold: '#e8a030', surfaceElevated: '#222240', surface: '#1a1a30',
+  borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)',
+  accent: '#e8a030', textPrimary: '#e8e0d0', textDim: '#6a7088',
+  orangeLight: '#f0c060', white: '#e8e0d0', danger: 'rgba(200,48,48,0.9)',
+  success: 'rgba(76,200,48,0.9)', info: '#3080c8', warning: 'rgba(232,160,48,0.9)'
+});
+var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { s: 8, m: 16, l: 24, xs: 4 });
+var rad = radius || (typeof R !== 'undefined' ? R.radius : { s: 5, xs: 3 });
+var ty = typography || (typeof R !== 'undefined' ? R.fonts : { md: '14px sans-serif', lg: '16px sans-serif', sm: '12px sans-serif' });
+
 // Toast queue - module-local array
 let toastQueue = [];
 const MAX_TOASTS = 3;
@@ -37,12 +61,14 @@ function isDismissed(key) {
 
 // ============================================================================
 // TOAST - Confirmation notifications that stack, respect reduced motion
+// Variants: default, success, warning, danger, info
 // ============================================================================
 function Toast(message, options) {
   const opts = options || {};
   const duration = opts.duration || TOAST_DURATION;
-  const color = opts.color || R.colors.gold;
-  const icon = opts.icon || '';
+  const variant = opts.variant || 'default';
+  const color = opts.color || (variant === 'success' ? c.success : variant === 'warning' ? c.warning : variant === 'danger' ? c.danger : variant === 'info' ? c.info : c.gold);
+  const icon = opts.icon || (variant === 'success' ? '✓' : variant === 'warning' ? '⚠' : variant === 'danger' ? '✕' : variant === 'info' ? 'ℹ' : '');
   const playSound = opts.sound !== false;
 
   if (toastQueue.length >= MAX_TOASTS) {
@@ -56,6 +82,7 @@ function Toast(message, options) {
     color: color,
     icon: icon,
     enterProgress: 0,
+    variant: variant,
     // Scene that created this toast (LAY-05). Toast.clearScene drops every
     // toast regardless of tag — Feedback has no achievement concept, so all
     // of its toasts die with the scene.
@@ -97,23 +124,23 @@ Toast.render = function(ctx) {
     const y = ty - (rm ? 0 : (1 - enter) * 12);
 
     ctx.globalAlpha = alpha;
-    R.roundRect(ctx, 40, y, 320, h, R.radius.s, 'rgba(0,0,0,0.85)');
+    R.roundRect(ctx, 40, y, 320, h, rad.s, c.surfaceElevated);
 
     if (t.icon) {
       ctx.fillStyle = t.color;
-      ctx.font = R.fonts.md;
+      ctx.font = ty.md;
       ctx.textAlign = 'left';
       ctx.fillText(t.icon, 50, y + h / 2 + 4);
-      R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.lg);
+      R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, ty.lg);
       if (lines.length > 1) {
-        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, R.fonts.lg);
+        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, ty.lg);
       }
     } else {
       if (lines.length > 1) {
-        R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, R.fonts.lg);
-        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, R.fonts.lg);
+        R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, ty.lg);
+        R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, ty.lg);
       } else {
-        R.textCenter(ctx, lines[0], G.W / 2, y + 19, t.color, R.fonts.lg);
+        R.textCenter(ctx, lines[0], G.W / 2, y + 19, t.color, ty.lg);
       }
     }
 
@@ -134,13 +161,15 @@ Toast.clearScene = function() {
 
 // ============================================================================
 // INLINE HINT - Contextual hints with accent bar, dismissible, bounded persistence
+// Variants: default, info, warning, success
 // ============================================================================
 globalThis.UI.InlineHint = function(id, message, options) {
   const opts = options || {};
+  const variant = opts.variant || 'default';
   const x = opts.x || 20;
   const y = opts.y || 600;
   const w = opts.w || G.W - 40;
-  const accentColor = opts.accentColor || R.colors.accent;
+  const accentColor = opts.accentColor || (variant === 'info' ? c.info : variant === 'warning' ? c.warning : variant === 'success' ? c.success : c.accent);
   const dismissKey = opts.dismissKey || ('hint_' + id);
 
   if (isDismissed(dismissKey)) {
@@ -152,6 +181,7 @@ globalThis.UI.InlineHint = function(id, message, options) {
     message: String(message || ''),
     accentColor: accentColor,
     dismissKey: dismissKey,
+    variant: variant,
     visible: true,
     _hovered: false,
     _pressed: false,
@@ -178,7 +208,7 @@ globalThis.UI.InlineHint = function(id, message, options) {
     const isHovered = h._hovered || h._pressed;
 
     // Background
-    R.roundRect(ctx, h.x, h.y, h.w, h.h, R.radius.s, R.colors.surfaceElevated);
+    R.roundRect(ctx, h.x, h.y, h.w, h.h, rad.s, c.surfaceElevated);
 
     // Accent bar on left
     const barW = 4;
@@ -186,36 +216,36 @@ globalThis.UI.InlineHint = function(id, message, options) {
     ctx.fillRect(h.x, h.y, barW, h.h);
 
     // Text
-    R.text(ctx, h.message, h.x + 14, h.y + h.h / 2 + 4, R.colors.textPrimary, R.fonts.md);
+    R.text(ctx, h.message, h.x + 14, h.y + h.h / 2 + 4, c.textPrimary, ty.md);
 
     // Dismiss button (X)
     const btnX = h.x + h.w - 36;
     const btnY = h.y + 6;
-    const btnSize = R.spacing.l;
+    const btnSize = sp.l;
     const hover = h.contains(G.inputX || 0, G.inputY || 0);
 
-    ctx.fillStyle = hover ? R.colors.borderFocus : R.colors.borderHairline;
-    R.roundRect(ctx, btnX, btnY, btnSize, btnSize, R.radius.xs, 'rgba(255,255,255,0.05)');
-    ctx.strokeStyle = hover ? R.colors.accent : R.colors.borderHairline;
+    ctx.fillStyle = hover ? c.borderFocus : c.borderHairline;
+    R.roundRect(ctx, btnX, btnY, btnSize, btnSize, rad.xs, 'rgba(255,255,255,0.05)');
+    ctx.strokeStyle = hover ? c.accent : c.borderHairline;
     ctx.lineWidth = 1;
     ctx.strokeRect(btnX + 0.5, btnY + 0.5, btnSize - 1, btnSize - 1);
 
     // X icon
-    ctx.strokeStyle = hover ? R.colors.accent : R.colors.textDim;
+    ctx.strokeStyle = hover ? c.accent : c.textDim;
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(btnX + R.spacing.s, btnY + R.spacing.s);
-    ctx.lineTo(btnX + btnSize - R.spacing.s, btnY + btnSize - R.spacing.s);
-    ctx.moveTo(btnX + btnSize - R.spacing.s, btnY + R.spacing.s);
-    ctx.lineTo(btnX + R.spacing.s, btnY + btnSize - R.spacing.s);
+    ctx.moveTo(btnX + sp.s, btnY + sp.s);
+    ctx.lineTo(btnX + btnSize - sp.s, btnY + btnSize - sp.s);
+    ctx.moveTo(btnX + btnSize - sp.s, btnY + sp.s);
+    ctx.lineTo(btnX + sp.s, btnY + btnSize - sp.s);
     ctx.stroke();
   };
 
   hint.handleTap = function(px, py) {
     const btnX = this.x + this.w - 36;
     const btnY = this.y + 6;
-    const btnSize = R.spacing.l;
+    const btnSize = sp.l;
 
     if (px >= btnX && px <= btnX + btnSize && py >= btnY && py <= btnY + btnSize) {
       addDismissed(this.dismissKey);
@@ -233,13 +263,14 @@ globalThis.UI.InlineHint = function(id, message, options) {
 
 // ============================================================================
 // CONTEXTUAL BADGE - Status indicators with variants, tooltip on hover/long-press
+// Variants: ready, blocked, progress, new, complete
 // ============================================================================
 const BADGE_VARIANTS = {
-  ready: { color: R.colors.success, icon: '★', pulse: true },
-  blocked: { color: R.colors.danger, icon: '🔒', pulse: false },
-  progress: { color: R.colors.info, icon: '⟳', pulse: true },
-  new: { color: R.colors.warning, icon: '●', pulse: true },
-  complete: { color: R.colors.success, icon: '✓', pulse: false }
+  ready: { color: c.success, icon: '★', pulse: true },
+  blocked: { color: c.danger, icon: '🔒', pulse: false },
+  progress: { color: c.info, icon: '⟳', pulse: true },
+  new: { color: c.warning, icon: '●', pulse: true },
+  complete: { color: c.success, icon: '✓', pulse: false }
 };
 
 globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
@@ -296,8 +327,8 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
     ctx.globalAlpha = 1;
 
     // Icon
-    ctx.fillStyle = R.colors.white;
-    ctx.font = R.fonts.md;
+    ctx.fillStyle = c.white;
+    ctx.font = ty.md;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(b.icon, b.x + b.size / 2, b.y + b.size / 2 + 2);
@@ -305,11 +336,11 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
     // Tooltip
     if (tooltipVisible && b.tooltipText) {
       const lines = b.tooltipText.split('\n');
-      const lineH = R.spacing.m;
-      const pad = R.spacing.s;
+      const lineH = sp.m;
+      const pad = sp.s;
       const maxW = 180;
       let w = 0;
-      ctx.font = R.fonts.sm;
+      ctx.font = ty.sm;
       for (const line of lines) {
         const mw = ctx.measureText(line).width;
         if (mw > w) w = mw;
@@ -325,12 +356,12 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
       if (ty < 5) ty = b.y + b.size + 8;
 
       ctx.globalAlpha = 0.95;
-      R.roundRect(ctx, tx, ty, w, h, R.radius.s, 'rgba(0,0,0,0.9)');
+      R.roundRect(ctx, tx, ty, w, h, rad.s, 'rgba(0,0,0,0.9)');
       ctx.globalAlpha = 1;
 
       let ly = ty + pad + lineH / 2;
       for (const line of lines) {
-        R.textCenter(ctx, line, tx + w / 2, ly, R.colors.orangeLight, R.fonts.sm);
+        R.textCenter(ctx, line, tx + w / 2, ly, c.orangeLight, ty.sm);
         ly += lineH;
       }
     }
@@ -343,6 +374,7 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
 
 // ============================================================================
 // BLOCKER TOOLTIP - Anchored tooltip explaining blockers with reason + requirement + action
+// Variants: default
 // ============================================================================
 globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
   const opts = options || {};
@@ -434,8 +466,8 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     if (!t.visible) return;
 
     const lines = t.getLines();
-    const lineH = R.spacing.m;
-    const pad = R.spacing.s * 1.25;
+    const lineH = sp.m;
+    const pad = sp.s * 1.25;
     const w = Math.min(maxWidth, t.getMaxLineWidth(lines) + pad * 2);
     const h = lines.length * lineH + pad * 2;
     const tx = t.getTx(w);
@@ -448,21 +480,21 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     t._computedY = ty;
 
     // Background
-    R.roundRect(ctx, tx, ty, w, h, R.radius.s, 'rgba(0,0,0,0.95)');
+    R.roundRect(ctx, tx, ty, w, h, rad.s, 'rgba(0,0,0,0.95)');
     // Gold border
-    ctx.strokeStyle = R.colors.gold;
+    ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
     ctx.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
 
     // Content
     let ly = ty + pad + lineH / 2;
     for (const line of lines) {
-      R.text(ctx, line, tx + pad, ly, R.colors.orangeLight, R.fonts.md);
+      R.text(ctx, line, tx + pad, ly, c.orangeLight, ty.md);
       ly += lineH;
     }
 
     // Arrow pointing to trigger
-    const arrowSize = R.spacing.s;
+    const arrowSize = sp.s;
     ctx.fillStyle = 'rgba(0,0,0,0.95)';
     ctx.beginPath();
     const cx = anchorX;

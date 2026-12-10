@@ -7,16 +7,93 @@
  * designTokens via this merged object.
  */
 
+// Complete fallback tokens for test environments where design-tokens.js isn't loaded
+// This mirrors the flat structure of the original R.colors object
+const fallbackTokens = {
+  colors: {
+    // Core palette (flat for backward compatibility)
+    bg: '#0a0a1a', bg2: '#15152a', panel: '#1a1a30', panelLight: '#2a2a45',
+    orange: '#e8a030', orangeLight: '#f0c060', orangeDark: '#b07020',
+    blue: '#3080c8', blueLight: '#60a0e0', blueDark: '#1a4060',
+    gold: '#e8a030', goldLight: '#f0c060', goldDark: '#b07020',
+    red: '#c83030', green: '#30c830', white: '#e8e0d0',
+    hp: '#c83030', mp: '#3080c8', exp: '#30c830',
+    text: '#e8e0d0', textDim: '#98a0b8', textDark: '#6a7088',
+    btn: '#1a2040', btnHover: '#252555', btnGold: '#e8a030', btnRed: '#a03030',
+    highlight: '#e8a030',
+    indian: { saffron: '#e8a030', crimson: '#c83030', gold: '#e8a030',
+              peacock: '#2080a0', lotus: '#e8a0a0', sandal: '#d0b080' },
+    // Semantic tokens for premium theming
+    surface: '#1a1a30',
+    surfaceElevated: '#222240',
+    surfaceGlass: 'rgba(26,26,48,0.85)',
+    borderHairline: 'rgba(232,160,48,0.12)',
+    borderFocus: 'rgba(232,160,48,0.6)',
+    accent: '#e8a030',
+    accentMuted: 'rgba(232,160,48,0.15)',
+    subtleWhite: 'rgba(255,255,255,0.08)',
+    hpBarBackground: 'rgba(48,200,48,0.2)',
+    damageBarBackground: 'rgba(200,48,48,0.2)',
+    overlayDark: 'rgba(0,0,0,0.6)',
+    overlayMuted: 'rgba(0,0,0,0.4)',
+    overlayMedium: 'rgba(0,0,0,0.5)',
+    goldMuted: 'rgba(232,160,48,0.25)',
+    textPrimary: '#e8e0d0',
+    textSecondary: '#98a0b8',
+    textMuted: '#6a7088',
+    info: '#3080c8',
+    overlay: 'rgba(0,0,0,0.6)',
+    insetHighlight: 'rgba(255,255,255,0.10)',
+    insetShade: 'rgba(0,0,0,0.30)',
+    disabled: 'rgba(120,120,140,0.5)',
+    hairline: 'rgba(255,255,255,0.08)',
+    shadow: 'rgba(0,0,0,0.40)',
+    shadowSm: 'rgba(0,0,0,0.20)',
+    shadowLg: 'rgba(0,0,0,0.60)',
+    focus: 'rgba(232,160,48,0.6)',
+    success: 'rgba(76,200,48,0.9)',
+    warning: 'rgba(232,160,48,0.9)',
+    danger: 'rgba(200,48,48,0.9)',
+    elements: {
+      fire:      { primary: '#ff6020', secondary: '#ff9040' },
+      ice:       { primary: '#a0e0ff', secondary: '#d0f0ff' },
+      lightning: { primary: '#c0c0ff', secondary: '#ffffff' },
+      dark:      { primary: '#8040ff', secondary: '#402060' },
+      holy:      { primary: '#e8e0d0', secondary: '#f0c060' },
+      default:   { primary: '#e8a030', secondary: '#f0c060' }
+    }
+  },
+  spacing: { xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48, xxxl: 64 },
+  radius: { xs: 3, s: 5, m: 8, l: 10 },
+  typography: {
+    families: { display: '"PP Editorial New", Georgia, serif', sans: '"Geist", -apple-system, BlinkMacSystemFont, sans-serif', mono: '"Geist Mono", monospace' },
+    scale: { display: 36, displayLg: 30, displayMd: 24, displaySm: 18, xl: 20, lg: 16, md: 14, sm: 12, xs: 10, mono: 12, tabular: 14 },
+    fluidScale: { base: 1, min: 0.75, max: 1.5 },
+    accessibilityScale: { base: 1, steps: [1, 1.15, 1.3] }
+  },
+  shadows: { sm: '0 1px 2px rgba(0,0,0,0.2)', md: '0 4px 8px rgba(0,0,0,0.3)', lg: '0 8px 24px rgba(0,0,0,0.4)', xl: '0 16px 48px rgba(0,0,0,0.5)', focus: '0 0 0 2px rgba(232,160,48,0.6)' },
+  transitions: { fast: 150, normal: 250, slow: 400, spring: { stiffness: 300, damping: 24, mass: 1 }, premium: function(t) { return t * t * (3 - 2 * t); } },
+  zIndex: { base: 0, dropdown: 100, modal: 200, toast: 300, tooltip: 400, loading: 500 },
+  breakpoints: { phone: 400, phoneLand: 720, tablet: 768, desktop: 1024, wide: 1440 }
+};
+
 // Load design tokens from centralized module (browser + Node)
 const designTokens = (typeof globalThis !== 'undefined' && globalThis.designTokens) 
   ? globalThis.designTokens 
   : (typeof module !== 'undefined' && module.exports && require) 
     ? require('../ui/design-tokens.js') 
-    : {};
+    : fallbackTokens;
+
+// Create flat fonts object for backward compatibility (code expects R.fonts.lg, R.fonts.md, etc.)
+const flatFonts = (designTokens.typography && designTokens.typography.scale) 
+  ? Object.fromEntries(Object.entries(designTokens.typography.scale).map(([k, v]) => [k, `${v}px ${designTokens.typography.families.sans}`]))
+  : { display: '36px "PP Editorial New", Georgia, serif', displayLg: '30px "PP Editorial New", Georgia, serif', displayMd: '24px "PP Editorial New", Georgia, serif', displaySm: '18px "PP Editorial New", Georgia, serif', xl: '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', mono: '12px "Geist Mono", monospace', tabular: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif' };
 
 const R = {
   // Spread all design tokens into R for backward compatibility
   ...designTokens,
+  // Override with flat fonts for backward compatibility
+  fonts: flatFonts,
 
   // Existing utilities that are not tokens (rendering primitives, effects, etc.)
 

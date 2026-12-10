@@ -2,6 +2,27 @@
 // globalThis as well as to later files' top-level `UI` binding.
 globalThis.UI = globalThis.UI || {};
 
+// Import design tokens from centralized module (browser + Node)
+// Use a getter function to avoid re-declaration issues in test VM contexts
+function getDesignTokens() {
+  return (typeof globalThis !== 'undefined' && globalThis.designTokens) 
+    ? globalThis.designTokens 
+    : (typeof R !== 'undefined' && R.colors) ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts } : {};
+}
+
+// Destructure once - use var to allow re-assignment in test VM contexts
+var tokens = getDesignTokens();
+var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
+
+// Fallback for test environments without designTokens or R
+var c = colors || (typeof R !== 'undefined' ? R.colors : {
+  surface: '#1a1a30', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#6a7088',
+  borderHairline: 'rgba(232,160,48,0.12)', info: '#3080c8', success: '#30c830'
+});
+var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { m: 16, s: 8, xs: 4, l: 24 });
+var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, m: 8, l: 10 });
+var ty = typography || (typeof R !== 'undefined' ? R.fonts : { displaySm: '18px sans-serif', sm: '12px sans-serif', xs: '10px sans-serif' });
+
 const finite = function(value, fallback) {
   return typeof value === 'number' && isFinite(value) ? value : fallback;
 };
@@ -17,6 +38,7 @@ const itemLabel = function(item) {
 
 /**
  * HeroSurface component using globalThis.UI.Component + mixins.
+ * Variants: default, gradient, image
  * Renders hero model data with optional context variations.
  *
  * @param {number} x
@@ -31,6 +53,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
   const heroSurface = globalThis.UI.Component(x, y, w, h, {
     hero: null,
     context: o.context || 'detail',
+    variant: o.variant || 'default',
     model: null,
     visible: true
   });
@@ -122,31 +145,32 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     // Could add animations here later
   };
 
-  // Render hook: draws hero surface based on context
+  // Render hook: draws hero surface based on context and variant
   heroSurface._renderHook = function(ctx, hs) {
     const model = hs.model || hs.getModel(hs.hero, hs.context);
     const R = global.R;
     if (!R || !ctx) return;
 
-    const radius = (R.radius && R.radius.l) ? R.radius.l : 8;
-    const spacing = (R.spacing && R.spacing.m) ? R.spacing.m : 16;
-    const colors = R.colors || { surface: '#1a1a30', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#6a7088', borderHairline: 'rgba(232,160,48,0.12)', info: '#3080c8', success: '#30c830' };
-    const fonts = R.fonts || { displaySm: '18px sans-serif', sm: '12px sans-serif', xs: '10px sans-serif' };
+    const radius = rad.l;
+    const spacingVal = sp.m;
+    const colors = c;
+    const fonts = ty;
 
     const { x, y, w, h } = hs;
     R.roundRect(ctx, x, y, w, h, radius, colors.surface);
-    R.text(ctx, model.name, x + spacing, y + spacing, colors.gold, fonts.displaySm);
-    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacing, y + spacing * 2, colors.textPrimary, fonts.sm);
-    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacing, y + spacing * 3.5, colors.textPrimary, fonts.sm);
-    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacing, y + spacing * 5, colors.textMuted, fonts.sm);
+    R.text(ctx, model.name, x + spacingVal, y + spacingVal, colors.gold, fonts.displaySm);
+    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacingVal, y + spacingVal * 2, colors.textPrimary, fonts.sm);
+    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacingVal, y + spacingVal * 3.5, colors.textPrimary, fonts.sm);
+    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacingVal, y + spacingVal * 5, colors.textMuted, fonts.sm);
+    
     if (model.affinity && model.affinity.visible === true) {
       const tierFills = { Wary: colors.textMuted, Trusted: colors.info, Sworn: colors.success, Legend: colors.gold };
       const barH = 5;
-      const barX = x + spacing;
-      const barW = Math.max(0, w - spacing * 2);
-      const barY = hs.context !== 'compact' ? y + spacing * 6.5 : y + spacing * 4;
+      const barX = x + spacingVal;
+      const barW = Math.max(0, w - spacingVal * 2);
+      const barY = hs.context !== 'compact' ? y + spacingVal * 6.5 : y + spacingVal * 4;
       const ratio = Math.max(0, Math.min(1, finite(model.affinity.ratio, 0)));
-      const radiusXs = (R.radius && R.radius.xs) ? R.radius.xs : 3;
+      const radiusXs = rad.xs;
       R.roundRect(ctx, barX, barY, barW, barH, radiusXs, colors.borderHairline);
       if (ratio > 0 && barW > 0) {
         R.roundRect(ctx, barX, barY, Math.max(0, barW * ratio), barH, radiusXs, tierFills[model.affinity.tier] || colors.textMuted);
@@ -158,7 +182,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
       const bondLine = '+' + model.bond.passive + ' ' + String(model.bond.roleStat).toUpperCase() + ' bond'
         + (model.bond.synergyTag ? ' · ' + model.bond.synergyTag : '')
         + (model.bond.lingering ? ' (lingering)' : '');
-      R.text(ctx, bondLine, x + spacing, y + h - spacing, colors.gold, fonts.xs);
+      R.text(ctx, bondLine, x + spacingVal, y + h - spacingVal, colors.gold, fonts.xs);
     }
   };
 

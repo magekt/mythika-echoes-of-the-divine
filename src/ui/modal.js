@@ -2,6 +2,31 @@
 // globalThis as well as to later files' top-level `UI` binding.
 globalThis.UI = globalThis.UI || {};
 
+// Import design tokens from centralized module (browser + Node)
+// Use a getter function to avoid re-declaration issues in test VM contexts
+function getDesignTokens() {
+  return (typeof globalThis !== 'undefined' && globalThis.designTokens) 
+    ? globalThis.designTokens 
+    : (typeof R !== 'undefined' && R.colors) ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts } : {};
+}
+
+// Destructure once - use var to allow re-assignment in test VM contexts
+var tokens = getDesignTokens();
+var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
+
+// Fully self-contained fallbacks for test environments (don't depend on R)
+var c = colors || {
+  panel: '#1a1a30', hairline: 'rgba(232,160,48,0.12)', gold: '#e8a030',
+  textPrimary: '#e8e0d0', textMuted: '#98a0b8', overlay: 'rgba(0,0,0,0.6)',
+  surfaceElevated: '#222240', focus: 'rgba(232,160,48,0.6)',
+  accent: '#e8a030', goldLight: '#f0c060', borderFocus: 'rgba(232,160,48,0.6)',
+  surface: '#1a1a30', white: '#e8e0d0', textDim: '#98a0b8',
+  borderHairline: 'rgba(232,160,48,0.12)', danger: 'rgba(200,48,48,0.9)'
+};
+var sp = spacing || { l: 32, m: 16, s: 8, xs: 4, xl: 32, xxl: 48 };
+var rad = radius || { l: 8, m: 8, s: 5, xs: 3 };
+var ty = typography || { displaySm: '18px "PP Editorial New", Georgia, serif', md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif' };
+
 UI.Modal = UI.Modal || {};
 UI.Modal.active = null;
 UI.Modal.queue = [];
@@ -18,6 +43,7 @@ UI.Modal.clearAll = function() {
 
 /**
  * Creates a modal component using UI.Component + mixins.
+ * Variants: default, confirm, alert, form
  * @param {object} opts
  * @returns {object}
  */
@@ -30,9 +56,15 @@ UI.Modal.create = function(opts) {
     body = '';
   }
 
-  // Safe access to R properties for test environments
-  const spacing = (typeof R !== 'undefined' && R.spacing) ? R.spacing : { l: 32, m: 16, s: 8, xs: 4 };
-  const colors = (typeof R !== 'undefined' && R.colors) ? R.colors : { panel: '#1a1a30', hairline: 'rgba(232,160,48,0.12)' };
+  // Variant support: default, confirm, alert, form
+  const variant = opts.variant || 'default';
+  const variantDefaults = {
+    default: { color: c.surfaceElevated, borderColor: c.hairline },
+    confirm: { color: c.surfaceElevated, borderColor: c.hairline },
+    alert: { color: c.surfaceElevated, borderColor: c.hairline },
+    form: { color: c.surfaceElevated, borderColor: c.hairline }
+  };
+  const v = variantDefaults[variant] || variantDefaults.default;
 
   const m = UI.Component(opts.x || 40, opts.y || 200, opts.w || 320, opts.h || 200, {
     title: opts.title || '',
@@ -47,20 +79,23 @@ UI.Modal.create = function(opts) {
     _btnProgress: [],
     _buttonList: [],
     _openedAt: 0,
-    color: opts.color || colors.panel,
-    borderColor: opts.borderColor || colors.hairline,
+    color: opts.color || v.color,
+    borderColor: opts.borderColor || v.borderColor,
     _buildButtons: function() {
       this._buttonList = [];
       const bw = Math.min(150, (this.w - 40) / Math.max(1, this.buttons.length));
       const totalW = this.buttons.length * bw + (this.buttons.length - 1) * 12;
       let bx = this.x + (this.w - totalW) / 2;
       const btnH = this.buttonHeight || 44;
-      const by = this.y + this.h - btnH - spacing.l;
+      const by = this.y + this.h - btnH - sp.l;
       for (let i = 0; i < this.buttons.length; i++) {
         const btnDef = this.buttons[i];
         // Fallback to UI.Button if MagneticBtn not available (test env)
         const BtnCtor = (typeof UI !== 'undefined' && UI.MagneticBtn) ? UI.MagneticBtn : UI.Button;
-        const btn = BtnCtor(bx, by, bw, btnH, btnDef.label, btnDef.primary ? R.colors.btnGold : R.colors.btn);
+        // Use semantic colors: primary uses accent, secondary uses surface with accent border
+        const btnColor = btnDef.primary ? c.accent : c.surface;
+        const btnHoverColor = btnDef.primary ? c.goldLight : c.borderFocus;
+        const btn = BtnCtor(bx, by, bw, btnH, btnDef.label, btnColor, btnHoverColor, btnDef.primary ? c.white : c.textPrimary);
         btn._modalResult = btnDef.value !== undefined ? btnDef.value : i;
         btn.onClick = function() {
           UI.Modal.dismiss(btn._modalResult);
@@ -121,19 +156,19 @@ UI.Modal._renderHook = function(ctx, m) {
       reducedMotion: baseR.reducedMotion || function() { return false; },
       easePremium: baseR.easePremium || function(t) { return t * t * (3 - 2 * t); },
       colors: Object.assign({
-        overlay: 'rgba(0,0,0,0.6)', surfaceElevated: '#222240', hairline: 'rgba(232,160,48,0.12)', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#98a0b8'
+        overlay: c.overlay, surfaceElevated: c.surfaceElevated, hairline: c.hairline, gold: c.gold, textPrimary: c.textPrimary, textMuted: c.textMuted
       }, baseR.colors || {}),
       spacing: Object.assign({ m: 16, s: 8 }, baseR.spacing || {}),
-      fonts: Object.assign({ displaySm: '18px sans-serif', md: '14px sans-serif', sm: '12px sans-serif' }, baseR.fonts || {}),
-      radius: Object.assign({ l: 8 }, baseR.radius || {}),
+      fonts: Object.assign({ displaySm: ty.displaySm, md: ty.md, sm: ty.sm }, baseR.fonts || {}),
+      radius: Object.assign({ l: rad.l }, baseR.radius || {}),
       doubleBezel: baseR.doubleBezel || function(ctx, x, y, w, h, opts) {
         const r = (opts && opts.radius) || 8;
-        ctx.fillStyle = (opts && opts.shellFill) || '#222240';
+        ctx.fillStyle = (opts && opts.shellFill) || c.surfaceElevated;
         ctx.fillRect(x, y, w, h);
       },
       textCenter: baseR.textCenter || function(ctx, str, x, y, color, font) {
-        ctx.fillStyle = color || '#e8e0d0';
-        ctx.font = font || '14px sans-serif';
+        ctx.fillStyle = color || c.textPrimary;
+        ctx.font = font || ty.md;
         ctx.textAlign = 'center';
         ctx.fillText(str, Math.floor(x), Math.floor(y));
         ctx.textAlign = 'left';
@@ -266,13 +301,13 @@ UI.Modal._paint = function(ctx, m) {
   // Safe access to R properties for test environments
   const Rsafe = (typeof R !== 'undefined') ? R : {
     easePremium: function(t) { return t * t * (3 - 2 * t); },
-    colors: { overlay: 'rgba(0,0,0,0.6)', surfaceElevated: '#222240', hairline: 'rgba(232,160,48,0.12)', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#98a0b8' },
+    colors: { overlay: c.overlay, surfaceElevated: c.surfaceElevated, hairline: c.hairline, gold: c.gold, textPrimary: c.textPrimary, textMuted: c.textMuted },
     spacing: { m: 16, s: 8 },
-    fonts: { displaySm: '18px sans-serif', md: '14px sans-serif', sm: '12px sans-serif' },
-    radius: { l: 8 },
+    fonts: { displaySm: ty.displaySm, md: ty.md, sm: ty.sm },
+    radius: { l: rad.l },
     doubleBezel: function(ctx, x, y, w, h, opts) {
       const r = (opts && opts.radius) || 8;
-      ctx.fillStyle = (opts && opts.shellFill) || '#222240';
+      ctx.fillStyle = (opts && opts.shellFill) || c.surfaceElevated;
       ctx.fillRect(x, y, w, h);
     }
   };
@@ -293,14 +328,14 @@ UI.Modal._paint = function(ctx, m) {
     shellStroke: m.borderColor || Rsafe.colors.hairline,
     radius: Rsafe.radius.l,
   });
-  R.textCenter(ctx, m.title, m.x + m.w / 2, m.y + Rsafe.spacing.m, Rsafe.colors.gold, Rsafe.fonts.displaySm);
+  Rsafe.textCenter(ctx, m.title, m.x + m.w / 2, m.y + Rsafe.spacing.m, Rsafe.colors.gold, Rsafe.fonts.displaySm);
   if (m.body) {
-    R.textCenter(ctx, m.body, m.x + m.w / 2, m.y + Rsafe.spacing.m * 2, Rsafe.colors.textPrimary, Rsafe.fonts.md);
+    Rsafe.textCenter(ctx, m.body, m.x + m.w / 2, m.y + Rsafe.spacing.m * 2, Rsafe.colors.textPrimary, Rsafe.fonts.md);
   }
   let ly = m.y + Rsafe.spacing.m * 3;
   for (const line of m.lines) {
     ly += Rsafe.spacing.s;
-    R.textCenter(ctx, line, m.x + m.w / 2, ly, Rsafe.colors.textMuted, Rsafe.fonts.sm);
+    Rsafe.textCenter(ctx, line, m.x + m.w / 2, ly, Rsafe.colors.textMuted, Rsafe.fonts.sm);
   }
   // Phase 48 — PAN-03: 40ms stagger cascade for buttons.
   for (let i = 0; i < m._buttonList.length; i++) {
