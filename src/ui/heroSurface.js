@@ -15,13 +15,61 @@ var tokens = getDesignTokens();
 var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
 
 // Fallback for test environments without designTokens or R
-var c = colors || (typeof R !== 'undefined' ? R.colors : {
-  surface: '#1a1a30', gold: '#e8a030', textPrimary: '#e8e0d0', textMuted: '#6a7088',
-  borderHairline: 'rgba(232,160,48,0.12)', info: '#3080c8', success: '#30c830'
-});
-var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { m: 16, s: 8, xs: 4, l: 24 });
-var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, m: 8, l: 10 });
-var ty = typography || (typeof R !== 'undefined' ? R.fonts : { displaySm: '18px sans-serif', sm: '12px sans-serif', xs: '10px sans-serif' });
+  // Check if colors has the full design token structure (palette, semantic, text, legacy)
+  // If not, build a complete colors object from R.colors or use hardcoded defaults
+  // Also verify that text/legacy are objects with expected properties, not primitive values
+  var hasFullStructure = colors && colors.palette && colors.semantic && 
+    colors.text && typeof colors.text === 'object' && colors.text.textPrimary &&
+    colors.legacy && typeof colors.legacy === 'object' && colors.legacy.gold;
+  
+  if (!hasFullStructure) {
+    colors = (typeof R !== 'undefined' && R.colors && typeof R.colors === 'object' ? {
+      palette: (R.colors.palette && typeof R.colors.palette === 'object') ? R.colors.palette : {
+        saffron: '#e8a030', crimson: '#c83030', gold: '#e8a030',
+        peacock: '#2080a0', lotus: '#e8a0a0', sandal: '#d0b080'
+      },
+      semantic: (R.colors.semantic && typeof R.colors.semantic === 'object') ? R.colors.semantic : {
+        surface: '#1a1a30', surfaceElevated: '#222240', surfaceGlass: 'rgba(26,26,48,0.85)',
+        borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)',
+        accent: '#e8a030', accentMuted: 'rgba(232,160,48,0.15)', focus: 'rgba(232,160,48,0.6)',
+        success: 'rgba(76,200,48,0.9)', warning: 'rgba(232,160,48,0.9)',
+        danger: 'rgba(200,48,48,0.9)', disabled: 'rgba(120,120,140,0.5)',
+        overlay: 'rgba(0,0,0,0.6)', overlayMuted: 'rgba(0,0,0,0.4)',
+        overlayMedium: 'rgba(0,0,0,0.5)', goldMuted: 'rgba(232,160,48,0.25)',
+        hpBarBackground: 'rgba(48,200,48,0.2)', damageBarBackground: 'rgba(200,48,48,0.2)',
+        subtleWhite: 'rgba(255,255,255,0.08)', insetHighlight: 'rgba(255,255,255,0.10)',
+        insetShade: 'rgba(0,0,0,0.30)', hairline: 'rgba(255,255,255,0.08)',
+        shadow: 'rgba(0,0,0,0.40)', shadowSm: 'rgba(0,0,0,0.20)', shadowLg: 'rgba(0,0,0,0.60)'
+      },
+      text: (R.colors.text && typeof R.colors.text === 'object' && R.colors.text.textPrimary) ? R.colors.text : {
+        textPrimary: '#e8e0d0', textSecondary: '#98a0b8', textMuted: '#6a7088', textDark: '#6a7088'
+      },
+      legacy: (R.colors.legacy && typeof R.colors.legacy === 'object' && R.colors.legacy.gold) ? R.colors.legacy : {
+        bg: '#0a0a1a', bg2: '#15152a', panel: '#1a1a30', panelLight: '#2a2a45',
+        btn: '#1a2040', btnHover: '#252555', btnGold: '#e8a030', btnRed: '#a03030',
+        highlight: '#e8a030', hp: '#c83030', mp: '#3080c8', exp: '#30c830',
+        gold: '#e8a030', goldLight: '#f0c060', goldDark: '#b07020',
+        goldMuted: 'rgba(232,160,48,0.25)', orange: '#e8a030', orangeLight: '#f0c060',
+        orangeDark: '#b07020', blue: '#3080c8', blueLight: '#60a0e0', blueDark: '#1a4060',
+        red: '#c83030', green: '#30c830', white: '#e8e0d0',
+        hpBarBackground: 'rgba(48,200,48,0.2)', damageBarBackground: 'rgba(200,48,48,0.2)',
+        subtleWhite: 'rgba(255,255,255,0.08)', insetHighlight: 'rgba(255,255,255,0.10)',
+        insetShade: 'rgba(0,0,0,0.30)', hairline: 'rgba(255,255,255,0.08)',
+        shadow: 'rgba(0,0,0,0.40)', shadowSm: 'rgba(0,0,0,0.20)', shadowLg: 'rgba(0,0,0,0.60)',
+        focus: 'rgba(232,160,48,0.6)', success: 'rgba(76,200,48,0.9)',
+        warning: 'rgba(232,160,48,0.9)', danger: 'rgba(200,48,48,0.9)',
+        overlay: 'rgba(0,0,0,0.6)', disabled: 'rgba(120,120,140,0.5)'
+      }
+    } : {
+      palette: { saffron: '#e8a030', crimson: '#c83030', gold: '#e8a030', peacock: '#2080a0', lotus: '#e8a0a0', sandal: '#d0b080' },
+      semantic: { surface: '#1a1a30', surfaceElevated: '#222240', surfaceGlass: 'rgba(26,26,48,0.85)', borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)', accent: '#e8a030', accentMuted: 'rgba(232,160,48,0.15)', focus: 'rgba(232,160,48,0.6)', success: 'rgba(76,200,48,0.9)', warning: 'rgba(232,160,48,0.9)', danger: 'rgba(200,48,48,0.9)', disabled: 'rgba(120,120,140,0.5)', overlay: 'rgba(0,0,0,0.6)', overlayMuted: 'rgba(0,0,0,0.4)', overlayMedium: 'rgba(0,0,0,0.5)', goldMuted: 'rgba(232,160,48,0.25)', hpBarBackground: 'rgba(48,200,48,0.2)', damageBarBackground: 'rgba(200,48,48,0.2)', subtleWhite: 'rgba(255,255,255,0.08)', insetHighlight: 'rgba(255,255,255,0.10)', insetShade: 'rgba(0,0,0,0.30)', hairline: 'rgba(255,255,255,0.08)', shadow: 'rgba(0,0,0,0.40)', shadowSm: 'rgba(0,0,0,0.20)', shadowLg: 'rgba(0,0,0,0.60)' },
+      text: { textPrimary: '#e8e0d0', textSecondary: '#98a0b8', textMuted: '#6a7088', textDark: '#6a7088' },
+      legacy: { gold: '#e8a030' }
+    });
+  }
+  var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { m: 16, s: 8, xs: 4, l: 24 });
+  var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, m: 8, l: 10 });
+  var ty = typography || (typeof R !== 'undefined' ? R.fonts : { displaySm: '18px sans-serif', sm: '12px sans-serif', xs: '10px sans-serif' });
 
 const finite = function(value, fallback) {
   return typeof value === 'number' && isFinite(value) ? value : fallback;
@@ -153,12 +201,49 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
 
     const radius = rad.l;
     const spacingVal = sp.m;
-    const colors = c;
     const fonts = ty;
 
     const { x, y, w, h } = hs;
-    R.roundRect(ctx, x, y, w, h, radius, colors.surface);
-    R.text(ctx, model.name, x + spacingVal, y + spacingVal, colors.gold, fonts.displaySm);
+
+    // Variant-based background rendering
+    const variant = hs.variant || 'default';
+    if (variant === 'gradient') {
+      // Indian color palette gradient background
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      grad.addColorStop(0, colors.palette.saffron);
+      grad.addColorStop(0.5, colors.palette.gold);
+      grad.addColorStop(1, colors.palette.crimson);
+      R.roundRect(ctx, x, y, w, h, radius, grad);
+      // Subtle overlay for text readability
+      R.roundRect(ctx, x, y, w, h, radius, 'rgba(0,0,0,0.25)');
+    } else if (variant === 'image') {
+      // Image variant: decorative pattern using design tokens
+      R.roundRect(ctx, x, y, w, h, radius, colors.semantic.surface);
+      // Draw subtle pattern lines using indian palette
+      ctx.strokeStyle = colors.palette.sandal;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < w; i += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x + i, y);
+        ctx.lineTo(x + i, y + h);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = colors.palette.lotus;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < h; i += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + i);
+        ctx.lineTo(x + w, y + i);
+        ctx.stroke();
+      }
+      // Subtle overlay
+      R.roundRect(ctx, x, y, w, h, radius, 'rgba(0,0,0,0.15)');
+    } else {
+      // Default variant: existing solid surface
+      R.roundRect(ctx, x, y, w, h, radius, colors.semantic.surface);
+    }
+
+    R.text(ctx, model.name, x + spacingVal, y + spacingVal, colors.palette.gold, fonts.displaySm);
     R.text(ctx, model.role + ' · Lv.' + model.level, x + spacingVal, y + spacingVal * 2, colors.textPrimary, fonts.sm);
     R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacingVal, y + spacingVal * 3.5, colors.textPrimary, fonts.sm);
     if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacingVal, y + spacingVal * 5, colors.textMuted, fonts.sm);
