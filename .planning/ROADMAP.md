@@ -13,10 +13,10 @@
 - ✅ **v17.3 Save/Load Enhancements** — Phases 103–106 (shipped 2026-12-01)
 - ✅ **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (shipped 2026-12-01)
 - 🚧 **v17.5 Deferred Evidence Walkthroughs** — Phases 114–117 (planned)
-- ✅ **v22.0 UI Polish & Frontend Refinement** — Phases 141–146 (shipped 2026-12-09)
+- 🚧 **v22.0 UI Polish & Frontend Refinement** — Phases 141–146 (planned: phase 141 plan created 2026-12-10)
 - 🚧 **v23.0 Browser Audit, Onboarding & Polish** — Phases 147–170 (planned)
 
-- [x] Phase 141: UI Design Pass (Depends on: none) — UI-01–05: design system tokens, typography scale, color palette, spacing system, component variants (completed 2026-12-09)
+- [ ] Phase 141: UI Design Pass (Depends on: none) — UI-01–05: design system tokens, typography scale, color palette, spacing system, component variants (plan created 2026-12-10)
 - [x] Phase 142: Component Refactoring (Depends on: 141) — UI-06–10: button refactor, card refactor, modal refactor, form field refactor, navigation refactor (completed 2026-12-09)
 - [x] Phase 143: Layout & Responsiveness (Depends on: 142) — RSP-01–05: portrait viewport, landscape viewport, desktop viewport, tablet breakpoint, fluid typography (completed 2026-12-09)
 - [x] Phase 144: Design System Tokens (Depends on: 143) — DS-01–05: color tokens, spacing tokens, typography tokens, radius tokens, shadow tokens (completed 2026-12-09)
@@ -398,7 +398,7 @@
 | 138 - Pace Recommendation | v21.0 | 1/1 | Complete | 2026-12-02 |
 | 139 - Browser Verification | v21.0 | 1/1 | Complete | 2026-12-02 |
 | 140 - UI Invariants | v21.0 | 1/1 | Complete | 2026-12-02 |
-| 141 - UI Design Pass | v22.0 | 1/1 | Complete | 2026-12-09 |
+| 141 - UI Design Pass | v22.0 | 1/1 | Plan Created | 2026-12-10 |
 | 142 - Component Refactoring | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 143 - Layout & Responsiveness | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 144 - Design System Tokens | v22.0 | 1/1 | Complete | 2026-12-09 |
@@ -499,6 +499,9 @@
 
 **Goal:** Establish design system tokens, typography scale, color palette, spacing system, and component variants
 **Depends on:** none
+**Plans:** 1 plan
+**Plan list:**
+- [ ] 141-01-PLAN.md — Create centralized design-tokens module, refactor renderer.js to re-export, refactor all UI components to import designTokens with consistent variant definitions
 
 ### Phase 142: Component Refactoring
 
