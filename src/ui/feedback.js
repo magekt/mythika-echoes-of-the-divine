@@ -11,21 +11,21 @@ function getDesignTokens() {
     : (typeof R !== 'undefined' && R.colors) ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts } : {};
 }
 
-// Destructure once - use var to allow re-assignment in test VM contexts
-var tokens = getDesignTokens();
-var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
+  // Destructure once - use var to allow re-assignment in test VM contexts
+  var tokens = getDesignTokens();
+  var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
 
-// Fallback for test environments without designTokens or R
-var c = colors || (typeof R !== 'undefined' ? R.colors : {
-  gold: '#e8a030', surfaceElevated: '#222240', surface: '#1a1a30',
-  borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)',
-  accent: '#e8a030', textPrimary: '#e8e0d0', textDim: '#6a7088',
-  orangeLight: '#f0c060', white: '#e8e0d0', danger: 'rgba(200,48,48,0.9)',
-  success: 'rgba(76,200,48,0.9)', info: '#3080c8', warning: 'rgba(232,160,48,0.9)'
-});
-var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { s: 8, m: 16, l: 24, xs: 4 });
-var rad = radius || (typeof R !== 'undefined' ? R.radius : { s: 5, xs: 3 });
-var ty = typography || (typeof R !== 'undefined' ? R.fonts : { md: '14px sans-serif', lg: '16px sans-serif', sm: '12px sans-serif' });
+  // Fallback for test environments without designTokens or R
+  var c = colors || (typeof R !== 'undefined' ? R.colors : {
+    gold: '#e8a030', surfaceElevated: '#222240', surface: '#1a1a30',
+    borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)',
+    accent: '#e8a030', textPrimary: '#e8e0d0', textDim: '#6a7088',
+    orangeLight: '#f0c060', white: '#e8e0d0', danger: 'rgba(200,48,48,0.9)',
+    success: 'rgba(76,200,48,0.9)', info: '#3080c8', warning: 'rgba(232,160,48,0.9)'
+  });
+  var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { xs: 4, s: 8, m: 16, l: 24, xl: 32 });
+  var rad = radius || (typeof R !== 'undefined' ? R.radius : { s: 5, xs: 3 });
+  var ty = typography || (typeof R !== 'undefined' ? R.fonts : { md: '14px sans-serif', lg: '16px sans-serif', sm: '12px sans-serif' });
 
 // Toast queue - module-local array
 let toastQueue = [];
@@ -130,7 +130,7 @@ Toast.render = function(ctx) {
       ctx.fillStyle = t.color;
       ctx.font = ty.md;
       ctx.textAlign = 'left';
-      ctx.fillText(t.icon, 50, y + h / 2 + 4);
+      ctx.fillText(t.icon, 40 + R.spacing.s, y + h / 2 + 4);
       R.textCenter(ctx, lines[0], G.W / 2, y + 14, t.color, ty.lg);
       if (lines.length > 1) {
         R.textCenter(ctx, lines[1], G.W / 2, y + 30, t.color, ty.lg);
@@ -211,17 +211,17 @@ globalThis.UI.InlineHint = function(id, message, options) {
     R.roundRect(ctx, h.x, h.y, h.w, h.h, rad.s, c.surfaceElevated);
 
     // Accent bar on left
-    const barW = 4;
+    const barW = R.spacing.xs;
     ctx.fillStyle = h.accentColor;
     ctx.fillRect(h.x, h.y, barW, h.h);
 
     // Text
-    R.text(ctx, h.message, h.x + 14, h.y + h.h / 2 + 4, c.textPrimary, ty.md);
+    R.text(ctx, h.message, h.x + R.spacing.s + R.spacing.xs, h.y + h.h / 2 + 4, c.textPrimary, ty.md);
 
     // Dismiss button (X)
     const btnX = h.x + h.w - 36;
     const btnY = h.y + 6;
-    const btnSize = sp.l;
+    const btnSize = R.spacing.l;
     const hover = h.contains(G.inputX || 0, G.inputY || 0);
 
     ctx.fillStyle = hover ? c.borderFocus : c.borderHairline;
@@ -235,17 +235,17 @@ globalThis.UI.InlineHint = function(id, message, options) {
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(btnX + sp.s, btnY + sp.s);
-    ctx.lineTo(btnX + btnSize - sp.s, btnY + btnSize - sp.s);
-    ctx.moveTo(btnX + btnSize - sp.s, btnY + sp.s);
-    ctx.lineTo(btnX + sp.s, btnY + btnSize - sp.s);
+    ctx.moveTo(btnX + R.spacing.s, btnY + R.spacing.s);
+    ctx.lineTo(btnX + btnSize - R.spacing.s, btnY + btnSize - R.spacing.s);
+    ctx.moveTo(btnX + btnSize - R.spacing.s, btnY + R.spacing.s);
+    ctx.lineTo(btnX + R.spacing.s, btnY + btnSize - R.spacing.s);
     ctx.stroke();
   };
 
   hint.handleTap = function(px, py) {
     const btnX = this.x + this.w - 36;
     const btnY = this.y + 6;
-    const btnSize = sp.l;
+    const btnSize = R.spacing.l;
 
     if (px >= btnX && px <= btnX + btnSize && py >= btnY && py <= btnY + btnSize) {
       addDismissed(this.dismissKey);
@@ -336,8 +336,8 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
     // Tooltip
     if (tooltipVisible && b.tooltipText) {
       const lines = b.tooltipText.split('\n');
-      const lineH = sp.m;
-      const pad = sp.s;
+      const lineH = R.spacing.m;
+      const pad = R.spacing.s;
       const maxW = 180;
       let w = 0;
       ctx.font = ty.sm;
@@ -466,8 +466,8 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     if (!t.visible) return;
 
     const lines = t.getLines();
-    const lineH = sp.m;
-    const pad = sp.s * 1.25;
+    const lineH = R.spacing.m;
+    const pad = R.spacing.s * 1.25;
     const w = Math.min(maxWidth, t.getMaxLineWidth(lines) + pad * 2);
     const h = lines.length * lineH + pad * 2;
     const tx = t.getTx(w);
@@ -494,7 +494,7 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     }
 
     // Arrow pointing to trigger
-    const arrowSize = sp.s;
+    const arrowSize = R.spacing.s;
     ctx.fillStyle = 'rgba(0,0,0,0.95)';
     ctx.beginPath();
     const cx = anchorX;
