@@ -49,6 +49,13 @@ const travelMapScene = Scene.create({
       landmark: R.spring({ stiffness: 100, damping: 10, target: 1 }),
       event: R.spring({ stiffness: 100, damping: 10, target: 1 })
     } : { landmark: { value: 1, velocity: 0 }, event: { value: 1, velocity: 0 } };
+    // Minimap configuration (Task 2)
+    this.data.minimap = {
+      x: 260, y: 20, w: 120, h: 80, zoneSize: 3,
+      realmBounds: {}
+    };
+    // Calculate realm bounds from zone positions for minimap scaling
+    this.calculateMinimapBounds();
     // Register background slots for all map regions
     this.data._regionBgKeys = [];
     for (const entry of MapLayout.ENTRIES) {
@@ -474,6 +481,8 @@ const travelMapScene = Scene.create({
     }
     this.renderHeader(ctx);
     this.renderMap(ctx);
+    // Render minimap in top-right (Task 2)
+    this.renderMinimap(ctx);
     // Render realm progress section at bottom of map (when no detail panel is open)
     if (!this.data.selectedEvent && !this.data.selectedLandmark && !this.data.selectedZone) {
       this.renderRealmProgress(ctx);
@@ -569,6 +578,90 @@ const travelMapScene = Scene.create({
       }
     }
     ctx.restore();
+  },
+
+  // Calculate minimap bounds for scaling zone positions (Task 2)
+  calculateMinimapBounds: function() {
+    const entries = MapLayout.ENTRIES;
+    if (!entries.length) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const entry of entries) {
+      minX = Math.min(minX, entry.x);
+      minY = Math.min(minY, entry.y);
+      maxX = Math.max(maxX, entry.x + entry.w);
+      maxY = Math.max(maxY, entry.y + entry.h);
+    }
+    this.data.minimap.realmBounds = { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+  },
+
+  // Render minimap in top-right corner (Task 2)
+  renderMinimap: function(ctx) {
+    const mm = this.data.minimap;
+    if (!mm || !mm.realmBounds || !mm.realmBounds.width) return;
+    const bounds = mm.realmBounds;
+    
+    // Minimap background (with fallback for test env)
+    if (typeof R !== 'undefined' && R.strokeRoundRect) {
+      R.strokeRoundRect(ctx, mm.x, mm.y, mm.w, mm.h, 4, R.colors.surfaceElevated, R.colors.borderSubtle);
+    } else {
+      // Fallback: simple rounded rect with stroke
+      const r = 4;
+      ctx.fillStyle = (typeof R !== 'undefined' && R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+      R.roundRect(ctx, mm.x, mm.y, mm.w, mm.h, r, ctx.fillStyle);
+      ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.borderSubtle) ? R.colors.borderSubtle : 'rgba(232,160,48,0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(mm.x + 0.5, mm.y + 0.5, mm.w - 1, mm.h - 1);
+    }
+    
+    // Draw zones grouped by realm
+    const realms = ['manushya', 'sadhaka', 'yogi', 'siddha', 'mukta'];
+    
+    for (const realm of realms) {
+      const realmEntries = MapLayout.ENTRIES.filter(e => e.realm === realm);
+      if (!realmEntries.length) continue;
+      
+      // Draw realm separator line (subtle)
+      const firstY = realmEntries[0].y;
+      const ly = mm.y + 2 + (firstY - bounds.minY) / bounds.height * (mm.h - 4);
+      if (realm !== 'manushya') {
+        ctx.strokeStyle = 'rgba(232,160,48,0.15)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mm.x + 2, Math.floor(ly));
+        ctx.lineTo(mm.x + mm.w - 2, Math.floor(ly));
+        ctx.stroke();
+      }
+      
+      // Draw zones in this realm
+      for (const entry of realmEntries) {
+        const mx = mm.x + 2 + (entry.x - bounds.minX) / bounds.width * (mm.w - 4);
+        const my = mm.y + 2 + (entry.y - bounds.minY) / bounds.height * (mm.h - 4);
+        const mw = Math.max(1, entry.w / bounds.width * (mm.w - 4));
+        const mh = Math.max(1, entry.h / bounds.height * (mm.h - 4));
+        ctx.fillStyle = (typeof R !== 'undefined' && R.colors && R.colors.textMuted) ? R.colors.textMuted : '#6a7088';
+        ctx.fillRect(Math.floor(mx), Math.floor(my), Math.floor(mw), Math.floor(mh));
+      }
+    }
+    
+    // Draw current viewport rectangle (gold stroke)
+    const viewport = this.getMapViewport();
+    const metrics = this.getMapMetrics();
+    const scale = metrics.scale;
+    
+    // Visible area in logical coordinates
+    const viewLeft = (-this.data.mapX) / scale;
+    const viewTop = (viewport.y - metrics.viewport.y - this.data.mapY) / scale;
+    const viewRight = viewLeft + viewport.w / scale;
+    const viewBottom = viewTop + (viewport.h - 8) / scale; // account for detail panel
+    
+    const vx = mm.x + 2 + (viewLeft - bounds.minX) / bounds.width * (mm.w - 4);
+    const vy = mm.y + 2 + (viewTop - bounds.minY) / bounds.height * (mm.h - 4);
+    const vw = Math.max(2, (viewRight - viewLeft) / bounds.width * (mm.w - 4));
+    const vh = Math.max(2, (viewBottom - viewTop) / bounds.height * (mm.h - 4));
+    
+    ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(Math.floor(vx), Math.floor(vy), Math.floor(vw), Math.floor(vh));
   },
 
   renderRegion: function(ctx, entry) {
