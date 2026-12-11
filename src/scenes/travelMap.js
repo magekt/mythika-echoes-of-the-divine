@@ -424,52 +424,158 @@ const travelMapScene = Scene.create({
     const completedItems = completedLandmarks + completedEncounters;
     const completion = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 100;
 
-    // Build panel children
-    const children = [
-      { type: 'text', content: zone.name + ' \u2014 ' + zone.realm, style: 'title' },
-      { type: 'text', content: zone.desc || 'A region waiting to be explored.', style: 'description' },
-      { type: 'divider' },
-      { type: 'text', content: 'Landmarks', style: 'header' },
-      ...landmarks.map(l => ({
-        type: 'text',
-        content: (discoveredIds.indexOf(l.id) !== -1 ? '\u2713 ' : '\u2717 ') + l.name,
-        style: discoveredIds.indexOf(l.id) !== -1 ? 'success' : 'muted'
-      })),
-      { type: 'text', content: 'Encounters', style: 'header' },
-      ...encounters.map(e => ({
-        type: 'text',
-        content: '\u2717 ' + e, // encounters not tracked per-encounter yet
-        style: 'muted'
-      })),
-      { type: 'text', content: 'Completion: ' + completion + '%', style: 'completion' }
-    ];
-
-    // Add active events if any
-    if (events.length > 0) {
-      children.push({ type: 'divider' });
-      children.push({ type: 'text', content: 'Active Events', style: 'header' });
-      for (const evt of events) {
-        children.push({ type: 'text', content: evt.label + ' \u2014 ' + (evt.desc || ''), style: 'eventLabel' });
-        children.push({ type: 'text', content: 'Time: ' + (typeof this.formatRemainingTime === 'function' ? this.formatRemainingTime(evt.remainingTime) : ''), style: 'eventTime' });
-        // Resolve button will be added as a UI.Button child
-        const resolveBtn = UI.Button(0, 0, 100, 32, 'Resolve', null, null, null, 8);
-        resolveBtn.onClick = () => this.resolveEvent(evt.id, zoneId);
-        children.push({ type: 'button', button: resolveBtn, eventId: evt.id });
-      }
-    }
-
     // Position panel at bottom
     const panelY = G.H - 220;
-    this.data.zonePanel = UI.Panel(20, panelY, G.W - 40, 200, null, null, 'elevated');
-    // Add children to panel
-    for (const child of children) {
-      if (child.type === 'button' && child.button) {
-        this.data.zonePanel.addChild(child.button);
-      } else if (child.render) {
-        this.data.zonePanel.addChild(child);
+    const panelW = G.W - 40;
+    const panelH = 200;
+    const panelX = 20;
+
+    // Create panel first so children can reference its bounds
+    this.data.zonePanel = UI.Panel(panelX, panelY, panelW, panelH, null, null, 'elevated');
+    this.data.zonePanel.onClose = () => this.closeZonePanel();
+
+    // Build panel children as components with render functions
+    // Following UI.Dialog pattern: children have render functions that position relative to panel
+    const children = [];
+
+    let ty = panelY + R.spacing.m; // Start below panel top with margin
+
+    // Title: zone name — realm
+    children.push({
+      render: function(ctx) {
+        R.textCenter(ctx, zone.name + ' \u2014 ' + zone.realm, panelX + panelW / 2, ty, R.colors.gold, R.fonts.lg);
+      }
+    });
+    ty += R.spacing.l;
+
+    // Description
+    children.push({
+      render: function(ctx) {
+        R.textCenter(ctx, zone.desc || 'A region waiting to be explored.', panelX + panelW / 2, ty, R.colors.textSecondary, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Divider
+    children.push({
+      render: function(ctx) {
+        ctx.strokeStyle = R.colors.borderHairline;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(panelX + R.spacing.m, ty);
+        ctx.lineTo(panelX + panelW - R.spacing.m, ty);
+        ctx.stroke();
+      }
+    });
+    ty += R.spacing.s;
+
+    // Landmarks header
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Landmarks', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Landmark items
+    for (const lm of landmarks) {
+      const discovered = discoveredIds.indexOf(lm.id) !== -1;
+      const yPos = ty;
+      children.push({
+        render: function(ctx) {
+          const prefix = discovered ? '\u2713 ' : '\u2717 ';
+          const color = discovered ? R.colors.success : R.colors.textMuted;
+          R.text(ctx, prefix + lm.name, panelX + R.spacing.m * 2, yPos, color, R.fonts.xs);
+        }
+      });
+      ty += R.spacing.s;
+    }
+
+    // Encounters header
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Encounters', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Encounter items
+    for (const enc of encounters) {
+      const yPos = ty;
+      children.push({
+        render: function(ctx) {
+          R.text(ctx, '\u2717 ' + enc, panelX + R.spacing.m * 2, yPos, R.colors.textMuted, R.fonts.xs);
+        }
+      });
+      ty += R.spacing.s;
+    }
+
+    // Completion
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Completion: ' + completion + '%', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.l;
+
+    // Active events if any
+    if (events.length > 0) {
+      // Divider
+      children.push({
+        render: function(ctx) {
+          ctx.strokeStyle = R.colors.borderHairline;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(panelX + R.spacing.m, ty);
+          ctx.lineTo(panelX + panelW - R.spacing.m, ty);
+          ctx.stroke();
+        }
+      });
+      ty += R.spacing.s;
+
+      // Active Events header
+      children.push({
+        render: function(ctx) {
+          R.text(ctx, 'Active Events', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+        }
+      });
+      ty += R.spacing.m;
+
+      for (const evt of events) {
+        const eventY = ty;
+        // Event label + description
+        children.push({
+          render: function(ctx) {
+            R.text(ctx, evt.label + ' \u2014 ' + (evt.desc || ''), panelX + R.spacing.m * 2, eventY, R.colors.textPrimary, R.fonts.xs);
+          }
+        });
+        ty += R.spacing.s;
+
+        // Event time
+        children.push({
+          render: function(ctx) {
+            R.text(ctx, 'Time: ' + (typeof this.formatRemainingTime === 'function' ? this.formatRemainingTime(evt.remainingTime) : ''), panelX + R.spacing.m * 2, ty, R.colors.textSecondary, R.fonts.xs);
+          }.bind(this)
+        });
+        ty += R.spacing.s;
+
+        // Resolve button
+        const btnW = 100;
+        const btnH = 32;
+        const btnX = panelX + panelW - R.spacing.m - btnW;
+        const btnY = eventY - 4;
+        const resolveBtn = UI.Button(btnX, btnY, btnW, btnH, 'Resolve', null, null, null, 8);
+        resolveBtn.onClick = () => this.resolveEvent(evt.id, zoneId);
+        children.push(resolveBtn);
+
+        ty += R.spacing.m;
       }
     }
-    this.data.zonePanel.onClose = () => this.closeZonePanel();
+
+    // Add children to panel
+    for (const child of children) {
+      this.data.zonePanel.addChild(child);
+    }
 
     // Animate in
     if (this.data.panelAnim) {
@@ -496,8 +602,10 @@ const travelMapScene = Scene.create({
         if (result.items && result.items.length) {
           parts.push(result.items.map(i => i.qty + 'x ' + i.id).join(', '));
         }
-        if (typeof Notify !== 'undefined' && Notify.show) {
-          Notify.show({ message: 'Resolved! ' + parts.join(', '), type: 'success' });
+        if (typeof UI !== 'undefined' && UI.Feedback && UI.Feedback.Toast) {
+          UI.Feedback.Toast('Resolved! ' + parts.join(', '), { color: R.colors.gold, icon: '\u2713' });
+        } else if (typeof Notify !== 'undefined' && Notify.show) {
+          Notify.show('Resolved! ' + parts.join(', '), 3, R.colors.gold);
         }
       }
     }
