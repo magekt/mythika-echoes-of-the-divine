@@ -19,6 +19,12 @@ const ashramScene = Scene.create({
     R.Backgrounds.registerSlot('ashram');
     this.buildMenu(!!(options && options.restoreScroll));
     SaveSystem.startAutoSave();
+    // Onboarding integration
+    if (G.state.onboarding && !G.state.onboarding.ashramIntroSeen) {
+      OnboardingSystem.currentScene = 'ashram';
+      OnboardingSystem.currentHintIndex = 0;
+      TourSystem.start('ashramIntro');
+    }
   },
 
   leave: function() {
@@ -267,6 +273,20 @@ const ashramScene = Scene.create({
       this.data.popup.handleInput();
       return;
     }
+    // Handle onboarding tour
+    if (TourSystem.isActive() && TourSystem.active === 'ashramIntro') {
+      const tap = Input.peekTap();
+      if (tap) {
+        Input.getTap();
+        TourSystem.advance();
+        if (!TourSystem.isActive() && G.state.onboarding) {
+          G.state.onboarding.ashramIntroSeen = true;
+          OnboardingSystem.advance('ashram');
+        }
+      }
+      UI.updateButtons(this.data.buttons, dt);
+      return;
+    }
     Scene.scrollInput(this);
     const swipe = Input.getSwipe();
     if (swipe === 'left' || swipe === 'right') {
@@ -398,5 +418,9 @@ const ashramScene = Scene.create({
 
     UI.Modal.render(ctx);
     if (this.data.popup) this.data.popup.render(ctx);
+    // Render onboarding tour callout
+    if (typeof TourSystem !== 'undefined' && TourSystem.isActive() && TourSystem.active === 'ashramIntro') {
+      TourSystem.render(ctx);
+    }
   }
 });
