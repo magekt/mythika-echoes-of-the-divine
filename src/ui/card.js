@@ -123,19 +123,19 @@ UI.Card = function(x, y, w, h, opts) {
       }
 
       if (this.title) {
-        R.textCenter(ctx, this.title, this.x + this.w / 2, this.y + sp.m, c.gold, ty.displaySm);
+        R.textCenter(ctx, this.title, this.x + this.w / 2, this.y + R.spacing.m, c.gold, ty.displaySm);
       }
       if (this.subtitle) {
-        R.textCenter(ctx, this.subtitle, this.x + this.w / 2, this.y + sp.m * 2, c.textMuted, ty.sm);
+        R.textCenter(ctx, this.subtitle, this.x + this.w / 2, this.y + R.spacing.m * 2, c.textMuted, ty.sm);
       }
-      let sy = this.subtitle ? this.y + sp.m * 3 : this.y + sp.m * 2;
+      let sy = this.subtitle ? this.y + R.spacing.m * 3 : this.y + R.spacing.m * 2;
       const col1 = this.stats.length <= 4 ? this.x + this.w / 2 : this.x + this.w / 4;
       const col2 = this.x + this.w * 3 / 4;
       for (let i = 0; i < this.stats.length; i++) {
         const s = this.stats[i];
         const cx = i < 4 ? col1 : col2;
         R.textCenter(ctx, s.label + ': ' + s.value, cx, sy, s.color || c.textPrimary, ty.md);
-        sy += sp.s;
+        sy += R.spacing.s;
       }
     }
   };
