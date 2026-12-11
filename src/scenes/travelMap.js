@@ -53,6 +53,11 @@ const travelMapScene = Scene.create({
         this.data._regionBgKeys.push({ zoneId: entry.zoneId, key: key });
       }
     }
+    // Onboarding integration
+    if (G.state.onboarding && !G.state.onboarding.travelMapIntroSeen) {
+      OnboardingSystem.currentScene = 'travelMap';
+      TourSystem.start('travelMapIntro');
+    }
   },
 
   leave: function() {
@@ -364,6 +369,20 @@ const travelMapScene = Scene.create({
       UI.Modal.handleInput();
       return;
     }
+    // Handle onboarding tour
+    if (TourSystem.isActive() && TourSystem.active === 'travelMapIntro') {
+      const tap = Input.peekTap();
+      if (tap) {
+        Input.getTap();
+        TourSystem.advance();
+        if (!TourSystem.isActive() && G.state.onboarding) {
+          G.state.onboarding.travelMapIntroSeen = true;
+          OnboardingSystem.advance('travelMap');
+        }
+      }
+      UI.updateButtons(this.data.buttons, dt);
+      return;
+    }
 
     UI.updateButtons(this.data.buttons, dt);
     if (UI.handleButtons(this.data.buttons)) return;
@@ -447,6 +466,10 @@ const travelMapScene = Scene.create({
     else if (this.data.selectedZone) this.renderDetailPanel(ctx);
     for (const button of this.data.buttons) {
       if (button.visible !== false) button.render(ctx);
+    }
+    // Render onboarding tour callout
+    if (typeof TourSystem !== 'undefined' && TourSystem.isActive() && TourSystem.active === 'travelMapIntro') {
+      TourSystem.render(ctx);
     }
   },
 
