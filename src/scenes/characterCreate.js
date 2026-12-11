@@ -8,10 +8,13 @@ const characterCreateScene = Scene.create({
     buttons: [],
     infoText: '',
     scrollY: 0,
-    contentHeight: 0
+    contentHeight: 0,
+    transitionEnter: false,
+    transitionOffset: 0,
+    transitionAlpha: 1
   },
 
-  enter: function() {
+  enter: function(data) {
     this.data.step = 0;
     this.data.selectedClass = null;
     this.data.selectedHero = 'arjuna';
@@ -20,6 +23,9 @@ const characterCreateScene = Scene.create({
     this.data.infoText = '';
     this.data.scrollY = 0;
     this.data.contentHeight = 0;
+    this.data.transitionEnter = data && data.transitionEnter === true;
+    this.data.transitionOffset = this.data.transitionEnter ? G.W : 0;
+    this.data.transitionAlpha = this.data.transitionEnter ? 1 : 1;
     this.buildClassButtons();
   },
 
@@ -41,6 +47,24 @@ const characterCreateScene = Scene.create({
   },
 
   update: function(dt) {
+    if (this.data.transitionEnter) {
+      if (R.reducedMotion()) {
+        this.data.transitionOffset = 0;
+        this.data.transitionEnter = false;
+      } else {
+        const transitionDuration = 0.4;
+        const transitionSpeed = 1 / transitionDuration;
+        const progress = 1 - this.data.transitionOffset / G.W;
+        const newProgress = Math.min(1, progress + dt * transitionSpeed);
+        const easeOutCubic = 1 - Math.pow(1 - newProgress, 3);
+        this.data.transitionOffset = G.W * (1 - easeOutCubic);
+        if (this.data.transitionOffset <= 0) {
+          this.data.transitionOffset = 0;
+          this.data.transitionEnter = false;
+        }
+      }
+    }
+
     if (UI.Modal.active) { UI.Modal.handleInput(); return; }
     Scene.scrollInput(this);
     UI.updateButtons(this.data.buttons, dt);
@@ -48,6 +72,18 @@ const characterCreateScene = Scene.create({
   },
 
   render: function(ctx) {
+    if (this.data.transitionEnter && this.data.transitionOffset !== 0) {
+      ctx.save();
+      ctx.translate(this.data.transitionOffset, 0);
+      this.renderContent(ctx);
+      ctx.restore();
+      return;
+    }
+
+    this.renderContent(ctx);
+  },
+
+  renderContent: function(ctx) {
     R.textCenter(ctx, 'Create Your Legend', G.W / 2, 22, R.colors.orange, R.fonts.lg);
 
     const steps = ['Path', 'Hero'];
@@ -126,8 +162,6 @@ const characterCreateScene = Scene.create({
         ctx.fillRect(bx + 4, by + 6, 4, bh - 12);
         R.text(ctx, icon + '  ' + cls.name, bx + 18, by + 20, R.colors.orange, R.fonts.md);
         R.text(ctx, cls.desc + ' \u2014 ' + cls.focus, bx + 18, by + 40, R.colors.textDim, R.fonts.sm);
-        // Build only from bonuses the class actually has (Rishi/Yogi get
-        // no HP bonus — printing it unconditionally showed "HP+undefined").
         const sb = cls.startBonus;
         const bonusParts = [];
         if (sb.hp) bonusParts.push('HP+' + sb.hp);
@@ -152,8 +186,7 @@ const characterCreateScene = Scene.create({
         characterCreateScene.data.step = 1;
         characterCreateScene.buildHeroButtons();
       };
-      // Preview button for class
-      const previewBtn = UI.Button(bx + bw - 50, by + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
+      const previewBtn = UI.Button(btn.x + btn.w - 50, btn.y + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
       previewBtn._id = id;
       previewBtn.onClick = function() {
         UI.Modal.open(ClassPreviewModal(cls));
@@ -207,8 +240,7 @@ const characterCreateScene = Scene.create({
         characterCreateScene.data.step = 2;
         characterCreateScene.buildConfirmButtons();
       };
-      // Preview button for hero
-      const previewBtn = UI.Button(bx + bw - 50, by + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
+      const previewBtn = UI.Button(btn.x + btn.w - 50, btn.y + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
       previewBtn._hid = hid;
       previewBtn.onClick = function() {
         UI.Modal.open(HeroPreviewModal(hero));
@@ -220,8 +252,8 @@ const characterCreateScene = Scene.create({
     y += 8;
     const back = UI.Button(60, y, 280, 36, '\u2190  Back');
     back.onClick = function() {
-      characterCreateScene.data.step = 0;
-      characterCreateScene.buildClassButtons();
+      characterCreateScene.data.step = 1;
+      characterCreateScene.buildHeroButtons();
     };
     this.data.buttons.push(back);
     y += 48;
@@ -253,7 +285,6 @@ const characterCreateScene = Scene.create({
     this.data.contentHeight = y;
   },
 
-  // Class preview modal
   ClassPreviewModal: function(cls) {
     const icons = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' };
     const accent = { kshatriya: R.colors.orange, rishi: R.colors.blue, yogi: R.colors.green }[cls.id] || R.colors.blue;
@@ -272,7 +303,6 @@ const characterCreateScene = Scene.create({
     });
   },
 
-  // Hero preview modal
   HeroPreviewModal: function(hero) {
     return UI.Modal.show({
       x: 20, y: 60, w: G.W - 40, h: G.H - 120,
@@ -313,8 +343,6 @@ const characterCreateScene = Scene.create({
     G.state.player = hero;
     G.state.gold = 50;
     G.state.inventory = [];
-    // Every new hero starts with one deterministic, universally compatible
-    // piece of gear so Equipment can be verified before the first encounter.
     G.state.inventory.push({
       id: 'starter_leather',
       templateId: 'leather',
@@ -333,7 +361,6 @@ const characterCreateScene = Scene.create({
     G.state.alchemyRecipes = ['xpPill'];
     const starterBeast = createBeastState('wolf');
     if (starterBeast) G.state.spiritBeasts = [starterBeast];
-    // Personalized journey kickoff: hero's memory awakens
     try {
       const heroMap = { arjuna: 'arjunaResolve', karna: 'karnaburden', bhima: 'covenantKshatriya', hanuman: 'beastWolfPact', draupadi: 'covenantRishi' };
       const jid = heroMap[heroId] || 'karmicCrossroads';
