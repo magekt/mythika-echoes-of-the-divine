@@ -152,7 +152,14 @@ const characterCreateScene = Scene.create({
         characterCreateScene.data.step = 1;
         characterCreateScene.buildHeroButtons();
       };
+      // Preview button for class
+      const previewBtn = UI.Button(bx + bw - 50, by + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
+      previewBtn._id = id;
+      previewBtn.onClick = function() {
+        UI.Modal.open(ClassPreviewModal(cls));
+      };
       this.data.buttons.push(btn);
+      this.data.buttons.push(previewBtn);
       y += 88;
     }
     y += 8;
@@ -200,7 +207,14 @@ const characterCreateScene = Scene.create({
         characterCreateScene.data.step = 2;
         characterCreateScene.buildConfirmButtons();
       };
+      // Preview button for hero
+      const previewBtn = UI.Button(bx + bw - 50, by + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
+      previewBtn._hid = hid;
+      previewBtn.onClick = function() {
+        UI.Modal.open(HeroPreviewModal(hero));
+      };
       this.data.buttons.push(btn);
+      this.data.buttons.push(previewBtn);
       y += 82;
     }
     y += 8;
@@ -237,6 +251,45 @@ const characterCreateScene = Scene.create({
     this.data.buttons.push(back);
     y += 48;
     this.data.contentHeight = y;
+  },
+
+  // Class preview modal
+  ClassPreviewModal: function(cls) {
+    const icons = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' };
+    const accent = { kshatriya: R.colors.orange, rishi: R.colors.blue, yogi: R.colors.green }[cls.id] || R.colors.blue;
+    const icon = icons[cls.id] || '\u25CF';
+    
+    return UI.Modal.show({
+      x: 20, y: 60, w: G.W - 40, h: G.H - 120,
+      title: icon + '  ' + cls.name,
+      lines: [
+        cls.desc + ' \u2014 ' + cls.focus,
+        'Start Bonus: ' + Object.entries(cls.startBonus).map(([k,v]) => k.toUpperCase() + '+' + v).join(', '),
+        '',
+        'Elite Classes:'
+      ].concat(cls.eliteClasses.map(ec => ec.name + ': ' + ec.desc)),
+      buttons: [{ label: 'Close', value: true, primary: true }]
+    });
+  },
+
+  // Hero preview modal
+  HeroPreviewModal: function(hero) {
+    return UI.Modal.show({
+      x: 20, y: 60, w: G.W - 40, h: G.H - 120,
+      title: hero.name + ' \u2014 ' + hero.title,
+      lines: [
+        'Weapon: ' + hero.weapon + ' (' + hero.role + ')',
+        'HP: ' + hero.hp + '  MP: ' + hero.mp + '  STR: ' + hero.str + '  AGI: ' + hero.agi + '  MAG: ' + hero.mag + '  DEF: ' + hero.def,
+        '',
+        hero.desc,
+        '',
+        'Skills:'
+      ].concat(hero.skills.map(s => s.name + ': ' + s.desc + ' (DMG: ' + s.dmg + ', Cost: ' + s.cost + ')')).concat([
+        '',
+        'Signal Skill: ' + hero.signalSkill.name + ' \u2014 ' + hero.signalSkill.desc + ' (DMG: ' + hero.signalSkill.dmg + ')'
+      ]),
+      buttons: [{ label: 'Close', value: true, primary: true }]
+    });
   },
 
   confirmCreate: function() {
