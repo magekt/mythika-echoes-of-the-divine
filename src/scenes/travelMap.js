@@ -56,6 +56,8 @@ const travelMapScene = Scene.create({
     };
     // Calculate realm bounds from zone positions for minimap scaling
     this.calculateMinimapBounds();
+    // Selected zone highlight animation (Task 3)
+    this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1 }) : { value: 1, velocity: 0 };
     // Register background slots for all map regions
     this.data._regionBgKeys = [];
     for (const entry of MapLayout.ENTRIES) {
@@ -372,7 +374,24 @@ const travelMapScene = Scene.create({
       return true;
     }
     const zoneId = this.hitTestZone(tap.x, tap.y);
-    this.selectZone(zoneId);
+    if (zoneId) {
+      // Check if zone is locked
+      const status = MapHelpers.getStatus(zoneId);
+      const locked = status === MapLayout.ZONE_STATE.LOCKED;
+      if (!locked) {
+        this.selectZone(zoneId);
+        // Trigger selection animation (Task 3)
+        if (this.data.selectSpring) {
+          this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.02 }) : { value: 1.02, velocity: 0 };
+        }
+      }
+    } else {
+      // Tap outside any zone - deselect
+      this.selectZone(null);
+      if (this.data.selectSpring) {
+        this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.0 }) : { value: 1.0, velocity: 0 };
+      }
+    }
     this.data.selectedEvent = null;
     return true;
   },
@@ -402,6 +421,10 @@ const travelMapScene = Scene.create({
     if (this.data.pulseSprings && typeof R !== 'undefined' && R.spring && R.spring.step) {
       this.data.pulseSprings.landmark = R.spring.step(this.data.pulseSprings.landmark, dt);
       this.data.pulseSprings.event = R.spring.step(this.data.pulseSprings.event, dt);
+    }
+    // Update selected zone highlight spring (Task 3)
+    if (this.data.selectSpring && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.selectSpring = R.spring.step(this.data.selectSpring, dt);
     }
 
     UI.updateButtons(this.data.buttons, dt);
@@ -678,13 +701,24 @@ const travelMapScene = Scene.create({
     const zoneProgress = zone ? this.calculateZoneProgress(zone, worldState) : { current: 0, total: 0, percentage: 0 };
     const requirementText = locked && zone ? this.getZoneRequirementText(zone, ZONES) : '';
 
+    // Selected zone highlight with scale animation (Task 3)
+    const selectScale = (selected && this.data.selectSpring) ? this.data.selectSpring.value : 1;
+    const cx = rect.x + rect.w / 2;
+    const cy = rect.y + rect.h / 2;
+    
     ctx.save();
+    if (selected && selectScale !== 1) {
+      ctx.translate(cx, cy);
+      ctx.scale(selectScale, selectScale);
+      ctx.translate(-cx, -cy);
+    }
     if (locked) ctx.globalAlpha = 0.58;
     R.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, R.radius.l, entry.color);
     ctx.fillStyle = locked ? R.colors.overlayMedium : R.colors.overlayMuted;
     R.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, R.radius.l, ctx.fillStyle);
-    ctx.strokeStyle = selected ? R.colors.goldLight : statusColor;
-    ctx.lineWidth = selected ? 3 : 2;
+    // Gold stroke (R.colors.focus) for selected zone (Task 3)
+    ctx.strokeStyle = selected ? (R.colors.focus || R.colors.gold) : statusColor;
+    ctx.lineWidth = selected ? 2 : 2;
     ctx.strokeRect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2);
 
     const icon = locked ? '\u25c7' : (status === MapLayout.ZONE_STATE.COMPLETED ? '\u2713' : '\u25cf');
