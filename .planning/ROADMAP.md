@@ -415,7 +415,7 @@
 | 155 - Performance Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 156 - Accessibility Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 157 - First-Time User Onboarding | v23.0 | 1/1 | Plan created | — |
-| 158 - Zone Progression Clarity | v23.0 | 0/1 | Planned | — |
+| 158 - Zone Progression Clarity | v23.0 | 1/1 | Plan created | — |
 | 159 - Travel Map UX Improvements | v23.0 | 0/1 | Planned | — |
 | 160 - Welcome Scene Polish | v23.0 | 0/1 | Planned | — |
 | 161 - Combat System Exposure & Balance | v23.0 | 0/1 | Planned | — |
@@ -597,6 +597,9 @@
 **Goal:** Clear visual indicators for zone unlock requirements, progress tracking, and realm advancement — why zones are locked, what unlocks them
 **Depends on:** 157
 **Based on:** Browser audit — 5/6 zones locked with no clear progression path, only Aryavarta available
+**Plans:** 1 plan created
+**Plan list:**
+- [ ] 158-01-PLAN.md — Zone lock indicators, zone progress bars, realm progress section
 
 ### Phase 159: Travel Map UX Improvements
 
