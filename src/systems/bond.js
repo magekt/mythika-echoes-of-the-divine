@@ -168,6 +168,29 @@ const BondSystem = {
     }
   },
 
+  addFirstCombatBonus: function() {
+    try {
+      const state = this._getState();
+      if (!state) return { applied: 0, reason: 'no_state' };
+      // Check if already granted
+      if (!state.bond) state.bond = {};
+      if (state.bond.firstCombatBonus) return { applied: 0, reason: 'already_granted' };
+      // Find active hero (first in party with active !== false)
+      const activeHero = (state.party || []).find(h => h && h.active !== false);
+      if (!activeHero) return { applied: 0, reason: 'no_active_hero' };
+      const result = this.add(activeHero.id, 12);
+      if (result.applied > 0) {
+        state.bond.firstCombatBonus = true;
+        if (typeof UI !== 'undefined' && UI.Feedback) {
+          UI.Feedback.Toast('Bond with ' + activeHero.name + ' increased!', { color: R.colors.gold, icon: '♥' });
+        }
+      }
+      return result;
+    } catch (e) {
+      return { applied: 0, reason: 'error' };
+    }
+  },
+
   _bondFlags: function() {
     try {
       const state = this._getState();
