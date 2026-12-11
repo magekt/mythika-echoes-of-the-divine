@@ -215,6 +215,10 @@ const combatScene = Scene.create({
     } catch (e) {}
     const firstAlive = this.data.enemies.find(e => e.hp > 0);
     if (firstAlive) this.data.selectedEnemy = firstAlive;
+    // Handle first battle tour: advance to step 1 ("Tap Melee Attack to strike") on combat enter
+    if (TourSystem.active === 'firstBattle' && TourSystem.step === 0) {
+      TourSystem.advance();
+    }
     const firstActor = Combat.getCurrentActor();
     if (firstActor && firstActor.type === 'hero') {
       this.data.turnState = 'playerTurn';
@@ -1099,16 +1103,41 @@ const combatScene = Scene.create({
     this.data.enemyButtons = [];
     this.data.actionButtons = [];
     Combat.awardBeastXP();
-    if (won) {
-      const loot = Combat.getLoot();
-      let gainedGold = Math.floor(loot.gold * (1 + Progression.perkValue('kirti') / 100));
-      const dream = (typeof AURAS !== 'undefined' && AURAS.getTotal) ? AURAS.getTotal('dreamReward') : 0;
-      if (dream) gainedGold = Math.floor(gainedGold * (1 + dream / 100));
-      Economy.addGold(gainedGold);
-      const xpPerHero = Math.floor(loot.xp / Math.max(1, this.data.heroes.filter(h => h.hp > 0).length));
-      // Ticker state: the result screen counts these up over ~0.5s.
-      this.data.rewards = { gold: gainedGold, xp: xpPerHero, shownG: 0, shownX: 0 };
-      const leveled = Progression.addPartyXP(xpPerHero);
+      if (won) {
+        // Check if this was the first battle
+        const isFirstBattle = TourSystem.active === 'firstBattle' && !G.state.tourSeen?.firstBattle;
+        let gainedGold, xpPerHero;
+        
+        if (isFirstBattle) {
+          // First battle fixed rewards: 50 XP per hero, 15 gold total
+          xpPerHero = 50;
+          gainedGold = 15;
+          Economy.addGold(gainedGold);
+          // Mark first battle as complete
+          G.state.tourSeen = G.state.tourSeen || {};
+          G.state.tourSeen.firstBattle = true;
+          // Grant first combat affinity bonus
+          if (typeof BondSystem !== 'undefined' && BondSystem.addFirstCombatBonus) {
+            BondSystem.addFirstCombatBonus();
+          }
+          // Advance tour to final step (victory)
+          TourSystem.advance();
+        } else {
+          const loot = Combat.getLoot();
+          gainedGold = Math.floor(loot.gold * (1 + Progression.perkValue('kirti') / 100));
+          const dream = (typeof AURAS !== 'undefined' && AURAS.getTotal) ? AURAS.getTotal('dreamReward') : 0;
+          if (dream) gainedGold = Math.floor(gainedGold * (1 + dream / 100));
+          Economy.addGold(gainedGold);
+          xpPerHero = Math.floor(loot.xp / Math.max(1, this.data.heroes.filter(h => h.hp > 0).length));
+        }
+        // Ticker state: the result screen counts these up over ~0.5s.
+        this.data.rewards = { gold: gainedGold, xp: xpPerHero, shownG: 0, shownX: 0 };
+        if (!isFirstBattle) {
+          Progression.addPartyXP(xpPerHero);
+        } else {
+          // For first battle, add XP directly
+          Progression.addPartyXP(xpPerHero);
+        }
       for (const e of this.data.enemies) {
         if (e.hp <= 0) QuestSystem.trackKill(e.id, G.state.currentZone, !!e.isBoss);
       }

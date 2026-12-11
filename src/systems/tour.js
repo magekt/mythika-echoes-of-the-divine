@@ -7,15 +7,12 @@ const TourSystem = {
 
   CALLS: {
     firstBattle: [
-      "Tap the enemy to begin your first battle",
-      "Tap 'Melee Attack' to strike the enemy on your turn",
-      "Use 'Gandiva Shot' to apply Bleed to the enemy",
-      "Tap 'Guard' to reduce incoming damage",
-      "Use 'HP Potion' when your health is low",
-      "Skills unlock as you fight more battles",
-      "Items unlock after your second battle",
-      "Spirit beasts join you after your third battle",
-      "Explore the zone to find more encounters"
+      "Tap the enemy to target",
+      "Tap Melee Attack to strike",
+      "Use Gandiva Shot for Bleed",
+      "Tap Guard to reduce damage",
+      "Use HP Potion when low",
+      "Victory! Check rewards"
     ],
     characterCreation: [
       "Choose your spiritual path — each offers unique playstyle",
@@ -74,10 +71,12 @@ const TourSystem = {
   getRequiredFlag: function(tourId, step) {
     const flagMap = {
       firstBattle: {
+        0: null, // auto-advance on combat enter
         1: 'usedMeleeAttack',
         2: 'usedGandivaShot',
         3: 'usedGuard',
-        4: 'usedHpPotion'
+        4: 'usedHpPotion',
+        5: null // auto-advance on victory
       },
       characterCreation: {},
       ashramIntro: {},
