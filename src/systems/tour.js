@@ -5,22 +5,42 @@ const TourSystem = {
   active: null,
   step: 0,
 
-  CALLS: [
-    "Tap the enemy to begin your first battle",
-    "Tap 'Melee Attack' to strike the enemy on your turn",
-    "Use 'Gandiva Shot' to apply Bleed to the enemy",
-    "Tap 'Guard' to reduce incoming damage",
-    "Use 'HP Potion' when your health is low",
-    "Skills unlock as you fight more battles",
-    "Items unlock after your second battle",
-    "Spirit beasts join you after your third battle",
-    "Explore the zone to find more encounters"
-  ],
+  CALLS: {
+    firstBattle: [
+      "Tap the enemy to begin your first battle",
+      "Tap 'Melee Attack' to strike the enemy on your turn",
+      "Use 'Gandiva Shot' to apply Bleed to the enemy",
+      "Tap 'Guard' to reduce incoming damage",
+      "Use 'HP Potion' when your health is low",
+      "Skills unlock as you fight more battles",
+      "Items unlock after your second battle",
+      "Spirit beasts join you after your third battle",
+      "Explore the zone to find more encounters"
+    ],
+    characterCreation: [
+      "Choose your spiritual path — each offers unique playstyle",
+      "Tap Preview on any class to see skills, stats, and elite classes",
+      "Select your hero — each has unique weapon, skills, and role",
+      "Tap Preview on any hero to see stats, skills, and signal skill",
+      "Begin Journey starts your adventure with chosen class and hero"
+    ],
+    ashramIntro: [
+      "Travel Map: explore zones and encounter enemies",
+      "Party: manage heroes, skills, and equipment",
+      "Cultivate: grow resources passively over time"
+    ],
+    travelMapIntro: [
+      "Tap a zone to inspect — only Aryavarta is available now",
+      "Landmarks and events appear as you explore"
+    ]
+  },
 
   start: function(tourId) {
-    if (tourId !== 'firstBattle') return false;
-    if (G.state.tourSeen && G.state.tourSeen.firstBattle) return false;
-    if ((G.state.combatCount || 0) > 0) return false;
+    if (!this.CALLS[tourId]) return false;
+    if (tourId === 'firstBattle') {
+      if (G.state.tourSeen && G.state.tourSeen.firstBattle) return false;
+      if ((G.state.combatCount || 0) > 0) return false;
+    }
     this.active = tourId;
     this.step = 0;
     // Initialize tutorial state tracking
@@ -37,27 +57,33 @@ const TourSystem = {
 
   advance: function() {
     if (!this.active) return;
+    const calls = this.CALLS[this.active] || [];
     // Check if the required action for the current step has been completed
-    const requiredFlag = this.getRequiredFlag(this.step);
+    const requiredFlag = this.getRequiredFlag(this.active, this.step);
     if (requiredFlag && !G.state.tourSeen.tutorialFlags[requiredFlag]) {
       return; // Don't advance until the required action is taken
     }
     this.step++;
-    if (this.step >= this.CALLS.length) {
+    if (this.step >= calls.length) {
       G.state.tourSeen = G.state.tourSeen || {};
-      G.state.tourSeen.firstBattle = true;
+      G.state.tourSeen[this.active] = true;
       this.stop();
     }
   },
 
-  getRequiredFlag: function(step) {
+  getRequiredFlag: function(tourId, step) {
     const flagMap = {
-      1: 'usedMeleeAttack',
-      2: 'usedGandivaShot',
-      3: 'usedGuard',
-      4: 'usedHpPotion'
+      firstBattle: {
+        1: 'usedMeleeAttack',
+        2: 'usedGandivaShot',
+        3: 'usedGuard',
+        4: 'usedHpPotion'
+      },
+      characterCreation: {},
+      ashramIntro: {},
+      travelMapIntro: {}
     };
-    return flagMap[step];
+    return (flagMap[tourId] || {})[step];
   },
 
   setFlag: function(flagName) {
@@ -72,7 +98,9 @@ const TourSystem = {
 
   render: function(ctx) {
     if (!this.isActive()) return;
-    const text = this.CALLS[this.step];
+    const calls = this.CALLS[this.active] || [];
+    const text = calls[this.step];
+    if (!text) return;
     ctx.font = R.fonts.sm;
     const tw = ctx.measureText(text).width;
     const pad = 16, h = 44;

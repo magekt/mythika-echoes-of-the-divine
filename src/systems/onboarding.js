@@ -8,7 +8,7 @@ const OnboardingSystem = {
       id: `${sceneName}_${i}`,
       text: h.text,
       position: h.position || 'center',
-      trigger: h.trigger || 'enter',
+      trigger: h.trigger || 'enter', // 'enter', 'tap', 'progress'
       dismissible: h.dismissible !== false,
       once: h.once !== false
     }));
@@ -56,6 +56,7 @@ const OnboardingSystem = {
     };
   },
 
+  // Initialize hints for all scenes
   init: function() {
     this.registerHints('title', [
       { text: 'Tap anywhere to begin your journey', position: 'center', trigger: 'enter' }
