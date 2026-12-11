@@ -461,6 +461,10 @@ const travelMapScene = Scene.create({
     }
     this.renderHeader(ctx);
     this.renderMap(ctx);
+    // Render realm progress section at bottom of map (when no detail panel is open)
+    if (!this.data.selectedEvent && !this.data.selectedLandmark && !this.data.selectedZone) {
+      this.renderRealmProgress(ctx);
+    }
     if (this.data.selectedEvent) this.renderEventDetail(ctx);
     else if (this.data.selectedLandmark) this.renderLandmarkDetail(ctx);
     else if (this.data.selectedZone) this.renderDetailPanel(ctx);
@@ -561,6 +565,12 @@ const travelMapScene = Scene.create({
     const statusColor = MapHelpers.getStatusColor(status);
     const selected = this.data.selectedZone === entry.zoneId;
     const locked = status === MapLayout.ZONE_STATE.LOCKED;
+    
+    // Get zone data for requirements and progress
+    const zone = (typeof ZONES !== 'undefined') ? ZONES[entry.zoneId] : null;
+    const worldState = G.state.worldState || {};
+    const zoneProgress = zone ? this.calculateZoneProgress(zone, worldState) : { current: 0, total: 0, percentage: 0 };
+    const requirementText = locked && zone ? this.getZoneRequirementText(zone, ZONES) : '';
 
     ctx.save();
     if (locked) ctx.globalAlpha = 0.58;
@@ -576,16 +586,35 @@ const travelMapScene = Scene.create({
     ctx.font = R.fonts.sm;
     ctx.fillStyle = entry.textColor || R.colors.textPrimary;
     ctx.fillText(icon + ' ' + entry.name, rect.x + 10, rect.y + 19);
+    
+    let textY = rect.y + 36;
+    
+    // Lock indicator and requirement text for locked zones
+    if (locked && requirementText) {
+      ctx.font = R.fonts.xs;
+      ctx.fillStyle = R.colors.gold;
+      ctx.fillText('\uD83D\uDD12', rect.x + 10, textY); // Lock icon 🔒
+      ctx.fillStyle = R.colors.textMuted;
+      ctx.fillText(requirementText, rect.x + 26, textY);
+      textY += 16;
+    }
+    
+    // Status text
     ctx.font = R.fonts.xs;
     ctx.fillStyle = locked ? R.colors.textSecondary : statusColor;
     ctx.fillText(locked ? 'LOCKED' : status.toUpperCase() + '  ' + completion + '%', rect.x + 10, rect.y + rect.h - 10);
 
-    if (!locked) {
-      const barX = rect.x + 10;
-      const barY = rect.y + rect.h - 6;
-      const barW = rect.w - 20;
-      R.roundRect(ctx, barX, barY, barW, 3, R.colors.overlayDark);
-      if (completion > 0) R.roundRect(ctx, barX, barY, barW * completion / 100, 3, statusColor);
+    // Progress bar for ALL zones (4px height, gold fill, surfaceElevated background)
+    const barX = rect.x + 10;
+    const barY = rect.y + rect.h - 6;
+    const barW = rect.w - 20;
+    const barH = (R.spacing && R.spacing.xs) ? R.spacing.xs : 4; // 4px
+    const barR = 2; // small radius for progress bar
+    const bgColor = (R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+    const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    R.roundRect(ctx, barX, barY, barW, barH, barR, bgColor);
+    if (zoneProgress.percentage > 0) {
+      R.roundRect(ctx, barX, barY, Math.floor(barW * zoneProgress.percentage / 100), barH, barR, fillColor);
     }
 
     this.renderLandmarkIndicators(ctx, entry, rect, locked);
@@ -912,6 +941,182 @@ const travelMapScene = Scene.create({
       ctx.fillStyle = R.colors.textSecondary;
       ctx.font = R.fonts.xs;
       ctx.fillText('Influence: ' + Math.floor(region.value || 0) + '  \u2022  ' + control.toUpperCase(), x + 18, y + 171);
+    }
+  },
+
+  // Helper: Get zone requirement text for locked zones
+  getZoneRequirementText: function(zone, allZones) {
+    if (!zone) return '';
+    const prereqs = [];
+    
+    // Zone prerequisite
+    if (zone.reqZone && allZones) {
+      const reqZone = allZones[zone.reqZone];
+      if (reqZone) {
+        prereqs.push('Complete ' + reqZone.name);
+      } else {
+        prereqs.push('Complete ' + zone.reqZone);
+      }
+    }
+    
+    // Level prerequisite
+    if (zone.reqLevel && zone.reqLevel > 1) {
+      prereqs.push('Reach Level ' + zone.reqLevel);
+    }
+    
+    return prereqs.join(', ');
+  },
+
+  // Helper: Calculate zone progress based on landmarks and encounters
+  calculateZoneProgress: function(zone, worldState) {
+    if (!zone) return { current: 0, total: 0, percentage: 100 };
+    
+    // Get landmarks for this zone from ZONE_LANDMARKS (real data structure)
+    const landmarkIds = (typeof ZONE_LANDMARKS !== 'undefined') ? (ZONE_LANDMARKS[zone.id] || []) : (zone.landmarks || []);
+    
+    // Get encounters for this zone - try WorldEvents or zone.encounters
+    let encounterIds = zone.encounters || [];
+    if (encounterIds.length === 0 && typeof WorldEvents !== 'undefined' && WorldEvents.getForZone) {
+      const events = WorldEvents.getForZone(zone.id);
+      encounterIds = events.map(function(e) { return e.id; });
+    }
+    
+    const total = landmarkIds.length + encounterIds.length;
+    
+    if (total === 0) return { current: 0, total: 0, percentage: 100 };
+    
+    const discoveredLandmarks = (worldState && worldState.discoveredLandmarks) || [];
+    const encounterHistory = (worldState && worldState.encounterHistory) || [];
+    
+    // Count discovered landmarks in this zone
+    let current = 0;
+    for (const landmarkId of landmarkIds) {
+      if (discoveredLandmarks.indexOf(landmarkId) !== -1) current++;
+    }
+    
+    // Count cleared encounters in this zone
+    for (const encounterId of encounterIds) {
+      const cleared = encounterHistory.some(function(h) {
+        return h.zone === zone.id && h.encounter === encounterId && h.result === 'victory';
+      });
+      if (cleared) current++;
+    }
+    
+    const percentage = Math.min(100, Math.max(0, Math.floor((current / total) * 100)));
+    return { current, total, percentage };
+  },
+
+  // Helper: Calculate realm progress
+  calculateRealmProgress: function(realmName, zones, worldState) {
+    if (!zones) return { completed: 0, total: 0, percentage: 0, remaining: 0 };
+    
+    // Filter zones in this realm
+    const realmZones = [];
+    for (const zoneId of Object.keys(zones)) {
+      if (zones[zoneId].realm === realmName) realmZones.push(zones[zoneId]);
+    }
+    
+    if (realmZones.length === 0) return { completed: 0, total: 0, percentage: 0, remaining: 0 };
+    
+    let completed = 0;
+    for (const zone of realmZones) {
+      const progress = this.calculateZoneProgress(zone, worldState);
+      if (progress.percentage >= 100) completed++;
+    }
+    
+    const total = realmZones.length;
+    const percentage = Math.floor((completed / total) * 100);
+    const remaining = total - completed;
+    
+    return { completed, total, percentage, remaining, realmName };
+  },
+
+  // Render realm progress section at bottom of map
+  renderRealmProgress: function(ctx) {
+    const worldState = G.state.worldState || {};
+    const zones = (typeof ZONES !== 'undefined') ? ZONES : {};
+    
+    // Determine current realm from player's highest completed zone or current zone
+    let currentRealm = 'manushya';
+    const realmOrder = ['manushya', 'sadhaka', 'yogi', 'siddha', 'mukta'];
+    let highestCompletedIndex = 0;
+    
+    for (const zoneId of Object.keys(zones)) {
+      const zone = zones[zoneId];
+      const progress = this.calculateZoneProgress(zone, worldState);
+      if (progress.percentage >= 100) {
+        const realmIdx = realmOrder.indexOf(zone.realm);
+        if (realmIdx > highestCompletedIndex) {
+          highestCompletedIndex = realmIdx;
+          currentRealm = zone.realm;
+        }
+      }
+    }
+    
+    // Also check current zone
+    if (G.state.currentZone && zones[G.state.currentZone]) {
+      const currentZoneRealm = zones[G.state.currentZone].realm;
+      const realmIdx = realmOrder.indexOf(currentZoneRealm);
+      if (realmIdx > highestCompletedIndex) {
+        currentRealm = currentZoneRealm;
+      }
+    }
+    
+    const realmProgress = this.calculateRealmProgress(currentRealm, zones, worldState);
+    const totalRealms = realmOrder.length;
+    const currentRealmIndex = realmOrder.indexOf(currentRealm) + 1;
+    
+    // Position at bottom of map
+    const margin = 16;
+    const panelW = G.W - margin * 2;
+    const panelH = 72;
+    const panelX = margin;
+    const panelY = G.H - panelH - margin;
+    
+    // Double-bezel panel (with fallback for test environments)
+    if (R.doubleBezel) {
+      R.doubleBezel(ctx, panelX, panelY, panelW, panelH, {
+        fill: (R.colors && R.colors.surface) ? R.colors.surface : '#1a1a30',
+        border: (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030'
+      });
+    } else {
+      // Fallback: simple rounded rect with border
+      const panelR = R.radius ? R.radius.l : 10;
+      const panelFill = (R.colors && R.colors.surface) ? R.colors.surface : '#1a1a30';
+      const panelBorder = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, panelR, panelFill);
+      ctx.strokeStyle = panelBorder;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
+    }
+    
+    // Title
+    ctx.textAlign = 'center';
+    ctx.font = R.fonts.lg;
+    ctx.fillStyle = R.colors.textPrimary;
+    ctx.fillText('Realm ' + currentRealmIndex + '/' + totalRealms + ' \u2014 ' + realmProgress.percentage + '% complete', G.W / 2, panelY + 24);
+    
+    // Requirement text
+    ctx.font = R.fonts.sm;
+    ctx.fillStyle = R.colors.textMuted;
+    if (realmProgress.remaining > 0) {
+      ctx.fillText('Complete ' + realmProgress.remaining + ' more zone' + (realmProgress.remaining > 1 ? 's' : '') + ' in ' + currentRealm, G.W / 2, panelY + 44);
+    } else {
+      ctx.fillText('Realm ' + currentRealm + ' complete', G.W / 2, panelY + 44);
+    }
+    
+    // Progress bar (16px height = 4x zone bar)
+    const barX = panelX + 16;
+    const barY = panelY + 52;
+    const barW = panelW - 32;
+    const barH = 16;
+    const radius = 4;
+    const bgColor = (R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+    const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    
+    R.roundRect(ctx, barX, barY, barW, barH, radius, bgColor);
+    if (realmProgress.percentage > 0) {
+      R.roundRect(ctx, barX, barY, Math.floor(barW * realmProgress.percentage / 100), barH, radius, fillColor);
     }
   }
 });
