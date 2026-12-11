@@ -505,8 +505,13 @@
 
 ### Phase 142: Component Refactoring
 
-**Goal:** Refactor button, card, modal, form field, and navigation components using design system tokens
+**Goal:** Refactor all UI components (Button, Panel, Card, Text, ProgressBar, ScrollList, Toast, InlineHint, ContextualBadge, BlockerTooltip) to use R.spacing tokens
 **Depends on:** 141
+**Plans:** 3 plans created
+**Plan list:**
+- [x] 142-01-PLAN.md — Refactor Button, Panel, Card components (src/ui/button.js, panel.js, card.js)
+- [x] 142-02-PLAN.md — Refactor Text, ProgressBar, ScrollList components (src/ui/text.js, progressBar.js, list.js)
+- [x] 142-03-PLAN.md — Refactor Feedback components (Toast, InlineHint, ContextualBadge, BlockerTooltip in src/ui/feedback.js)
 
 ### Phase 143: Layout & Responsiveness
 
