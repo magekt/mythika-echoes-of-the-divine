@@ -416,7 +416,7 @@
 | 156 - Accessibility Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 157 - First-Time User Onboarding | v23.0 | 1/1 | Plan created | — |
 | 158 - Zone Progression Clarity | v23.0 | 1/1 | Plan created | — |
-| 159 - Travel Map UX Improvements | v23.0 | 0/1 | Planned | — |
+| 159 - Travel Map UX Improvements | v23.0 | 2/2 | Plan created | — |
 | 160 - Welcome Scene Polish | v23.0 | 0/1 | Planned | — |
 | 161 - Combat System Exposure & Balance | v23.0 | 0/1 | Planned | — |
 | 162 - Ashram Upgrade Progression Path | v23.0 | 0/1 | Planned | — |
@@ -606,6 +606,10 @@
 **Goal:** Better landmark/event discovery, zone info panels, pan/zoom indicators, selected zone highlight, event resolution flow
 **Depends on:** 158
 **Based on:** Browser audit — map pan/drag works but landmarks/events unclear, no zone info on hover, enter zone button state confusing
+**Plans:** 2 plans created
+**Plan list:**
+- [ ] 159-01-PLAN.md — Pulsing landmark/event indicators, minimap, selected zone highlight
+- [ ] 159-02-PLAN.md — Zone info panel with event resolution flow
 
 ### Phase 160: Welcome Scene Polish
 
