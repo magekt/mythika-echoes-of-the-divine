@@ -106,7 +106,7 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
 
   // Hit-area padding for touch targets (≥48px minimum).  Default 4px means
   // a 40px visual button gets a 48px touch target.
-  btn._hitAreaPadding = hitAreaPadding == null ? sp.xs : hitAreaPadding;
+  btn._hitAreaPadding = hitAreaPadding == null ? (typeof R !== 'undefined' && R.spacing ? R.spacing.xs : sp.xs) : hitAreaPadding;
   btn._hitArea = R.touchTarget(x, y, w, h, btn._hitAreaPadding);
 
   // Update hook: advances spring based on press/hover state
@@ -189,7 +189,7 @@ UI.Button = function(x, y, w, h, text, color, hoverColor, textColor, hitAreaPadd
     if (!b.enabled) {
       ctx.globalAlpha = 0.5;
     }
-    R.textCenter(ctx, b.text, cx, b.y + oy + b.h / 2 + sp.xs, pressed ? c.white : b.textColor, ty.lg);
+      R.textCenter(ctx, b.text, cx, b.y + oy + b.h / 2 + R.spacing.xs, pressed ? c.white : b.textColor, ty.lg);
     ctx.globalAlpha = 1;
 
     // Focus ring for keyboard navigation (WCAG 2.2)
@@ -588,7 +588,7 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
         ctx.lineWidth = 2;
         ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
       }
-      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + 4, c.white, ty.lg);
+      R.textCenter(ctx, b.label, bx + bw / 2, by + bh/2 + R.spacing.xs, c.white, ty.lg);
     } else if (b._variant === 'secondary') {
       // Secondary: Surface background, gold border
       if (b.enabled) {
@@ -632,9 +632,9 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
       const down = Input._touchCurrent || Input._touchStart || Input._pressPos;
       const held = !!(b._pressed || (down && b.enabled && b.visible && b.contains(down.x, down.y - (b.scrollY || 0))));
 
-      const ix = bx + bw - 28 + b._iconSpringX;
-      const iy = by + bh/2 - 12 + b._iconSpringY;
-      const circleD = 24;
+      const ix = bx + bw - R.spacing.l - R.spacing.xs + b._iconSpringX;
+      const iy = by + bh/2 - R.spacing.m + R.spacing.xs + b._iconSpringY;
+      const circleD = R.spacing.l;
       const cx = ix;
       const cy = iy;
 
@@ -677,8 +677,8 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
 
     // Leading icon for ghost variant
     if (b._leadingIcon && b._hovered && !reduceMotion) {
-      const ix = bx + 20 + b._iconSpringX;
-      const iy = by + bh/2 - 12 + b._iconSpringY;
+      const ix = bx + R.spacing.l - R.spacing.xs + b._iconSpringX;
+      const iy = by + bh/2 - R.spacing.m + R.spacing.xs + b._iconSpringY;
       ctx.save();
       ctx.translate(ix, iy);
       ctx.strokeStyle = c.gold;
