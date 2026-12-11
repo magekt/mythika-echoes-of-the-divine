@@ -48,6 +48,11 @@ const zoneExplorationScene = Scene.create({
     this.data.progressGained = 0;
     this.data.log = ['Entering ' + this.data.zone.name + '...'];
     this.data.state = 'exploring';
+    // Onboarding integration for first combat
+    if (G.state.onboarding && !G.state.onboarding.firstCombatTriggered) {
+      OnboardingSystem.currentScene = 'firstCombat';
+      OnboardingSystem.currentHintIndex = 0;
+    }
     TourSystem.start('firstBattle');
     this.data.zoneComplete = (G.state.zoneProgress[this.data.zoneId] || 0) >= 100;
     this.data.scrollY = 0;
@@ -342,10 +347,17 @@ const zoneExplorationScene = Scene.create({
 
   update: function(dt) {
     if (TourSystem.isActive()) {
+      const wasFirstBattle = TourSystem.active === 'firstBattle';
       const tap = Input.peekTap();
       if (tap) {
         Input.getTap();
         TourSystem.advance();
+        if (!TourSystem.isActive() && wasFirstBattle && G.state.onboarding) {
+          // First battle tour completed
+          G.state.onboarding.firstCombatTriggered = true;
+          G.state.onboarding.onboardingComplete = true;
+          OnboardingSystem.advance('firstCombat');
+        }
       }
       UI.updateButtons(this.data.buttons, dt);
       return;
@@ -535,6 +547,6 @@ const zoneExplorationScene = Scene.create({
     ctx.restore();
 
     Scene.drawScrollbar(ctx, top, this.data.contentHeight, this.getContentHeight(), this.data.scrollY, 18);
-    TourSystem.render(ctx);
+    if (typeof TourSystem !== 'undefined') TourSystem.render(ctx);
   }
 });
