@@ -414,7 +414,7 @@
 | 154 - Console Error Monitoring | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 155 - Performance Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
 | 156 - Accessibility Audit | v22.0 | 1/1 | Complete | 2026-12-09 |
-| 157 - First-Time User Onboarding | v23.0 | 0/1 | Planned | — |
+| 157 - First-Time User Onboarding | v23.0 | 1/1 | Plan created | — |
 | 158 - Zone Progression Clarity | v23.0 | 0/1 | Planned | — |
 | 159 - Travel Map UX Improvements | v23.0 | 0/1 | Planned | — |
 | 160 - Welcome Scene Polish | v23.0 | 0/1 | Planned | — |
@@ -588,6 +588,9 @@
 **Goal:** Implement guided tutorial flow for new players — character creation hints, class/hero ability previews, first combat walkthrough, tour system integration
 **Depends on:** 156
 **Based on:** Browser audit — no guided FTUE, class selection shows no ability previews, first combat not reached in playthrough
+**Plans:** 1 plan created
+**Plan list:**
+- [ ] 157-02-PLAN.md — Gap closure: create missing test files (onboarding.test.js, save_onboarding.test.js)
 
 ### Phase 158: Zone Progression Clarity
 
