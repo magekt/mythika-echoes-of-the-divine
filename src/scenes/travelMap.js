@@ -43,6 +43,12 @@ const travelMapScene = Scene.create({
     this.buildButtons();
     this.checkLandmarkDiscoveries();
     this.data._bgAlpha = 0;
+    // Pulse animations for landmark/event discovery indicators (Task 1)
+    this.data.pulseTime = 0;
+    this.data.pulseSprings = (typeof R !== 'undefined' && R.spring) ? {
+      landmark: R.spring({ stiffness: 100, damping: 10, target: 1 }),
+      event: R.spring({ stiffness: 100, damping: 10, target: 1 })
+    } : { landmark: { value: 1, velocity: 0 }, event: { value: 1, velocity: 0 } };
     // Register background slots for all map regions
     this.data._regionBgKeys = [];
     for (const entry of MapLayout.ENTRIES) {
@@ -384,6 +390,13 @@ const travelMapScene = Scene.create({
       return;
     }
 
+    // Update pulse animations for landmark/event indicators (Task 1)
+    this.data.pulseTime += dt;
+    if (this.data.pulseSprings && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.pulseSprings.landmark = R.spring.step(this.data.pulseSprings.landmark, dt);
+      this.data.pulseSprings.event = R.spring.step(this.data.pulseSprings.event, dt);
+    }
+
     UI.updateButtons(this.data.buttons, dt);
     if (UI.handleButtons(this.data.buttons)) return;
 
@@ -586,6 +599,46 @@ const travelMapScene = Scene.create({
     ctx.font = R.fonts.sm;
     ctx.fillStyle = entry.textColor || R.colors.textPrimary;
     ctx.fillText(icon + ' ' + entry.name, rect.x + 10, rect.y + 19);
+    
+    // Pulsing landmark/event discovery indicators (Task 1)
+    if (!locked && !R.reducedMotion()) {
+      const reduced = false;
+      // Check for undiscovered landmarks
+      const landmarks = Landmarks.getAll(entry.zoneId);
+      const discoveredIds = Landmarks.getDiscovered(entry.zoneId);
+      const hasUndiscoveredLandmarks = landmarks.some(l => discoveredIds.indexOf(l.id) === -1);
+      // Check for active events
+      const events = MapHelpers.getWorldEvents(entry.zoneId);
+      const hasActiveEvents = events.length > 0;
+      
+      let indicatorX = rect.x + 10 + ctx.measureText(icon + ' ' + entry.name).width + 8;
+      const indicatorY = rect.y + 19;
+      
+      if (hasUndiscoveredLandmarks) {
+        // Pulsing gold dot (🔶)
+        const springVal = this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1;
+        ctx.save();
+        ctx.translate(indicatorX, indicatorY - 7);
+        ctx.scale(springVal, springVal);
+        ctx.font = '14px ui-symbol';
+        ctx.fillStyle = R.colors.gold;
+        ctx.fillText('\uD83D\uD38E', 0, 0); // 🔶 (large orange diamond)
+        ctx.restore();
+        indicatorX += 18 * (this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1);
+      }
+      
+      if (hasActiveEvents) {
+        // Pulsing scroll icon (📜)
+        const springVal = this.data.pulseSprings ? this.data.pulseSprings.event.value : 1;
+        ctx.save();
+        ctx.translate(indicatorX, indicatorY - 7);
+        ctx.scale(springVal, springVal);
+        ctx.font = '14px ui-symbol';
+        ctx.fillStyle = R.colors.gold;
+        ctx.fillText('\uD83D\uDCDC', 0, 0); // 📜 (scroll)
+        ctx.restore();
+      }
+    }
     
     let textY = rect.y + 36;
     
