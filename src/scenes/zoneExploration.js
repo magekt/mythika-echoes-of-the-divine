@@ -53,6 +53,11 @@ const zoneExplorationScene = Scene.create({
       OnboardingSystem.currentScene = 'firstCombat';
       OnboardingSystem.currentHintIndex = 0;
     }
+    // Check for scripted first battle in Aryavarta
+    if (!G.state.tourSeen?.firstBattle && this.data.zoneId === 'aryavarta') {
+      this.triggerFirstBattle();
+      return;
+    }
     TourSystem.start('firstBattle');
     this.data.zoneComplete = (G.state.zoneProgress[this.data.zoneId] || 0) >= 100;
     this.data.scrollY = 0;
@@ -342,6 +347,26 @@ const zoneExplorationScene = Scene.create({
     this.data.currentEnemy = enemy;
     this.data.enemyHpPct = enemy.hp / enemy.maxHp * 100;
     this.updateButtonStates();
+    gScene('combatScene');
+  },
+
+  triggerFirstBattle: function() {
+    // Create scripted Bandit encounter with tuned stats: HP 30, damage 8-12 (str 10)
+    const firstBattleEnemy = createEnemyState('bandit', 1, 1, true);
+    // Override with first battle stats
+    firstBattleEnemy.hp = 30;
+    firstBattleEnemy.maxHp = 30;
+    firstBattleEnemy.str = 10;
+
+    this.data.log.push('A Bandit blocks your path!');
+    this.data.progressGained = 5; // Small progress for first battle
+    G.state.currentEnemies = [firstBattleEnemy];
+    G.state.isBossFight = false;
+    G.state.returnToExploration = true;
+    this.data.currentEnemy = firstBattleEnemy;
+    this.data.enemyHpPct = 100;
+    this.updateButtonStates();
+    TourSystem.start('firstBattle');
     gScene('combatScene');
   },
 
