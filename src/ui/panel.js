@@ -104,7 +104,7 @@ UI.Panel = function(x, y, w, h, color, borderColor, variant) {
       radius: rad.l,
     });
     if (p.title) {
-      R.textCenter(ctx, p.title.text, p.x + p.w / 2, p.y + sp.m, p.title.color, ty.displaySm);
+      R.textCenter(ctx, p.title.text, p.x + p.w / 2, p.y + R.spacing.m, p.title.color, ty.displaySm);
     }
     ctx.globalAlpha = 1;
     // Children manage their own alpha (buttons), so render at full opacity.
@@ -137,13 +137,13 @@ UI.Dialog = function(x, y, w, h, title, text, variant) {
   const d = UI.Panel(x, y, w, h, null, null, variant);
   d.setTitle(title);
   const lines = text.split('\n');
-  let ty = y + 48;
+  let ty = y + R.spacing.m * 3;
   for (const line of lines) {
     const t = { render: function(ctx) { R.textCenter(ctx, line, d.x + d.w / 2, ty, c.textPrimary, ty.md); } };
     d.addChild({ render: t.render });
-    ty += 24;
+    ty += R.spacing.l;
   }
-  const closeBtn = UI.MagneticBtn(x + w / 2 - 50, y + h - sp.xl - 8, 100, 40, 'Close', { variant: 'secondary' });
+  const closeBtn = UI.MagneticBtn(x + w / 2 - 50, y + h - R.spacing.xl - 8, 100, 40, 'Close', { variant: 'secondary' });
   closeBtn.onClick = function() { d.visible = false; };
   d.closeBtn = closeBtn;
   return d;
