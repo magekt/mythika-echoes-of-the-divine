@@ -33,7 +33,9 @@ const travelMapScene = Scene.create({
     _gridCanvas: null,
     _gridCanvasKey: null,
     _bgAlpha: 0,
-    _regionBgKeys: []
+    _regionBgKeys: [],
+    zonePanel: null,
+    panelAnim: null
   },
 
   enter: function() {
@@ -58,6 +60,8 @@ const travelMapScene = Scene.create({
     this.calculateMinimapBounds();
     // Selected zone highlight animation (Task 3)
     this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1 }) : { value: 1, velocity: 0 };
+    // Zone info panel animation (Task 1 - Plan 02)
+    this.data.panelAnim = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 400, damping: 35, target: 0 }) : { value: 0, velocity: 0 };
     // Register background slots for all map regions
     this.data._regionBgKeys = [];
     for (const entry of MapLayout.ENTRIES) {
@@ -102,6 +106,8 @@ const travelMapScene = Scene.create({
     this.data._cachedMetrics = null;
     this.data._cachedRects = null;
     this.data._descCache = null;
+    this.data.zonePanel = null;
+    // Don't reset panelAnim here - it persists for animations
   },
 
   buildButtons: function() {
@@ -356,6 +362,11 @@ const travelMapScene = Scene.create({
 
   handleTap: function(tap) {
     if (!tap || !this.isInMapArea(tap.x, tap.y)) return false;
+    // First check if tap is on existing zone panel
+    if (this.data.zonePanel && this.data.zonePanel.contains && this.data.zonePanel.contains(tap.x, tap.y)) {
+      if (this.data.zonePanel.click) this.data.zonePanel.click(tap.x, tap.y);
+      return true;
+    }
     const eventId = this.hitTestEvent(tap.x, tap.y);
     if (eventId) {
       this.data.selectedEvent = eventId;
@@ -384,16 +395,113 @@ const travelMapScene = Scene.create({
         if (this.data.selectSpring) {
           this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.02 }) : { value: 1.02, velocity: 0 };
         }
+        // Open zone info panel (Plan 02 - Task 1)
+        this.openZonePanel(zoneId);
       }
-    } else {
-      // Tap outside any zone - deselect
-      this.selectZone(null);
-      if (this.data.selectSpring) {
-        this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.0 }) : { value: 1.0, velocity: 0 };
-      }
+    } else if (this.data.zonePanel) {
+      // Tap outside any zone - close panel
+      this.closeZonePanel();
     }
     this.data.selectedEvent = null;
     return true;
+  },
+
+  // Zone info panel methods (Plan 02 - Task 1)
+  openZonePanel: function(zoneId) {
+    const zone = ZONES[zoneId];
+    if (!zone) return;
+
+    const events = (typeof WorldEvents !== 'undefined' && WorldEvents.getForZone) ? WorldEvents.getForZone(zoneId) : [];
+    const landmarks = (typeof Landmarks !== 'undefined' && Landmarks.getAll) ? Landmarks.getAll(zoneId) : [];
+    const discoveredIds = (typeof Landmarks !== 'undefined' && Landmarks.getDiscovered) ? Landmarks.getDiscovered(zoneId) : [];
+    const encounters = zone.encounters || [];
+
+    // Calculate completion percentage
+    const totalLandmarks = landmarks.length;
+    const completedLandmarks = landmarks.filter(l => discoveredIds.indexOf(l.id) !== -1).length;
+    const completedEncounters = 0; // Encounter completion tracked separately
+    const totalItems = totalLandmarks + encounters.length;
+    const completedItems = completedLandmarks + completedEncounters;
+    const completion = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 100;
+
+    // Build panel children
+    const children = [
+      { type: 'text', content: zone.name + ' \u2014 ' + zone.realm, style: 'title' },
+      { type: 'text', content: zone.desc || 'A region waiting to be explored.', style: 'description' },
+      { type: 'divider' },
+      { type: 'text', content: 'Landmarks', style: 'header' },
+      ...landmarks.map(l => ({
+        type: 'text',
+        content: (discoveredIds.indexOf(l.id) !== -1 ? '\u2713 ' : '\u2717 ') + l.name,
+        style: discoveredIds.indexOf(l.id) !== -1 ? 'success' : 'muted'
+      })),
+      { type: 'text', content: 'Encounters', style: 'header' },
+      ...encounters.map(e => ({
+        type: 'text',
+        content: '\u2717 ' + e, // encounters not tracked per-encounter yet
+        style: 'muted'
+      })),
+      { type: 'text', content: 'Completion: ' + completion + '%', style: 'completion' }
+    ];
+
+    // Add active events if any
+    if (events.length > 0) {
+      children.push({ type: 'divider' });
+      children.push({ type: 'text', content: 'Active Events', style: 'header' });
+      for (const evt of events) {
+        children.push({ type: 'text', content: evt.label + ' \u2014 ' + (evt.desc || ''), style: 'eventLabel' });
+        children.push({ type: 'text', content: 'Time: ' + (typeof this.formatRemainingTime === 'function' ? this.formatRemainingTime(evt.remainingTime) : ''), style: 'eventTime' });
+        // Resolve button will be added as a UI.Button child
+        const resolveBtn = UI.Button(0, 0, 100, 32, 'Resolve', null, null, null, 8);
+        resolveBtn.onClick = () => this.resolveEvent(evt.id, zoneId);
+        children.push({ type: 'button', button: resolveBtn, eventId: evt.id });
+      }
+    }
+
+    // Position panel at bottom
+    const panelY = G.H - 220;
+    this.data.zonePanel = UI.Panel(20, panelY, G.W - 40, 200, null, null, 'elevated');
+    // Add children to panel
+    for (const child of children) {
+      if (child.type === 'button' && child.button) {
+        this.data.zonePanel.addChild(child.button);
+      } else if (child.render) {
+        this.data.zonePanel.addChild(child);
+      }
+    }
+    this.data.zonePanel.onClose = () => this.closeZonePanel();
+
+    // Animate in
+    if (this.data.panelAnim) {
+      this.data.panelAnim = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 400, damping: 35, target: 1 }) : { value: 1, velocity: 0 };
+    }
+  },
+
+  closeZonePanel: function() {
+    this.data.zonePanel = null;
+    this.data.selectedZone = null;
+    if (this.data.selectSpring) {
+      this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.0 }) : { value: 1.0, velocity: 0 };
+    }
+  },
+
+  // Event resolution flow (Plan 02 - Task 2)
+  resolveEvent: function(eventId, zoneId) {
+    if (typeof WorldEvents !== 'undefined' && WorldEvents.resolve) {
+      const result = WorldEvents.resolve(eventId);
+      if (result) {
+        const parts = [];
+        if (result.gold) parts.push(result.gold + ' gold');
+        if (result.xp) parts.push(result.xp + ' XP');
+        if (result.items && result.items.length) {
+          parts.push(result.items.map(i => i.qty + 'x ' + i.id).join(', '));
+        }
+        if (typeof Notify !== 'undefined' && Notify.show) {
+          Notify.show({ message: 'Resolved! ' + parts.join(', '), type: 'success' });
+        }
+      }
+    }
+    this.closeZonePanel();
   },
 
   update: function(dt) {
@@ -425,6 +533,14 @@ const travelMapScene = Scene.create({
     // Update selected zone highlight spring (Task 3)
     if (this.data.selectSpring && typeof R !== 'undefined' && R.spring && R.spring.step) {
       this.data.selectSpring = R.spring.step(this.data.selectSpring, dt);
+    }
+    // Update zone info panel animation (Task 1 - Plan 02)
+    if (this.data.panelAnim && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.panelAnim = R.spring.step(this.data.panelAnim, dt);
+    }
+    // Update zone panel if open
+    if (this.data.zonePanel && this.data.zonePanel.update) {
+      this.data.zonePanel.update(dt);
     }
 
     UI.updateButtons(this.data.buttons, dt);
@@ -506,13 +622,24 @@ const travelMapScene = Scene.create({
     this.renderMap(ctx);
     // Render minimap in top-right (Task 2)
     this.renderMinimap(ctx);
+    // Render zone info panel (Plan 02 - Task 1)
+    if (this.data.zonePanel) {
+      ctx.save();
+      // Apply entrance animation
+      const panelAlpha = this.data.panelAnim ? this.data.panelAnim.value : 1;
+      const panelOffset = this.data.panelAnim ? (1 - this.data.panelAnim.value) * 20 : 0;
+      ctx.globalAlpha = panelAlpha;
+      ctx.translate(0, panelOffset);
+      this.data.zonePanel.render(ctx);
+      ctx.restore();
+    }
     // Render realm progress section at bottom of map (when no detail panel is open)
-    if (!this.data.selectedEvent && !this.data.selectedLandmark && !this.data.selectedZone) {
+    if (!this.data.selectedEvent && !this.data.selectedLandmark && !this.data.selectedZone && !this.data.zonePanel) {
       this.renderRealmProgress(ctx);
     }
     if (this.data.selectedEvent) this.renderEventDetail(ctx);
     else if (this.data.selectedLandmark) this.renderLandmarkDetail(ctx);
-    else if (this.data.selectedZone) this.renderDetailPanel(ctx);
+    else if (this.data.selectedZone && !this.data.zonePanel) this.renderDetailPanel(ctx);
     for (const button of this.data.buttons) {
       if (button.visible !== false) button.render(ctx);
     }
