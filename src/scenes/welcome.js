@@ -23,6 +23,15 @@ const welcomeScene = Scene.create({
       });
     }
     this.data.buttons = [];
+    // Skip button
+    const skipBtn = UI.Button(G.W - 60, 20, 50, 30, 'Skip', R.colors.btn, R.colors.btnHover, R.colors.white, 10);
+    skipBtn.onClick = function() {
+      welcomeScene.data.introChars = welcomeScene.data.introText.length;
+      welcomeScene.data.introDone = true;
+      G.state.onboarding.welcomeSeen = true;
+      OnboardingSystem.advance('welcome');
+    };
+    this.data.buttons.push(skipBtn);
   },
 
   leave: function() {
@@ -52,9 +61,13 @@ const welcomeScene = Scene.create({
         this.data.introDone = true;
       } else if (this.data.introDone) {
         Audio.menuSwoosh();
+        G.state.onboarding.welcomeSeen = true;
+        OnboardingSystem.advance('welcome');
         gScene('ashram');
       }
     }
+    UI.updateButtons(this.data.buttons, dt);
+    UI.handleButtons(this.data.buttons);
   },
 
   render: function(ctx) {
@@ -83,10 +96,15 @@ const welcomeScene = Scene.create({
     ctx.fillStyle = R.colors.orange;
     ctx.fillRect(60, G.H - 18, (G.W - 120) * progress, 2);
 
-    if (this.data.introDone) {
+    // "Tap to continue" prompt appears at 80% progress
+    if (progress >= 0.8) {
       ctx.globalAlpha = 0.4 + Math.sin(G.frameCount * 0.06) * 0.3;
-      R.textCenter(ctx, 'Tap to continue', G.W / 2, G.H - 40, R.colors.textDim, R.fonts.sm);
+      R.textCenter(ctx, 'Tap to continue', G.W / 2, G.H - 40, R.colors.gold, R.fonts.md);
       ctx.globalAlpha = 1;
     }
+
+    // Render buttons (skip button)
+    UI.updateButtons(this.data.buttons, 0);
+    for (const b of this.data.buttons) b.render(ctx);
   }
 });
