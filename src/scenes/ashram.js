@@ -6,7 +6,13 @@ const ashramScene = Scene.create({
     popup: null,
     scrollY: 0,
     contentHeight: 0,
-    _bgAlpha: 0
+    _bgAlpha: 0,
+    // Progression tree data
+    progressionNodes: [],
+    progressionLines: [],
+    selectedNode: null,
+    treeVisible: true,
+    unlockTooltip: null
   },
 
   enter: function(options) {
@@ -19,11 +25,242 @@ const ashramScene = Scene.create({
     R.Backgrounds.registerSlot('ashram');
     this.buildMenu(!!(options && options.restoreScroll));
     SaveSystem.startAutoSave();
+    // Initialize progression tree
+    this.initProgressionTree();
     // Onboarding integration
     if (G.state.onboarding && !G.state.onboarding.ashramIntroSeen) {
       OnboardingSystem.currentScene = 'ashram';
       OnboardingSystem.currentHintIndex = 0;
       TourSystem.start('ashramIntro');
+    }
+  },
+
+  // Progression tree initialization
+  initProgressionTree: function() {
+    const ashramLv = G.state.ashramLevel || 1;
+    const nodes = [];
+    const lines = [];
+    const radius = 20;
+    const centerX = G.W / 2;
+    const tierY = [120, 230, 340, 450];
+    const tierSpacing = 80;
+
+    // Tier 0: Ashram Level 1 (base) — always completed
+    nodes.push({
+      id: 'ashram1',
+      label: 'Ashram Lv.1',
+      tier: 0,
+      x: centerX,
+      y: tierY[0],
+      radius: radius,
+      state: 'completed',
+      requirements: '',
+      unlocks: 'Base cultivation +0.05/s, prana +0.5/s',
+      buildingType: 'ashram'
+    });
+
+    // Tier 1: Unlocked at Ashram Lv.2
+    const tier1Unlocked = ashramLv >= 2;
+    const tier1Y = tierY[1];
+    const tier1Count = 3;
+    const tier1StartX = centerX - (tier1Count - 1) * tierSpacing / 2;
+    
+    // Shrine Lv.2
+    nodes.push({
+      id: 'shrine2',
+      label: 'Shrine Lv.2',
+      tier: 1,
+      x: tier1StartX,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: +0.5 prana/s, Basic recipes',
+      buildingType: 'shrine'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'shrine2' });
+
+    // Garden Lv.1
+    nodes.push({
+      id: 'garden1',
+      label: 'Garden Lv.1',
+      tier: 1,
+      x: tier1StartX + tierSpacing,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: +0.05 cult/s, cultivation plots',
+      buildingType: 'garden'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'garden1' });
+
+    // Workshop Lv.1
+    nodes.push({
+      id: 'workshop1',
+      label: 'Workshop Lv.1',
+      tier: 1,
+      x: tier1StartX + tierSpacing * 2,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: Forge recipes, equipment crafting',
+      buildingType: 'workshop'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'workshop1' });
+
+    // Tier 2: Unlocked at Ashram Lv.3
+    const tier2Unlocked = ashramLv >= 3;
+    const tier2Y = tierY[2];
+    const tier2Count = 3;
+    const tier2StartX = centerX - (tier2Count - 1) * tierSpacing / 2;
+
+    // Library Lv.1
+    nodes.push({
+      id: 'library1',
+      label: 'Library Lv.1',
+      tier: 2,
+      x: tier2StartX,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: Alchemy recipes, knowledge',
+      buildingType: 'library'
+    });
+    lines.push({ fromNodeId: 'shrine2', toNodeId: 'library1' });
+
+    // Meditation Hall Lv.1
+    nodes.push({
+      id: 'meditation1',
+      label: 'Meditation Hall',
+      tier: 2,
+      x: tier2StartX + tierSpacing,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: +1.0 prana/s, breakthrough bonus',
+      buildingType: 'meditation'
+    });
+    lines.push({ fromNodeId: 'garden1', toNodeId: 'meditation1' });
+
+    // Shrine Lv.3
+    nodes.push({
+      id: 'shrine3',
+      label: 'Shrine Lv.3',
+      tier: 2,
+      x: tier2StartX + tierSpacing * 2,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: Advanced recipes, +1.0 prana/s',
+      buildingType: 'shrine'
+    });
+    lines.push({ fromNodeId: 'workshop1', toNodeId: 'shrine3' });
+
+    // Tier 3: Unlocked at Ashram Lv.4+
+    const tier3Unlocked = ashramLv >= 4;
+    const tier3Y = tierY[3];
+    const tier3Count = 2;
+    const tier3StartX = centerX - (tier3Count - 1) * tierSpacing / 2;
+
+    // Advanced Library
+    nodes.push({
+      id: 'library2',
+      label: 'Library Lv.2',
+      tier: 3,
+      x: tier3StartX,
+      y: tier3Y,
+      radius: radius,
+      state: tier3Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.4',
+      unlocks: 'Unlocks: Masterwork recipes, +0.1 cult/s',
+      buildingType: 'library'
+    });
+    lines.push({ fromNodeId: 'library1', toNodeId: 'library2' });
+
+    // Advanced Meditation
+    nodes.push({
+      id: 'meditation2',
+      label: 'Meditation Hall Lv.2',
+      tier: 3,
+      x: tier3StartX + tierSpacing,
+      y: tier3Y,
+      radius: radius,
+      state: tier3Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.4',
+      unlocks: 'Unlocks: +2.0 prana/s, auto-cultivate',
+      buildingType: 'meditation'
+    });
+    lines.push({ fromNodeId: 'meditation1', toNodeId: 'meditation2' });
+
+    this.data.progressionNodes = nodes;
+    this.data.progressionLines = lines;
+    this.data.selectedNode = null;
+    this.data.treeVisible = true;
+  },
+
+  // Render the progression tree
+  renderProgressionTree: function(ctx) {
+    if (!this.data.treeVisible) return;
+
+    const nodes = this.data.progressionNodes;
+    const lines = this.data.progressionLines;
+    const rm = R.reducedMotion ? R.reducedMotion() : false;
+    const frame = G.frameCount || 0;
+
+    // Draw connecting lines
+    ctx.strokeStyle = R.colors.borderHairline;
+    ctx.lineWidth = 2;
+    for (const line of lines) {
+      const from = nodes.find(n => n.id === line.fromNodeId);
+      const to = nodes.find(n => n.id === line.toNodeId);
+      if (from && to) {
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y + from.radius);
+        ctx.lineTo(to.x, to.y - to.radius);
+        ctx.stroke();
+      }
+    }
+
+    // Draw nodes
+    for (const node of nodes) {
+      const pulse = !rm && node.state === 'available' && (Math.sin(frame * 0.1) * 0.5 + 0.5) > 0.5;
+      let borderColor;
+      let borderWidth = 3;
+
+      switch (node.state) {
+        case 'completed':
+          borderColor = R.colors.gold;
+          break;
+        case 'available':
+          borderColor = pulse ? R.colors.gold : R.colors.goldLight;
+          break;
+        case 'locked':
+        default:
+          borderColor = R.colors.textMuted;
+          break;
+      }
+
+      // Node circle background
+      ctx.fillStyle = R.colors.surface;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Node border
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = borderWidth;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Node label
+      const labelColor = node.state === 'locked' ? R.colors.textMuted : R.colors.textPrimary;
+      R.textCenter(ctx, node.label, node.x, node.y + 4, labelColor, R.fonts.xs);
     }
   },
 
@@ -33,6 +270,7 @@ const ashramScene = Scene.create({
     this.data.buttons = [];
     this.data.navButtons = [];
     this.data.popup = null;
+    this.data.unlockTooltip = null;
   },
 
   navBarHeight: 44,
@@ -306,8 +544,52 @@ const ashramScene = Scene.create({
     if (tap && this._fluidNav && this._fluidNav.handleTap(tap.x, tap.y)) {
       Input.getTap();
     }
+    // Handle progression tree tap
+    const progTap = Input.peekTap();
+    if (progTap && this.data.treeVisible) {
+      const node = this.hitTestProgressionNode(progTap.x, progTap.y);
+      if (node) {
+        Input.getTap();
+        if (node.state === 'locked') {
+          this.data.selectedNode = node;
+          // Show unlock tooltip
+          this.data.unlockTooltip = UI.Feedback.UnlockTooltip(node.x, node.y, {
+            requirement: node.requirements,
+            benefit: node.unlocks,
+            nodeLabel: node.label
+          });
+        } else {
+          this.data.selectedNode = null;
+          this.data.unlockTooltip = null;
+        }
+      } else if (this.data.selectedNode) {
+        // Tap outside node - clear selection and tooltip
+        this.data.selectedNode = null;
+        this.data.unlockTooltip = null;
+      }
+    }
+    // Update unlock tooltip (handles tap-outside dismissal)
+    if (this.data.unlockTooltip) {
+      this.data.unlockTooltip.update(G.dt || 0.016);
+      if (!this.data.unlockTooltip.visible) {
+        this.data.unlockTooltip = null;
+        this.data.selectedNode = null;
+      }
+    }
     UI.handleButtons(this.data.buttons, -this.data.scrollY);
     UI.Modal.handleInput();
+  },
+
+  // Hit test for progression tree nodes
+  hitTestProgressionNode: function(x, y) {
+    for (const node of this.data.progressionNodes) {
+      const dx = x - node.x;
+      const dy = y - node.y;
+      if (dx * dx + dy * dy <= node.radius * node.radius) {
+        return node;
+      }
+    }
+    return null;
   },
 
   render: function(ctx) {
@@ -392,6 +674,14 @@ const ashramScene = Scene.create({
         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 258, R.colors.gold, R.fonts.sm);
         R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 270, R.colors.textDim, R.fonts.xs);
       }
+    }
+
+    // Render progression tree in fixed coordinate space (not scrolled)
+    this.renderProgressionTree(ctx);
+
+    // Render unlock tooltip if visible
+    if (this.data.unlockTooltip && this.data.unlockTooltip.visible) {
+      this.data.unlockTooltip.render(ctx);
     }
 
     const top = this.getContentTop();
