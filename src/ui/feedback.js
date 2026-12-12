@@ -704,6 +704,201 @@ globalThis.UI.UnlockTooltip = function(anchorX, anchorY, content, options) {
 };
 
 // ============================================================================
+// RATE BREAKDOWN TOOLTIP - Anchored tooltip showing cultivation/prana rate breakdown
+// Variants: default
+// ============================================================================
+globalThis.UI.RateBreakdownTooltip = function(anchorX, anchorY, rates, options) {
+  const opts = options || {};
+  const offsetX = opts.offsetX || 10;
+  const offsetY = opts.offsetY || -10;
+  const maxWidth = opts.maxWidth || 300;
+
+  let visible = false;
+
+  const tooltip = globalThis.UI.Component(0, 0, 1, 1, {
+    content: rates, // { cultivation: {total, base, buildings, bonuses}, prana: {total, base, buildings, bonuses} }
+    visible: false,
+    _lastTap: 0,
+    _computedW: 0,
+    _computedH: 0,
+    _computedX: 0,
+    _computedY: 0
+  });
+
+  tooltip.show = function(x, y) {
+    anchorX = x;
+    anchorY = y;
+    this.visible = true;
+  };
+
+  tooltip.hide = function() {
+    this.visible = false;
+  };
+
+  tooltip.getLines = function() {
+    const r = this.content;
+    const lines = [];
+    
+    // Title
+    lines.push('Rate Breakdown');
+    
+    // Cultivation column
+    if (r.cultivation) {
+      const c = r.cultivation;
+      lines.push('— Cultivation —');
+      lines.push('  Base:      +' + c.base.toFixed(2) + '/hr');
+      lines.push('  Buildings: +' + c.buildings.toFixed(2) + '/hr');
+      lines.push('  Bonuses:   +' + c.bonuses.toFixed(2) + '/hr');
+      lines.push('  Total:     +' + c.total.toFixed(2) + '/hr');
+    }
+    
+    // Prana column
+    if (r.prana) {
+      const p = r.prana;
+      lines.push('— Prana —');
+      lines.push('  Base:      +' + p.base.toFixed(1) + '/hr');
+      lines.push('  Buildings: +' + p.buildings.toFixed(1) + '/hr');
+      lines.push('  Bonuses:   +' + p.bonuses.toFixed(1) + '/hr');
+      lines.push('  Total:     +' + p.total.toFixed(1) + '/hr');
+    }
+    
+    return lines;
+  };
+
+  tooltip.getMaxLineWidth = function(lines) {
+    if (typeof R === 'undefined' || !R.fonts) return maxWidth;
+    let max = 0;
+    const ctx = { measureText: function(s) { return { width: s.length * 6 }; } };
+    for (const line of lines) {
+      const mw = ctx.measureText(line).width;
+      if (mw > max) max = mw;
+    }
+    return max;
+  };
+
+  tooltip.getTx = function(w) {
+    let tx = anchorX + offsetX;
+    if (tx + w > G.W - 5) tx = G.W - w - 5;
+    if (tx < 5) tx = 5;
+    return tx;
+  };
+
+  tooltip.getTy = function(h) {
+    // Position tooltip above anchor by default
+    let ty = anchorY + offsetY - h;
+    if (ty < 5) {
+      // If not enough space above, position below
+      ty = anchorY + 10;
+    }
+    return ty;
+  };
+
+  tooltip._updateHook = function(dt, t) {
+    // Tap outside to dismiss
+    if (t.visible) {
+      const tap = (typeof Input !== 'undefined') ? Input.peekTap() : null;
+      if (tap && !t.contains(tap.x, tap.y)) {
+        const now = performance.now();
+        if (now - t._lastTap > 100) {
+          t.hide();
+          t._lastTap = now;
+        }
+      }
+    }
+  };
+
+  tooltip._renderHook = function(ctx, t) {
+    if (!t.visible) return;
+
+    const rm = reduceMotion();
+    const lines = t.getLines();
+    const lineH = R.spacing.m;
+    const pad = R.spacing.s * 1.25;
+    const w = Math.min(maxWidth, t.getMaxLineWidth(lines) + pad * 2);
+    const h = lines.length * lineH + pad * 2;
+    const tx = t.getTx(w);
+    const ty = t.getTy(h);
+
+    // Cache for contains
+    t._computedW = w;
+    t._computedH = h;
+    t._computedX = tx;
+    t._computedY = ty;
+
+    // Background: surfaceElevated
+    R.roundRect(ctx, tx, ty, w, h, rad.m, c.surfaceElevated);
+    // Gold accent border
+    ctx.strokeStyle = c.gold;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
+
+    // Content
+    let ly = ty + pad + lineH / 2;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      let lineColor = c.textPrimary;
+      if (line.startsWith('—')) lineColor = c.gold; // Section headers in gold
+      if (line.startsWith('  Total:')) lineColor = c.gold; // Totals in gold
+      if (line.startsWith('— Prana')) lineColor = c.info; // Prana section in blue
+      R.text(ctx, line, tx + pad, ly, lineColor, ty.md);
+      ly += lineH;
+    }
+
+    // Arrow pointing to anchor
+    const arrowSize = R.spacing.s;
+    ctx.fillStyle = c.surfaceElevated;
+    ctx.beginPath();
+    const cx = anchorX;
+    const cy = anchorY;
+    if (ty + h <= anchorY) {
+      // Arrow down (tooltip above anchor)
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy - arrowSize);
+      ctx.lineTo(cx + arrowSize, cy - arrowSize);
+    } else {
+      // Arrow up (tooltip below anchor)
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy + arrowSize);
+      ctx.lineTo(cx + arrowSize, cy + arrowSize);
+    }
+    ctx.fill();
+    // Arrow border
+    ctx.strokeStyle = c.gold;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ty + h <= anchorY) {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy - arrowSize);
+      ctx.lineTo(cx + arrowSize, cy - arrowSize);
+    } else {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy + arrowSize);
+      ctx.lineTo(cx + arrowSize, cy + arrowSize);
+    }
+    ctx.stroke();
+  };
+
+  tooltip.contains = function(px, py) {
+    if (!this.visible) return false;
+    return px >= this._computedX && px <= this._computedX + this._computedW &&
+           py >= this._computedY && py <= this._computedY + this._computedH;
+  };
+
+  tooltip.handleKey = function(key) {
+    if (key === 'Escape' || key === 'Esc') {
+      this.hide();
+      return true;
+    }
+    return false;
+  };
+
+  // Initialize position
+  tooltip.show(anchorX, anchorY);
+
+  return tooltip;
+};
+
+// ============================================================================
 // HELPER: Text wrapping for toasts
 // ============================================================================
 function wrapText(ctx, text, maxWidth) {
@@ -734,6 +929,7 @@ globalThis.UI.Feedback = {
   ContextualBadge: globalThis.UI.ContextualBadge,
   BlockerTooltip: globalThis.UI.BlockerTooltip,
   UnlockTooltip: globalThis.UI.UnlockTooltip,
+  RateBreakdownTooltip: globalThis.UI.RateBreakdownTooltip,
 
   // Queue access for external render/update loops
   getToastQueue: function() { return toastQueue; },
