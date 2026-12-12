@@ -12,7 +12,49 @@ const ashramScene = Scene.create({
     progressionLines: [],
     selectedNode: null,
     treeVisible: true,
-    unlockTooltip: null
+    unlockTooltip: null,
+    rateTooltip: null
+  },
+
+  // Helper: Compute rate breakdown for tooltip
+  getRateBreakdown: function() {
+    const cultTotal = CultivationSystem.getCultivationPerSecond();
+    const pranaTotal = CultivationSystem.getPranaPerSecond();
+    
+    // Base rates (ashram level 1)
+    const cultBase = 0.05;
+    const pranaBase = 0.5;
+    
+    // Building bonuses (ashram level - 1) * per level
+    const ashramLv = G.state.ashramLevel || 1;
+    const cultBuildings = Math.max(0, (ashramLv - 1) * 0.05);
+    const pranaBuildings = Math.max(0, (ashramLv - 1) * 0.5);
+    
+    // Accessory bonuses
+    const hero = (G.state.party || [])[0];
+    const accMag = hero && hero.accessoryEquipped && hero.accessoryEquipped.mag ? hero.accessoryEquipped.mag : 0;
+    const cultBonuses = accMag * 0.5;
+    const pranaBonuses = accMag * 0.3;
+    
+    // Spirit beast bonuses
+    const activeBeast = (G.state.spiritBeasts || []).find(b => b.id === G.state.activeBeast);
+    const beastCult = activeBeast ? activeBeast.level * 0.1 : 0;
+    const beastPrana = activeBeast ? activeBeast.level * 0.05 : 0;
+    
+    return {
+      cultivation: {
+        total: cultTotal,
+        base: cultBase,
+        buildings: cultBuildings,
+        bonuses: cultBonuses + beastCult
+      },
+      prana: {
+        total: pranaTotal,
+        base: pranaBase,
+        buildings: pranaBuildings,
+        bonuses: pranaBonuses + beastPrana
+      }
+    };
   },
 
   enter: function(options) {
@@ -271,6 +313,7 @@ const ashramScene = Scene.create({
     this.data.navButtons = [];
     this.data.popup = null;
     this.data.unlockTooltip = null;
+    this.data.rateTooltip = null;
   },
 
   navBarHeight: 44,
@@ -576,6 +619,28 @@ const ashramScene = Scene.create({
         this.data.selectedNode = null;
       }
     }
+
+    // Update rate tooltip (handles tap-outside dismissal)
+    if (this.data.rateTooltip) {
+      this.data.rateTooltip.update(G.dt || 0.016);
+      if (!this.data.rateTooltip.visible) {
+        this.data.rateTooltip = null;
+      }
+    }
+
+    // Handle tap on rate panel
+    const rateTap = Input.peekTap();
+    if (rateTap && this.data.ratePanelBounds) {
+      const b = this.data.ratePanelBounds;
+      if (rateTap.x >= b.x && rateTap.x <= b.x + b.w && rateTap.y >= b.y && rateTap.y <= b.y + b.h) {
+        Input.getTap();
+        const breakdown = this.getRateBreakdown();
+        const centerX = b.x + b.w / 2;
+        const centerY = b.y + b.h / 2;
+        this.data.rateTooltip = UI.Feedback.RateBreakdownTooltip(centerX, centerY, breakdown);
+      }
+    }
+
     UI.handleButtons(this.data.buttons, -this.data.scrollY);
     UI.Modal.handleInput();
   },
@@ -674,6 +739,35 @@ const ashramScene = Scene.create({
         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 258, R.colors.gold, R.fonts.sm);
         R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 270, R.colors.textDim, R.fonts.xs);
       }
+    }
+
+    // Rate display panel (y≈280, below journey info)
+    {
+      const panelX = 14;
+      const panelY = 280;
+      const panelW = G.W - 28;
+      const panelH = 44;
+      
+      // Panel background
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, R.radius.m, R.colors.surface);
+      ctx.strokeStyle = R.colors.borderHairline;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(panelX + 0.5, panelY + 0.5, panelW - 1, panelH - 1);
+      
+      // Get current rates
+      const cultRate = CultivationSystem.getCultivationPerSecond();
+      const pranaRate = CultivationSystem.getPranaPerSecond();
+      
+      // Left: Cultivation rate (gold)
+      R.text(ctx, 'Cultivation: +' + cultRate.toFixed(2) + '/hr', panelX + 16, panelY + panelH / 2 + 4, R.colors.gold, R.fonts.sm);
+      
+      // Right: Prana rate (blue)
+      const pranaText = 'Prana: +' + pranaRate.toFixed(1) + '/hr';
+      const pranaTextWidth = ctx.measureText(pranaText).width;
+      R.text(ctx, pranaText, panelX + panelW - pranaTextWidth - 16, panelY + panelH / 2 + 4, R.colors.info, R.fonts.sm);
+      
+      // Store panel bounds for tap detection
+      this.data.ratePanelBounds = { x: panelX, y: panelY, w: panelW, h: panelH };
     }
 
     // Render progression tree in fixed coordinate space (not scrolled)
