@@ -341,6 +341,38 @@
       _springFn: R.spring({ stiffness: 300, damping: 30, target: activeIndex })
     };
 
+    // ========================================================================
+    // SWIPE GESTURE HINTS (per D-03)
+    // ========================================================================
+    const swipeHints = (G.state.ui && G.state.ui.swipeHints) || {};
+    let currentScene = G.state.scene || 'travelMap';
+    let hintTimeout = null;
+    let hintVisible = false;
+    let hintAnimProgress = 0; // for fade in/out animation
+
+    // Scenes that have horizontal swipe navigation
+    const swipeNavScenes = new Set(['travelMap', 'party', 'bazaar', 'ashram', 'settings']);
+
+    function showHint() {
+      if (!swipeNavScenes.has(currentScene)) return;
+      if (swipeHints[currentScene]) return; // already shown
+      hintVisible = true;
+      hintAnimProgress = 0;
+      hintTimeout = setTimeout(hideHint, 5000); // 5s timeout per spec
+    }
+
+    function hideHint() {
+      hintVisible = false;
+      if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+      swipeHints[currentScene] = true;
+      if (!G.state.ui) G.state.ui = {};
+      G.state.ui.swipeHints = swipeHints;
+      SaveSystem.queueWrite();
+    }
+
+    // Detect swipe direction for hint dismissal
+    let lastSwipe = null;
+
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
@@ -439,6 +471,30 @@
         } else {
           R.spring.step(indicatorSpring, dt);
         }
+
+        // ====================================================================
+        // Swipe hint logic (per D-03)
+        // ====================================================================
+        // Detect scene change and trigger hint for new scene
+        if (G.state.scene !== currentScene) {
+          currentScene = G.state.scene;
+          if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+          // Defer to next frame to let scene settle
+          setTimeout(showHint, 100);
+        }
+
+        // Animate hint fade in/out
+        if (hintVisible) {
+          hintAnimProgress = Math.min(1, hintAnimProgress + dt * 1000 / 300); // 300ms fade in
+        } else if (hintAnimProgress > 0) {
+          hintAnimProgress = Math.max(0, hintAnimProgress - dt * 1000 / 300); // 300ms fade out
+        }
+
+        // Check for swipe to dismiss hint
+        const swipe = Input.getSwipe();
+        if (swipe && hintVisible) {
+          hideHint();
+        }
       },
       render: function(ctx) {
         if (!expanded) {
@@ -502,8 +558,54 @@
           });
           ctx.globalAlpha = 1;
         }
+
+        // ====================================================================
+        // Swipe hint overlay (per D-03)
+        // ====================================================================
+        if (hintVisible || hintAnimProgress > 0) {
+          const alpha = hintAnimProgress * (R.reducedMotion && R.reducedMotion() ? 1 : 1);
+          if (alpha <= 0) return;
+          
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          
+          // Determine hint position based on scene (left or right edge)
+          const isLeftEdge = ['travelMap', 'party'].includes(currentScene);
+          const hintX = isLeftEdge ? 16 : G.W - 16 - 120; // right-aligned for right-edge scenes
+          const hintY = G.H / 2 - 24;
+          const hintW = 120;
+          const hintH = 48;
+          
+          // Background pill
+          R.roundRect(ctx, hintX, hintY, hintW, hintH, 24, R.colors.semantic.surfaceGlass);
+          ctx.strokeStyle = 'rgba(232,160,48,0.3)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(hintX + 0.5, hintY + 0.5, hintW - 1, hintH - 1);
+          
+          // Arrow indicator
+          const arrowX = isLeftEdge ? hintX + 20 : hintX + hintW - 20;
+          const arrowY = hintY + hintH / 2;
+          ctx.fillStyle = R.colors.gold;
+          ctx.font = R.fonts.lg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isLeftEdge ? '\u2190' : '\u2192', arrowX, arrowY);
+          
+          // Text
+          const textX = isLeftEdge ? arrowX + 20 : arrowX - 60;
+          ctx.font = R.fonts.sm;
+          ctx.fillStyle = R.colors.textDim;
+          ctx.textAlign = isLeftEdge ? 'left' : 'right';
+          ctx.fillText('Swipe to', textX, arrowY - 10);
+          ctx.fillText('navigate', textX, arrowY + 10);
+          
+          ctx.restore();
+        }
       },
       handleTap: function(x, y) {
+        // Dismiss swipe hint on any tap (per D-03)
+        if (hintVisible) { hideHint(); return true; }
+        
         if (!expanded) {
           const layout = collapsedLayout();
           const inPillY = y >= layout.pillY && y <= layout.pillY + layout.pillH;
