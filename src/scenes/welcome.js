@@ -234,7 +234,7 @@ const welcomeScene = Scene.create({
   renderContent: function(ctx) {
     for (const p of this.data.particles) {
       ctx.globalAlpha = p.alpha * 0.35;
-      R.rect(ctx, p.x, p.y, p.size, p.size, '#e8a030');
+      R.rect(ctx, p.x, p.y, p.size, p.size, R.colors.gold);
     }
     ctx.globalAlpha = 1;
 
@@ -259,8 +259,10 @@ const welcomeScene = Scene.create({
     const totalChars = this.getTotalChars();
     const progressChars = this.getProgressChars();
     const progress = totalChars > 0 ? progressChars / totalChars : 0;
-    ctx.fillStyle = 'rgba(48,128,200,0.3)';
+    ctx.fillStyle = R.colors.blue;
+    ctx.globalAlpha = 0.3;
     ctx.fillRect(60, G.H - 18, G.W - 120, 2);
+    ctx.globalAlpha = 1;
     ctx.fillStyle = R.colors.orange;
     ctx.fillRect(60, G.H - 18, (G.W - 120) * progress, 2);
 
