@@ -20,7 +20,7 @@ var c = colors || (typeof R !== 'undefined' ? R.colors : {
   textMuted: '#98a0b8', surfaceElevated: '#222240', accent: '#e8a030'
 });
 var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { s: 8, m: 16, l: 24 });
-var rad = radius || (typeof R !== 'undefined' ? R.radius : { s: 5, l: 10 });
+var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, s: 5, m: 8, l: 10 });
 var ty = typography || (typeof R !== 'undefined' ? R.fonts : { md: '14px sans-serif' });
 
 /**
