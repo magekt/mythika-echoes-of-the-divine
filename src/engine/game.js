@@ -276,78 +276,82 @@ const G = {
   ui: {}
 };
 
-// R.perf — Frame budget monitoring & auto quality scaling
+// Initialize R.perf — Frame budget monitoring & auto quality scaling
 // Target: 33ms/frame (30fps), warn at 25ms, auto-reduce at 20fps/15fps
-R.perf = {
-  frameMs: 0,
-  updateMs: 0,
-  renderMs: 0,
-  fps: 60,
-  gcPause: 0,
-  qualityLevel: 0, // 0=full, 1=reduced particles, 2=minimal effects
-  _marks: {},
-  _frameTimes: [],
-  _warnThreshold: 25,
-  _targetFrameMs: 33,
-  _autoScaleEnabled: true,
-  _lastAutoScaleCheck: 0,
-  _consecutiveLow: 0,
+// Called from gInit after R is guaranteed to be loaded
+function initPerf() {
+  if (R.perf) return; // Already initialized
+  R.perf = {
+    frameMs: 0,
+    updateMs: 0,
+    renderMs: 0,
+    fps: 60,
+    gcPause: 0,
+    qualityLevel: 0, // 0=full, 1=reduced particles, 2=minimal effects
+    _marks: {},
+    _frameTimes: [],
+    _warnThreshold: 25,
+    _targetFrameMs: 33,
+    _autoScaleEnabled: true,
+    _lastAutoScaleCheck: 0,
+    _consecutiveLow: 0,
 
-  mark: function(name) {
-    this._marks[name] = performance.now();
-  },
+    mark: function(name) {
+      this._marks[name] = performance.now();
+    },
 
-  measure: function(name) {
-    const start = this._marks[name];
-    if (start === undefined) return 0;
-    return performance.now() - start;
-  },
+    measure: function(name) {
+      const start = this._marks[name];
+      if (start === undefined) return 0;
+      return performance.now() - start;
+    },
 
-  getReport: function() {
-    const warnings = [];
-    if (this.frameMs > this._warnThreshold) warnings.push('Frame budget exceeded: ' + this.frameMs.toFixed(1) + 'ms > ' + this._warnThreshold + 'ms');
-    if (this.qualityLevel > 0) warnings.push('Quality reduced to level ' + this.qualityLevel);
-    return {
-      fps: Math.round(this.fps),
-      frameMs: Math.round(this.frameMs * 10) / 10,
-      updateMs: Math.round(this.updateMs * 10) / 10,
-      renderMs: Math.round(this.renderMs * 10) / 10,
-      qualityLevel: this.qualityLevel,
-      warnings: warnings
-    };
-  },
+    getReport: function() {
+      const warnings = [];
+      if (this.frameMs > this._warnThreshold) warnings.push('Frame budget exceeded: ' + this.frameMs.toFixed(1) + 'ms > ' + this._warnThreshold + 'ms');
+      if (this.qualityLevel > 0) warnings.push('Quality reduced to level ' + this.qualityLevel);
+      return {
+        fps: Math.round(this.fps),
+        frameMs: Math.round(this.frameMs * 10) / 10,
+        updateMs: Math.round(this.updateMs * 10) / 10,
+        renderMs: Math.round(this.renderMs * 10) / 10,
+        qualityLevel: this.qualityLevel,
+        warnings: warnings
+      };
+    },
 
-  // Auto quality scaling: level 1 at 20fps, level 2 at 15fps
-  // Hysteresis: require 2 consecutive 5s windows below threshold
-  _checkAutoScale: function(currentFps, time) {
-    if (!this._autoScaleEnabled) return;
-    if (time - this._lastAutoScaleCheck < 5000) return;
-    this._lastAutoScaleCheck = time;
+    // Auto quality scaling: level 1 at 20fps, level 2 at 15fps
+    // Hysteresis: require 2 consecutive 5s windows below threshold
+    _checkAutoScale: function(currentFps, time) {
+      if (!this._autoScaleEnabled) return;
+      if (time - this._lastAutoScaleCheck < 5000) return;
+      this._lastAutoScaleCheck = time;
 
-    let targetLevel = this.qualityLevel;
-    if (currentFps <= 15) targetLevel = 2;
-    else if (currentFps <= 20) targetLevel = 1;
-    else targetLevel = 0;
+      let targetLevel = this.qualityLevel;
+      if (currentFps <= 15) targetLevel = 2;
+      else if (currentFps <= 20) targetLevel = 1;
+      else targetLevel = 0;
 
-    if (targetLevel > this.qualityLevel) {
-      this._consecutiveLow++;
-      if (this._consecutiveLow >= 2) {
-        this.qualityLevel = targetLevel;
-        if (typeof Notify !== 'undefined' && Notify.show) {
-          Notify.show('Quality reduced to maintain performance', 2.5, R.colors.orange);
+      if (targetLevel > this.qualityLevel) {
+        this._consecutiveLow++;
+        if (this._consecutiveLow >= 2) {
+          this.qualityLevel = targetLevel;
+          if (typeof Notify !== 'undefined' && Notify.show) {
+            Notify.show('Quality reduced to maintain performance', 2.5, R.colors.orange);
+          }
         }
+      } else if (targetLevel < this.qualityLevel) {
+        // Only increase quality if sustained good performance
+        this._consecutiveLow = 0;
+        if (currentFps >= 30 && this.qualityLevel > 0) {
+          this.qualityLevel = Math.max(0, this.qualityLevel - 1);
+        }
+      } else {
+        this._consecutiveLow = 0;
       }
-    } else if (targetLevel < this.qualityLevel) {
-      // Only increase quality if sustained good performance
-      this._consecutiveLow = 0;
-      if (currentFps >= 30 && this.qualityLevel > 0) {
-        this.qualityLevel = Math.max(0, this.qualityLevel - 1);
-      }
-    } else {
-      this._consecutiveLow = 0;
     }
-  }
-};
+  };
+}
 
 // QuickSaveFAB instance - created after UI is loaded
 G.quickSaveFAB = null;
@@ -440,6 +444,8 @@ function gInit() {  G.canvas = document.getElementById('game-canvas');
   if (typeof ZoneArt !== 'undefined') ZoneArt.registerAll();
   // Initialize QuickSaveFAB after UI systems are loaded
   initQuickSaveFAB();
+  // Initialize R.perf after R is loaded
+  initPerf();
   G.lastTime = performance.now();
   // Perf probe: only active when loaded with ?probe (harness --fps mode).
   G._probe = /[?&]probe/.test(location.search);
@@ -767,9 +773,11 @@ function _doSceneTransition(name, fade, enterOptions) {
   
   Input.clear();
   UI.Modal.clearAll();
+  // Reduced motion: skip Fade veil entirely for instant scene swap.
+  const rm = R.reducedMotion && R.reducedMotion();
   // Navigation gets the shared transition veil by default; explicit false is
   // retained for debug/bootstrap flows that need an immediate scene swap.
-  if (fade !== false && G.currentScene) {
+  if (fade !== false && G.currentScene && !rm) {
     Fade.toScene(name, enterOptions);
   } else {
     if (G.currentScene && G.currentScene.leave) G.currentScene.leave();
