@@ -156,10 +156,16 @@ const Fade = {
           clearSceneToasts();
           Input.clear();
           UI.Modal.clearAll();
-          if (G.currentScene && G.currentScene.leave) G.currentScene.leave();
+          // Leave old scene with error boundary protection
+          if (G.currentScene) {
+            _leaveSceneWithErrorBoundary(G.currentScene, G.state.scene);
+          }
           G.currentScene = G.scenes[name];
           G.state.scene = name;
-          safeEnter(G.currentScene, enterOptions);
+          // Wrap new scene's lifecycle methods with error boundaries
+          _createSceneErrorWrappers(G.currentScene, name);
+          // Enter new scene with error boundary protection
+          _enterSceneWithErrorBoundary(G.currentScene, name, enterOptions);
           // Asymmetric legs: covering the screen is quick (150ms), the
           // reveal lets the new scene breathe (250ms).
           this.target = 0;
@@ -273,7 +279,9 @@ const G = {
   currentScene: null,
   scenes: {},
   systems: {},
-  ui: {}
+  ui: {},
+  // Error boundary instances per scene (created on demand)
+  _sceneErrorBoundaries: {}
 };
 
 // Initialize R.perf — Frame budget monitoring & auto quality scaling
@@ -581,7 +589,7 @@ function gLoopFrame(time) {
   if (UI.Modal.active) UI.updateButtons(UI.Modal.active._buttonList, G.dt);
   if (typeof FarmSystem !== 'undefined' && FarmSystem.tick) FarmSystem.tick(G.dt);
   if (typeof WorldEvents !== 'undefined' && WorldEvents.tick) WorldEvents.tick(G.dt);
-  if (G.currentScene && G.currentScene.update) G.currentScene.update(G.dt);
+  if (G.currentScene) _updateSceneWithErrorBoundary(G.dt, G.currentScene, G.state.scene);
 
   // Measure update phase time
   const updateEnd = performance.now();
@@ -593,7 +601,7 @@ function gLoopFrame(time) {
   drawBackground();
   // 3D world rendering (Phase 81)
   if (typeof Rasterizer !== 'undefined') Rasterizer.render();
-  if (G.currentScene && G.currentScene.render) G.currentScene.render(G.ctx);
+  if (G.currentScene) _renderSceneWithErrorBoundary(G.ctx, G.currentScene, G.state.scene);
   G.ctx.restore();
   R.renderProjectiles(G.ctx);
   R.renderEffects(G.ctx);
@@ -714,6 +722,124 @@ function safeEnter(scene, enterOptions) {
   }
 }
 
+// Error Boundary integration for scene lifecycle methods
+// Each scene gets an ErrorBoundary instance that catches errors in render/update/enter/leave
+// and renders a fallback UI with retry/go home options.
+
+function _getSceneErrorBoundary(sceneName) {
+  if (!G._sceneErrorBoundaries[sceneName]) {
+    if (typeof UI !== 'undefined' && UI.ErrorBoundary) {
+      G._sceneErrorBoundaries[sceneName] = UI.ErrorBoundary({
+        children: null,
+        sceneName: sceneName
+      });
+    }
+  }
+  return G._sceneErrorBoundaries[sceneName];
+}
+
+function _wrapSceneMethod(scene, methodName, sceneName, phase) {
+  const originalMethod = scene[methodName];
+  if (!originalMethod) return function() {};
+  
+  return function(...args) {
+    try {
+      return originalMethod.apply(scene, args);
+    } catch (err) {
+      const eb = _getSceneErrorBoundary(sceneName);
+      if (eb) {
+        const timestamp = new Date().toISOString();
+        const errorData = {
+          timestamp: timestamp,
+          scene: sceneName,
+          phase: phase,
+          error: err.message,
+          stack: err.stack
+        };
+        if (window.console && console.error) {
+          console.error('[Mythika] Scene Error:', JSON.stringify(errorData, null, 2));
+        }
+        eb.componentDidCatch(err, { componentStack: err.stack || 'N/A' });
+      } else {
+        // Fallback if ErrorBoundary not available
+        if (window.console && console.error) {
+          console.error('[Mythika] ' + phase + ' error in ' + sceneName, err);
+        }
+      }
+      // Re-throw to prevent silent failures in non-render paths
+      if (phase !== 'render') throw err;
+    }
+  };
+}
+
+function _createSceneErrorWrappers(scene, sceneName) {
+  if (!scene) return scene;
+  
+  // Wrap lifecycle methods with error boundary
+  scene._ebRender = _wrapSceneMethod(scene, 'render', sceneName, 'render');
+  scene._ebUpdate = _wrapSceneMethod(scene, 'update', sceneName, 'update');
+  scene._ebEnter = _wrapSceneMethod(scene, 'enter', sceneName, 'enter');
+  scene._ebLeave = _wrapSceneMethod(scene, 'leave', sceneName, 'leave');
+  
+  return scene;
+}
+
+function _renderSceneWithErrorBoundary(ctx, scene, sceneName) {
+  const eb = _getSceneErrorBoundary(sceneName);
+  if (!eb) {
+    // No ErrorBoundary available, render directly
+    if (scene && scene.render) scene.render(ctx);
+    return;
+  }
+  
+  // Update the ErrorBoundary's children to a renderer that calls the scene's render
+  eb.children = {
+    render: function(ctx) {
+      if (scene && scene._ebRender) scene._ebRender(ctx);
+      else if (scene && scene.render) scene.render(ctx);
+    },
+    update: function(dt) {
+      if (scene && scene._ebUpdate) scene._ebUpdate(dt);
+      else if (scene && scene.update) scene.update(dt);
+    }
+  };
+  
+  // Render the ErrorBoundary (it will either render the scene or the fallback)
+  eb.render(ctx);
+}
+
+function _updateSceneWithErrorBoundary(dt, scene, sceneName) {
+  const eb = _getSceneErrorBoundary(sceneName);
+  if (!eb) {
+    if (scene && scene.update) scene.update(dt);
+    return;
+  }
+  
+  if (scene && scene._ebUpdate) scene._ebUpdate(dt);
+  else if (scene && scene.update) scene.update(dt);
+  
+  // Also update the ErrorBoundary itself (for fallback animations)
+  if (eb.update) eb.update(dt);
+}
+
+function _enterSceneWithErrorBoundary(scene, sceneName, enterOptions) {
+  const eb = _getSceneErrorBoundary(sceneName);
+  if (!eb) {
+    if (scene && scene.enter) scene.enter(enterOptions);
+    return;
+  }
+  
+  if (scene && scene._ebEnter) scene._ebEnter(enterOptions);
+  else if (scene && scene.enter) scene.enter(enterOptions);
+}
+
+function _leaveSceneWithErrorBoundary(scene, sceneName) {
+  if (!scene) return;
+  
+  if (scene._ebLeave) scene._ebLeave();
+  else if (scene.leave) scene.leave();
+}
+
 // Single choke point for scene-scoped toast lifetime (LAY-05): drops stale
 // toasts from BOTH toast systems on every transition. Achievement banners
 // survive by design (Notify.clearScene never touches Notify.achievements;
@@ -775,15 +901,25 @@ function _doSceneTransition(name, fade, enterOptions) {
   UI.Modal.clearAll();
   // Reduced motion: skip Fade veil entirely for instant scene swap.
   const rm = R.reducedMotion && R.reducedMotion();
+  
+  // Leave current scene with error boundary protection
+  if (G.currentScene) {
+    _leaveSceneWithErrorBoundary(G.currentScene, G.state.scene);
+  }
+  
+  // Set up new scene
+  G.currentScene = G.scenes[name];
+  G.state.scene = name;
+  
+  // Wrap new scene's lifecycle methods with error boundaries
+  _createSceneErrorWrappers(G.currentScene, name);
+  
   // Navigation gets the shared transition veil by default; explicit false is
   // retained for debug/bootstrap flows that need an immediate scene swap.
   if (fade !== false && G.currentScene && !rm) {
     Fade.toScene(name, enterOptions);
   } else {
-    if (G.currentScene && G.currentScene.leave) G.currentScene.leave();
-    G.currentScene = G.scenes[name];
-    G.state.scene = name;
-    safeEnter(G.currentScene, enterOptions);
+    _enterSceneWithErrorBoundary(G.currentScene, name, enterOptions);
   }
 }
 
