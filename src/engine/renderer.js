@@ -148,6 +148,16 @@ R.reducedMotion.watch = function(cb) {
   return function() {};
 };
 
+// Manual quality level override (for testing). Clamped to 0-2.
+// R.reducedMotion() forces level 2 regardless of this setting.
+R.setQualityLevel = function(level) {
+  if (R.perf) {
+    var lvl = Math.max(0, Math.min(2, Math.floor(level)));
+    R.perf.qualityLevel = lvl;
+    R.perf._consecutiveLow = 0; // Reset hysteresis
+  }
+};
+
 R.rect = function(ctx, x, y, w, h, color) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
@@ -627,6 +637,10 @@ R.deathBurst = function(x, y, color) {
 };
 
 R.updateEffects = function(dt) {
+  // Quality scaling: read R.perf.qualityLevel (0=full, 1=reduced particles, 2=minimal)
+  // R.reducedMotion() forces level 2
+  var ql = (R.reducedMotion() ? 2 : (R.perf && R.perf.qualityLevel) || 0);
+
   // Damage numbers — advance spring + filter out expired (DMG-01/02/05)
   R.damageNumbers.filterInPlace(d => {
     if (!d._reduced) {
@@ -642,11 +656,15 @@ R.updateEffects = function(dt) {
     return d.life > 0;
   });
   
-  // Death bursts - filter out expired
-  R.deathBursts.filterInPlace(b => {
-    b.life -= dt;
-    return b.life > 0;
-  });
+  // Death bursts - filter out expired (skip at ql>=1)
+  if (ql < 1) {
+    R.deathBursts.filterInPlace(b => {
+      b.life -= dt;
+      return b.life > 0;
+    });
+  } else {
+    R.deathBursts.clear();
+  }
   
   if (R.shakeTimer > 0) {
     R.shakeTimer -= dt;
@@ -658,6 +676,9 @@ R.updateEffects = function(dt) {
 };
 
 R.renderEffects = function(ctx) {
+  // Quality scaling
+  var ql = (R.reducedMotion() ? 2 : (R.perf && R.perf.qualityLevel) || 0);
+
   R.damageNumbers.forEach(d => {
     var alpha = Math.max(0, d.life / d.maxLife);
     var scale = d.scale !== undefined ? d.scale : 1;
@@ -705,25 +726,29 @@ R.renderEffects = function(ctx) {
     ctx.textAlign = 'left';
   });
 
-  R.deathBursts.forEach(b => {
-    const t = 1 - b.life / b.maxLife;
-    const alpha = b.life / b.maxLife;
-    const radius = 6 + t * 26;
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = b.color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(b.x + R.shakeX, b.y + R.shakeY, radius, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let s = 0; s < 6; s++) {
-      const a = (Math.PI * 2 / 6) * s + t * 1.5;
-      const d = radius * 0.8;
-      R.rect(ctx, b.x + Math.cos(a) * d + R.shakeX, b.y + Math.sin(a) * d + R.shakeY, 2, 2, b.color);
-    }
-  });
+  // Death bursts: skip at ql>=1, skip all at ql>=2 (already cleared in updateEffects)
+  if (ql === 0) {
+    R.deathBursts.forEach(b => {
+      const t = 1 - b.life / b.maxLife;
+      const alpha = b.life / b.maxLife;
+      const radius = 6 + t * 26;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(b.x + R.shakeX, b.y + R.shakeY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let s = 0; s < 6; s++) {
+        const a = (Math.PI * 2 / 6) * s + t * 1.5;
+        const d = radius * 0.8;
+        R.rect(ctx, b.x + Math.cos(a) * d + R.shakeX, b.y + Math.sin(a) * d + R.shakeY, 2, 2, b.color);
+      }
+    });
+  }
   ctx.globalAlpha = 1;
   
-  if (R.comboFlash > 0) {
+  // Combo flash: skip at ql>=2
+  if (ql < 2 && R.comboFlash > 0) {
     const alpha = R.comboFlash * 0.4;
     ctx.fillStyle = R.comboFlashColor;
     ctx.globalAlpha = alpha;
@@ -785,6 +810,10 @@ R.updateElementBursts = function(dt) {
 };
 
 R.renderElementBursts = function(ctx) {
+  // Quality scaling: skip at ql>=1
+  var ql = (R.reducedMotion() ? 2 : (R.perf && R.perf.qualityLevel) || 0);
+  if (ql >= 1) return;
+
   var sx = R.shakeX, sy = R.shakeY;
   for (var i = 0; i < 60; i++) {
     var p = R.elementBurstSlots[i];
@@ -1051,17 +1080,21 @@ R.comboFlashColor = '#e8a030';
 
 R.triggerLevelUp = function() {
   if (R.reducedMotion()) return;
+  // Quality scaling: skip particles at ql>=1
+  var ql = (R.perf && R.perf.qualityLevel) || 0;
   R.levelUpFlash = 0.5;
-  for (let i = 0; i < 20; i++) {
-    R.levelUpParticles.add({
-      x: G.W / 2 + (Math.random() - 0.5) * 200,
-      y: G.H / 2 + (Math.random() - 0.5) * 100,
-      vx: (Math.random() - 0.5) * 100,
-      vy: -50 - Math.random() * 100,
-      life: 1,
-      size: 2 + Math.random() * 4,
-      color: Math.random() < 0.5 ? R.colors.gold : R.colors.goldLight
-    });
+  if (ql === 0) {
+    for (let i = 0; i < 20; i++) {
+      R.levelUpParticles.add({
+        x: G.W / 2 + (Math.random() - 0.5) * 200,
+        y: G.H / 2 + (Math.random() - 0.5) * 100,
+        vx: (Math.random() - 0.5) * 100,
+        vy: -50 - Math.random() * 100,
+        life: 1,
+        size: 2 + Math.random() * 4,
+        color: Math.random() < 0.5 ? R.colors.gold : R.colors.goldLight
+      });
+    }
   }
 };
 
@@ -1069,10 +1102,14 @@ R.triggerComboFlash = function(level) {
   // Combo audio always plays; only the full-screen flash is gated.
   Audio.comboMilestone(level);
   if (R.reducedMotion()) return;
-  R.comboFlash = 0.3;
-  if (level >= 5) R.comboFlashColor = '#c83030';
-  else if (level >= 3) R.comboFlashColor = '#e8a030';
-  else R.comboFlashColor = '#30c830';
+  // Quality scaling: skip flash at ql>=2
+  var ql = (R.perf && R.perf.qualityLevel) || 0;
+  if (ql < 2) {
+    R.comboFlash = 0.3;
+    if (level >= 5) R.comboFlashColor = '#c83030';
+    else if (level >= 3) R.comboFlashColor = '#e8a030';
+    else R.comboFlashColor = '#30c830';
+  }
 };
 
 R.updateLevelUp = function(dt) {
@@ -1087,23 +1124,30 @@ R.updateLevelUp = function(dt) {
 };
 
 R.renderLevelUp = function(ctx) {
-  if (R.levelUpFlash > 0) {
+  // Quality scaling: skip particles at ql>=1, skip flash at ql>=2
+  var ql = (R.reducedMotion() ? 2 : (R.perf && R.perf.qualityLevel) || 0);
+  
+  if (ql < 2 && R.levelUpFlash > 0) {
     const alpha = Math.min(1, R.levelUpFlash * 4);
     ctx.fillStyle = 'rgba(200, 160, 80, ' + (alpha * 0.3) + ')';
     ctx.fillRect(0, 0, G.W, G.H);
   }
-  R.levelUpParticles.forEach(p => {
-    const alpha = Math.max(0, p.life);
-    ctx.globalAlpha = alpha;
-    R.rect(ctx, p.x, p.y, p.size, p.size, p.color);
-  });
+  if (ql === 0) {
+    R.levelUpParticles.forEach(p => {
+      const alpha = Math.max(0, p.life);
+      ctx.globalAlpha = alpha;
+      R.rect(ctx, p.x, p.y, p.size, p.size, p.color);
+    });
+  }
   ctx.globalAlpha = 1.
 };
 
 R.renderEnlightenmentAura = function(ctx, dt) {
   // Reduce Motion: the full-screen breathing glow is decorative — skip it.
   // The ENLIGHTENED timer chip remains the functional buff indicator.
-  if (R.reducedMotion()) return;
+  // Quality scaling: skip at ql>=1
+  var ql = (R.reducedMotion() ? 2 : (R.perf && R.perf.qualityLevel) || 0);
+  if (ql >= 1) return;
   if (G.state.enlightenmentTimer > 0 && G.state.enlightenmentBuff) {
     R.enlightenmentAura += dt * 2;
     const pulse = 0.3 + Math.sin(R.enlightenmentAura) * 0.15;
