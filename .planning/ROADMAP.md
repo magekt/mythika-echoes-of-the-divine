@@ -661,6 +661,12 @@
 **Goal:** Save slot preview (level, zone, playtime), quick save FAB, auto-save indicator, migration progress UI
 **Depends on:** 165
 **Based on:** Browser audit — Continue button works but no save preview, auto-save runs silently
+**Plans:** 4 plans created
+**Plan list:**
+- [ ] 166-01-PLAN.md — Save Slot Preview Cards (SaveSlotCard component, SaveLoadScene integration)
+- [ ] 166-02-PLAN.md — Quick Save FAB (FAB component, game.js scene lifecycle integration)
+- [ ] 166-03-PLAN.md — Auto-Save Indicator (SaveSystem events, renderer.js HUD rendering)
+- [ ] 166-04-PLAN.md — Migration Progress UI (SaveSystem migration events, MigrationProgressModal)
 
 ### Phase 167: Performance & Mobile Optimization
 
