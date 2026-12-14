@@ -54,9 +54,9 @@ const achievementsScene = Scene.create({
           ctx.strokeStyle = R.colors.gold;
           ctx.lineWidth = 2;
           ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
-          R.text(ctx, '\u2713 ' + this._a.name + ' \u2014 ' + this._a.desc, bx + 14, by + 30, R.colors.white, R.fonts.md);
+          R.text(ctx, '\u2713 ' + this._a.name + ' \u2014 ' + this._a.desc, bx + 14, by + 30, R.colors.textPrimary, R.fonts.md);
           // Progress line below
-          R.roundRect(ctx, bx + 14, by + bh - 28, bw - 28, 8, 4, 'rgba(232,160,48,0.12)');
+          R.roundRect(ctx, bx + 14, by + bh - 28, bw - 28, 8, 4, R.colors.semantic.accentMuted);
         };
         this.data.buttons.push(btn);
         y += 92; // card height + gap
@@ -103,7 +103,7 @@ const achievementsScene = Scene.create({
           if (this._hasProgress) {
             R.text(ctx, this._cur + ' / ' + this._target, bx + bw - 14, by + 30, R.colors.gold, R.fonts.md, 'right');
             const barW = bw - 28;
-            R.roundRect(ctx, bx + 14, by + bh - 28, barW, 8, 4, 'rgba(232,160,48,0.12)');
+            R.roundRect(ctx, bx + 14, by + bh - 28, barW, 8, 4, R.colors.semantic.accentMuted);
             R.roundRect(ctx, bx + 14, by + bh - 28, barW * this._pct, 8, 4, R.colors.gold);
           }
         };
@@ -137,7 +137,7 @@ const achievementsScene = Scene.create({
     const tc = AchievementSystem.getTotalCount();
     const allAch = AchievementSystem.getAll();
     const locked = allAch.filter(a => !a.progress.unlocked);
-    R.textCenter(ctx, uc + ' / ' + tc + ' unlocked', G.W / 2, 46, R.colors.text, R.fonts.sm);
+    R.textCenter(ctx, uc + ' / ' + tc + ' unlocked', G.W / 2, 46, R.colors.textPrimary, R.fonts.sm);
     R.textCenter(ctx, uc === tc ? 'All achievements complete!' : (locked.length + ' remaining'), G.W / 2, 64, uc === tc ? R.colors.green : R.colors.textDim, R.fonts.sm);
 
     const top = this.getContentTop();
