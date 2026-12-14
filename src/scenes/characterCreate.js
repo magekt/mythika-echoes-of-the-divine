@@ -107,6 +107,46 @@ const characterCreateScene = Scene.create({
         if (tt._updateHook) tt._updateHook(dt, tt);
       }
     }
+
+    // Signal skill preview hover detection and tooltip management (step 1 only)
+    if (this.data.step === 1 && !UI.Modal.active) {
+      const inputX = G.inputX || 0;
+      const inputY = (G.inputY || 0) - this.getContentTop() + this.data.scrollY;
+      let hoveredSignal = null;
+      for (const b of this.data.buttons) {
+        if (b.signalSkill && b.updateHover && b.updateHover(inputX, inputY)) {
+          hoveredSignal = b;
+        }
+      }
+      // Manage tooltip
+      if (hoveredSignal && hoveredSignal !== this.data._hoveredSignalPreview) {
+        this.data._hoveredSignalPreview = hoveredSignal;
+        const ss = hoveredSignal.signalSkill;
+        const hero = HEROES[hoveredSignal._hid];
+        const anchorX = hoveredSignal.x + hoveredSignal.w / 2;
+        const anchorY = hoveredSignal.y;
+        const tooltip = UI.PreviewTooltip(anchorX, anchorY, {
+          name: ss.name,
+          icon: ss.icon,
+          description: ss.desc,
+          damage: ss.dmg > 0 ? ss.dmg : 0,
+          ailment: hero.ailment,
+          ailmentName: hero.ailmentName,
+          cost: ss.cost,
+          cooldown: ss.cooldown,
+          multiplier: ss.dmg,
+          effects: ss.dmg >= 3.5 ? ['True damage (ignores DEF)'] : (ss.hits > 1 ? ['Hits all enemies'] : [])
+        }, { anchorW: hoveredSignal.w, anchorH: hoveredSignal.h });
+        this.data._signalPreviewTooltips = [tooltip];
+      } else if (!hoveredSignal && this.data._hoveredSignalPreview) {
+        this.data._hoveredSignalPreview = null;
+        this.data._signalPreviewTooltips = [];
+      }
+      // Update tooltip
+      for (const tt of this.data._signalPreviewTooltips) {
+        if (tt._updateHook) tt._updateHook(dt, tt);
+      }
+    }
   },
 
   render: function(ctx) {
@@ -164,6 +204,12 @@ const characterCreateScene = Scene.create({
     // Render skill card tooltips (step 0 only)
     if (this.data.step === 0) {
       for (const tt of this.data._skillCardTooltips) {
+        if (tt._renderHook) tt._renderHook(ctx, tt);
+      }
+    }
+    // Render signal skill preview tooltips (step 1 only)
+    if (this.data.step === 1) {
+      for (const tt of this.data._signalPreviewTooltips) {
         if (tt._renderHook) tt._renderHook(ctx, tt);
       }
     }
@@ -331,7 +377,21 @@ const characterCreateScene = Scene.create({
   buildHeroButtons: function() {
     this.data.buttons = [];
     this.data.scrollY = 0;
+    this.data._signalPreviewTooltips = [];
+    this.data._hoveredSignalPreview = null;
     let y = 115;
+    const tagColorMap = {
+      Tank: R.colors.info, DPS: R.colors.danger, Support: R.colors.success,
+      Control: R.colors.warning, Burst: R.colors.gold, Sustain: R.colors.info,
+      Agile: R.colors.blue
+    };
+    const heroPlaystyles = {
+      arjuna: ['DPS', 'Burst'],
+      bhima: ['Tank', 'Sustain'],
+      karna: ['DPS', 'Burst', 'Control'],
+      draupadi: ['Support', 'Control'],
+      hanuman: ['DPS', 'Burst', 'Agile']
+    };
     for (const [hid, hero] of Object.entries(HEROES)) {
       const btn = UI.Button(15, y, G.W - 30, 74, '', R.colors.btn);
       btn._hid = hid;
@@ -357,6 +417,18 @@ const characterCreateScene = Scene.create({
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
         R.text(ctx, hero.name + ' \u2014 ' + hero.title, bx + 18, by + 20, R.colors.orange, R.fonts.md);
         R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
+        // Playstyle tags
+        const tags = heroPlaystyles[hid] || [];
+        if (tags.length) {
+          let tx = bx + 18;
+          for (const tag of tags) {
+            const tagColor = tagColorMap[tag] || R.colors.textDim;
+            const tagW = ctx.measureText(tag).width + R.spacing.s * 2;
+            R.roundRect(ctx, tx, by + 52, tagW, 16, R.radius.s, tagColor);
+            R.textCenter(ctx, tag, tx + tagW / 2, by + 59, R.colors.white, R.fonts.xs);
+            tx += tagW + R.spacing.xs;
+          }
+        }
         R.text(ctx, 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def, bx + 18, by + 58, R.colors.blueLight, R.fonts.sm);
       };
       btn.onClick = function() {
@@ -372,6 +444,54 @@ const characterCreateScene = Scene.create({
       };
       this.data.buttons.push(btn);
       this.data.buttons.push(previewBtn);
+
+      // Signal skill preview panel
+      const signalSkill = hero.signalSkill;
+      const panelX = btn.x + btn.w - 140;
+      const panelY = btn.y;
+      const panelW = 120;
+      const panelH = 74;
+      const signalPanel = {
+        x: panelX, y: panelY, w: panelW, h: panelH,
+        _hid: hid,
+        _hovered: false,
+        signalSkill: signalSkill,
+        contains: function(px, py) {
+          return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+        },
+        render: function(ctx) {
+          const isHovered = this._hovered;
+          const ss = this.signalSkill;
+          // Panel background
+          R.roundRect(ctx, this.x, this.y, this.w, this.h, R.radius.s, R.colors.surfaceElevated);
+          // Gold accent border
+          ctx.strokeStyle = isHovered ? R.colors.gold : 'rgba(232,160,48,0.4)';
+          ctx.lineWidth = isHovered ? 2 : 1;
+          ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+          // Gold accent line on left
+          ctx.fillStyle = R.colors.gold;
+          ctx.fillRect(this.x, this.y, 3, this.h);
+          // Signal skill icon (large)
+          ctx.font = '28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ss.icon || '✦', this.x + this.w / 2, this.y + 24);
+          // Signal skill name
+          R.textCenter(ctx, ss.name, this.x + this.w / 2, this.y + 44, R.colors.gold, R.fonts.sm);
+          // Cinematic teaser
+          const teaser = 'Ultimate: ' + (ss.desc || '');
+          R.textCenter(ctx, teaser, this.x + this.w / 2, this.y + 62, R.colors.textDim, R.fonts.xs);
+        },
+        updateHover: function(px, py) {
+          this._hovered = this.contains(px, py);
+          return this._hovered;
+        },
+        onClick: function() {
+          const hero = HEROES[this._hid];
+          UI.Modal.open(characterCreateScene.HeroSignalSkillModal(hero));
+        }
+      };
+      this.data.buttons.push(signalPanel);
       y += 82;
     }
     y += 8;
@@ -444,6 +564,65 @@ const characterCreateScene = Scene.create({
         'Signal Skill: ' + hero.signalSkill.name + ' \u2014 ' + hero.signalSkill.desc + ' (DMG: ' + hero.signalSkill.dmg + ')'
       ]),
       buttons: [{ label: 'Close', value: true, primary: true }]
+    });
+  },
+
+  HeroSignalSkillModal: function(hero) {
+    const ss = hero.signalSkill;
+    const isHighDmg = ss.dmg >= 3.5;
+    const isMultiHit = ss.hits > 1;
+    const dmgColor = isHighDmg ? R.colors.gold : (ss.dmg >= 2.5 ? R.colors.danger : R.colors.warning);
+    
+    // Build special effects
+    const effects = [];
+    if (isHighDmg) effects.push('True damage (ignores DEF)');
+    if (isMultiHit) effects.push('Hits all enemies');
+    if (ss.heal) effects.push('Party heal: ' + (ss.heal * 100).toFixed(0) + '% HP');
+    if (ss.defBuff) effects.push('Party buff: DEF+' + (ss.defBuff * 100).toFixed(0) + '%');
+    if (ss.buff) effects.push('Party buff: ' + ss.buff);
+    
+    const cooldownText = ss.cooldown ? (ss.cooldown + ' turn' + (ss.cooldown > 1 ? 's' : '')) : 'Once per battle';
+    
+    return UI.Modal.show({
+      x: 20, y: 60, w: G.W - 40, h: G.H - 120,
+      title: hero.name + '\'s Signal Skill: ' + ss.name,
+      lines: [
+        // Large icon + name (handled by custom render via title)
+        '',
+        ss.desc,
+        '',
+        'STATS',
+        'Damage: ' + ss.dmg + 'x multiplier',
+        'Ailment: ' + (hero.ailmentName || 'None'),
+        'Cost: ' + (ss.cost || 0) + ' MP',
+        'Cooldown: ' + cooldownText,
+        ''
+      ].concat(effects.length ? ['SPECIAL EFFECTS'].concat(effects.map(e => '• ' + e)).concat(['']) : []).concat([
+        hero.desc
+      ]),
+      buttons: [{ label: 'Close', value: true, primary: true }],
+      // Custom render for gold accent styling
+      customRender: function(ctx, modal) {
+        const mx = modal.x, my = modal.y, mw = modal.w, mh = modal.h;
+        // Double bezel background
+        R.roundRect(ctx, mx, my, mw, mh, R.radius.m, R.colors.surfaceElevated);
+        ctx.strokeStyle = R.colors.gold;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(mx + 1, my + 1, mw - 2, mh - 2);
+        ctx.strokeStyle = 'rgba(232,160,48,0.3)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx + 3, my + 3, mw - 6, mh - 6);
+        // Gold accent line at top
+        ctx.fillStyle = R.colors.gold;
+        ctx.fillRect(mx + 8, my + 8, mw - 16, 2);
+        // Title area with icon
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ss.icon || '✦', mx + mw / 2, my + 48);
+        R.textCenter(ctx, ss.name, mx + mw / 2, my + 80, R.colors.gold, R.fonts.lg);
+        R.textCenter(ctx, 'Signal Skill', mx + mw / 2, my + 100, R.colors.textDim, R.fonts.xs);
+      }
     });
   },
 
