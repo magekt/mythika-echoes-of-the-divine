@@ -71,11 +71,12 @@
   }
 
   // Ensure a lazy scene is loaded and registered
-  // Returns a promise that resolves when the scene is ready
+  // Returns a promise that resolves to either the scene module (on success)
+  // or an error object { error: true, sceneName, error: err } (on failure)
   async function ensureSceneLoaded(name) {
     if (!LAZY_SCENES[name]) {
       // Not a lazy scene, or already loaded
-      return true;
+      return { success: true };
     }
 
     // Show loading indicator
@@ -89,16 +90,19 @@
     try {
       var module = await import(LAZY_SCENES[name]);
       registerLazyScene(name, module);
-      return true;
+      return { success: true };
     } catch (err) {
       if (window.console) console.error('[Mythika] failed to load lazy scene: ' + name, err);
       // Hide indicator on error
       if (indicator) indicator.style.display = 'none';
-      // Fallback to ashram
-      if (typeof Notify !== 'undefined') {
-        Notify.show('Failed to load ' + name + ' — returning to Ashram', 2.5, '#c83030');
-      }
-      throw err;
+      // Return error object for caller to handle (show ErrorFallback UI)
+      return {
+        success: false,
+        error: true,
+        sceneName: name,
+        errorMessage: err && err.message ? err.message : String(err),
+        errorStack: err && err.stack ? err.stack : ''
+      };
     } finally {
       // Hide indicator after a brief delay so user sees it
       setTimeout(function() {
