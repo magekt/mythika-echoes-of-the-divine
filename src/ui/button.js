@@ -578,7 +578,7 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
     if (b._variant === 'primary') {
       // Primary: Gold background, white text
       const bgColor = b.enabled ? c.gold : c.disabled;
-      R.roundRect(ctx, bx, by, bw, bh, 8, bgColor);
+      R.roundRect(ctx, bx, by, bw, bh, rad.s, bgColor);
       if (!b.enabled) {
         ctx.strokeStyle = c.borderHairline;
         ctx.lineWidth = 1;
@@ -621,7 +621,7 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
 
     // Focus ring for keyboard navigation (WCAG 2.2)
     if (b._focused) {
-      R.focusRing(ctx, bx, by, bw, bh, { radius: 8, color: c.focus, thickness: 2, offset: 2 });
+      R.focusRing(ctx, bx, by, bw, bh, { radius: rad.s, color: c.focus, thickness: 2, offset: 2 });
     }
 
     ctx.restore();
@@ -652,7 +652,7 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
       // Circle
       if (R.roundRect) {
         // Use a rounded-rect for an arc-free nested enclosure.
-        R.roundRect(ctx, -circleD/2, -circleD/2, circleD, circleD, 6, circleFill);
+        R.roundRect(ctx, -circleD/2, -circleD/2, circleD, circleD, rad.s, circleFill);
         ctx.strokeStyle = b._variant === 'ghost' ? c.gold : c.goldMuted;
         ctx.lineWidth = 1;
         ctx.strokeRect(-circleD/2 + 0.5, -circleD/2 + 0.5, circleD - 1, circleD - 1);
