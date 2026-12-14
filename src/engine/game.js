@@ -257,6 +257,9 @@ function createDefaultGameState() {
   }
 }
 
+// Gameplay scenes where QuickSaveFAB should be visible
+const GAMEPLAY_SCENES = ['zoneExploration', 'combatScene', 'ashram', 'travelMap'];
+
 const G = {
   W: 400, H: 720,
   SCROLL_SPEED: 0.5,
@@ -272,6 +275,22 @@ const G = {
   systems: {},
   ui: {}
 };
+
+// QuickSaveFAB instance - created after UI is loaded
+G.quickSaveFAB = null;
+function initQuickSaveFAB() {
+  if (typeof UI !== 'undefined' && UI.QuickSaveFAB && !G.quickSaveFAB) {
+    G.quickSaveFAB = UI.QuickSaveFAB({
+      onSave: async function() {
+        await SaveSystem.save();
+        if (typeof UI !== 'undefined' && UI.Feedback) {
+          UI.Feedback.Toast('Game saved', { variant: 'success' });
+        }
+      },
+      visible: GAMEPLAY_SCENES.includes(G.state.scene)
+    });
+  }
+}
 
 function readSafeInsets() {
   var zero = { t: 0, r: 0, b: 0, l: 0 };
@@ -346,6 +365,8 @@ function gInit() {  G.canvas = document.getElementById('game-canvas');
   initAudio();
   if (typeof Audio !== 'undefined' && Audio.loadPrefs) Audio.loadPrefs();
   if (typeof ZoneArt !== 'undefined') ZoneArt.registerAll();
+  // Initialize QuickSaveFAB after UI systems are loaded
+  initQuickSaveFAB();
   G.lastTime = performance.now();
   // Perf probe: only active when loaded with ?probe (harness --fps mode).
   G._probe = /[?&]probe/.test(location.search);
@@ -502,6 +523,12 @@ function gLoopFrame(time) {
   Fade.render(G.ctx);
   Notify.render(G.ctx);
   if (typeof UI !== 'undefined' && UI.Feedback && UI.Feedback.renderToasts) UI.Feedback.renderToasts(G.ctx);
+  // QuickSaveFAB rendered before HUD so it stays on top of FX/fade/notifications
+  // but below HUD, and is never displaced by screen shake.
+  if (G.quickSaveFAB && G.quickSaveFAB.visible) {
+    G.quickSaveFAB.update(G.dt);
+    G.quickSaveFAB.render(G.ctx);
+  }
   // HUD rendered last so it stays on top of all FX, fade, notifications and toasts,
   // and is never displaced by screen shake (shake transform was popped before this point).
   if (typeof UI !== 'undefined' && UI.HUD) UI.HUD().render(G.ctx);
@@ -597,6 +624,16 @@ function gScene(name, fade, enterOptions) {
   // message describing the new scene) is the only toast that survives.
   clearSceneToasts();
   if (!G.scenes[name]) { if (typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Ashram.', 2, R.colors.red); name = G.scenes.ashram ? 'ashram' : 'title'; }
+  
+  // QuickSaveFAB visibility: hide when leaving gameplay scenes, show when entering
+  const wasGameplay = G.currentScene && GAMEPLAY_SCENES.includes(G.state.scene);
+  const willBeGameplay = GAMEPLAY_SCENES.includes(name);
+  if (wasGameplay && !willBeGameplay && G.quickSaveFAB) {
+    G.quickSaveFAB.hide();
+  } else if (!wasGameplay && willBeGameplay && G.quickSaveFAB) {
+    G.quickSaveFAB.show();
+  }
+  
   Input.clear();
   UI.Modal.clearAll();
   // Navigation gets the shared transition veil by default; explicit false is
