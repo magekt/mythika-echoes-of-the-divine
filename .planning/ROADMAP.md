@@ -422,7 +422,7 @@
 | 162 - Ashram Upgrade Progression Path | v23.0 | 0/1 | Planned | — |
 | 163 - FluidNav & Bottom Bar Polish | v23.0 | 0/1 | Planned | — |
 | 164 - Character Creation Ability Previews | v23.0 | 4/4 | Plan created | — |
-| 165 - Bazaar Categorization & Filters | v23.0 | 0/1 | Planned | — |
+| 165 - Bazaar Categorization & Filters | v23.0 | 1/1 | Plan created | — |
 | 166 - Save/Load UX Enhancements | v23.0 | 0/1 | Planned | — |
 | 167 - Performance & Mobile Optimization | v23.0 | 0/1 | Planned | — |
 | 168 - Cross-Scene Visual Consistency | v23.0 | 0/1 | Planned | — |
@@ -652,6 +652,9 @@
 **Goal:** Category tabs (weapons, armor, consumables, materials), sort by price/rarity, sell confirmation
 **Depends on:** 164
 **Based on:** Browser audit — basic shop scene, no categorization, all items in single list
+**Plans:** 1 plan created
+**Plan list:**
+- [ ] 165-01-PLAN.md — Category tabs, sort dropdown, sell confirmation modal, rarity visuals
 
 ### Phase 166: Save/Load UX Enhancements
 
