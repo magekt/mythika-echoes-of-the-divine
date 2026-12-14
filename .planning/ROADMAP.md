@@ -14,7 +14,7 @@
 - ✅ **v17.4 Browser Evidence & UAT Walkthroughs** — Phases 107–113 (shipped 2026-12-01)
 - 🚧 **v17.5 Deferred Evidence Walkthroughs** — Phases 114–117 (planned)
 - 🚧 **v22.0 UI Polish & Frontend Refinement** — Phases 141–146 (planned: phase 141 plan created 2026-12-10)
-- 🚧 **v23.0 Browser Audit, Onboarding & Polish** — Phases 147–170 (planned)
+- 🚧 **v23.0 Browser Audit, Onboarding & Polish** — Phases 147–170 (planned: phase 170 plans created 2026-12-14)
 
 - [ ] Phase 141: UI Design Pass (Depends on: none) — UI-01–05: design system tokens, typography scale, color palette, spacing system, component variants (plan created 2026-12-10)
 - [x] Phase 142: Component Refactoring (Depends on: 141) — UI-06–10: button refactor, card refactor, modal refactor, form field refactor, navigation refactor (completed 2026-12-09)
@@ -22,6 +22,7 @@
 - [x] Phase 144: Design System Tokens (Depends on: 143) — DS-01–05: color tokens, spacing tokens, typography tokens, radius tokens, shadow tokens (completed 2026-12-09)
 - [x] Phase 145: Accessibility & A11y (Depends on: 144) — A11Y-01–05: touch targets, focus states, screen reader labels, color contrast, reduced motion (completed 2026-12-09)
 - [x] Phase 146: Final UI QA (Depends on: 141, 142, 143, 144, 145) — QA-01–05: UI invariants check, browser matrix, visual regression, performance, smoke test (completed 2026-12-09)
+- [ ] Phase 170: v23.0 Final QA & Ship (Depends on: 169) — V23QA-01–02: browser matrix, 26-scene boot, ?probe FPS, &selftest, SW precache, console clean, version bump (plans created 2026-12-14)
 
 <details>
 <summary>🚧 v17.5 Deferred Evidence Walkthroughs (Phases 114–117) — PLANNED</summary>
@@ -427,7 +428,7 @@
 | 167 - Performance & Mobile Optimization | v23.0 | 0/1 | Planned | — |
 | 168 - Cross-Scene Visual Consistency | v23.0 | 0/1 | Planned | — |
 | 169 - Error Boundaries & Graceful Degradation | v23.0 | 0/1 | Planned | — |
-| 170 - v23.0 Final QA & Ship | v23.0 | 0/1 | Planned | — |
+| 170 - v23.0 Final QA & Ship | v23.0 | 3/3 | Plan created | — |
 
 ## Requirement Traceability
 
@@ -491,7 +492,7 @@
 | V23QA-01 | 170 | Full browser matrix (3 profiles), 26-scene boot test |
 | V23QA-02 | 170 | ?probe FPS, &selftest, SW precache, console clean |
 
-**Coverage:** 70 phases | 181 requirements mapped | All covered ✓
+**Coverage:** 71 phases | 181 requirements mapped | All covered ✓
 
 ## v22.0 UI Polish & Frontend Refinement
 
@@ -697,3 +698,8 @@
 **Goal:** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean
 **Depends on:** 169
 **Based on:** Browser audit — establishes complete verification checklist
+**Plans:** 3 plans created
+**Plan list:**
+- [ ] 170-01-PLAN.md — Browser Matrix & 26-Scene Boot Test (verify_matrix.py 3 profiles, boot_test.js 26 scenes, ?probe FPS, &selftest)
+- [ ] 170-02-PLAN.md — SW Precache & Console Clean (Cache Storage verification, zero console errors/warnings)
+- [ ] 170-03-PLAN.md — Version Bump & Release (manifest.json 23.0.0, saveVersion 23, CHANGELOG.md, git tag v23.0)
