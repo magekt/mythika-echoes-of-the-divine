@@ -329,6 +329,77 @@ const designTokens = {
     tablet: 768,
     desktop: 1024,
     wide: 1440
+  },
+
+  /**
+   * Fluid typography scale — scales base font size based on viewport width
+   * Uses CSS clamp() equivalent logic for smooth interpolation between breakpoints
+   * 
+   * @namespace fluidTypography
+   * @property {Function} scale - Calculates scaled font size for given viewport width
+   * @property {Function} spacing - Calculates scaled spacing for given viewport width
+   */
+  fluidTypography: {
+    // Base viewport width for 1x scale (phone portrait)
+    baseViewport: 400,
+    // Minimum scale factor
+    minScale: 0.75,
+    // Maximum scale factor
+    maxScale: 1.5,
+    // Breakpoints for scale calculation
+    scaleBreakpoints: [
+      { width: 400, scale: 1.0 },   // phone portrait
+      { width: 540, scale: 1.125 }, // large portrait
+      { width: 720, scale: 1.25 },  // phone landscape / tablet
+      { width: 1024, scale: 1.375 }, // desktop
+      { width: 1440, scale: 1.5 }   // wide desktop
+    ],
+
+    /**
+     * Calculate fluid scale factor for a given viewport width
+     * @param {number} viewportWidth - Current viewport width in CSS pixels
+     * @returns {number} Scale factor clamped between minScale and maxScale
+     */
+    scale: function(viewportWidth) {
+      const w = Math.max(1, Number(viewportWidth) || this.baseViewport);
+      const bp = this.scaleBreakpoints;
+
+      // At or below first breakpoint (400px) - base scale 1.0
+      if (w <= bp[0].width) return bp[0].scale;
+
+      // Above last breakpoint
+      if (w >= bp[bp.length - 1].width) return this.maxScale;
+
+      // Interpolate between breakpoints
+      for (let i = 0; i < bp.length - 1; i++) {
+        if (w >= bp[i].width && w <= bp[i + 1].width) {
+          const t = (w - bp[i].width) / (bp[i + 1].width - bp[i].width);
+          return bp[i].scale + t * (bp[i + 1].scale - bp[i].scale);
+        }
+      }
+
+      return this.maxScale;
+    },
+
+    /**
+     * Calculate scaled font size from base size and viewport width
+     * @param {number} baseSize - Base font size in pixels
+     * @param {number} viewportWidth - Current viewport width in CSS pixels
+     * @returns {number} Scaled font size, rounded to nearest integer
+     */
+    fontSize: function(baseSize, viewportWidth) {
+      return Math.round(baseSize * this.scale(viewportWidth));
+    },
+
+    /**
+     * Calculate scaled spacing from base spacing and viewport width
+     * @param {number} baseSpacing - Base spacing in pixels
+     * @param {number} viewportWidth - Current viewport width in CSS pixels
+     * @returns {number} Scaled spacing, rounded to nearest integer
+     */
+    spacing: function(baseSpacing, viewportWidth) {
+      return Math.round(baseSpacing * this.scale(viewportWidth));
+    }
   }
 };
 

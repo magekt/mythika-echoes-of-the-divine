@@ -84,6 +84,41 @@ const designTokens = (typeof globalThis !== 'undefined' && globalThis.designToke
     ? require('../ui/design-tokens.js') 
     : fallbackTokens;
 
+// Fluid typography helpers (from designTokens.fluidTypography)
+const fluidTypography = (designTokens && designTokens.fluidTypography) 
+  ? designTokens.fluidTypography 
+  : {
+      baseViewport: 400,
+      minScale: 0.75,
+      maxScale: 1.5,
+      scaleBreakpoints: [
+        { width: 400, scale: 1.0 },
+        { width: 540, scale: 1.125 },
+        { width: 720, scale: 1.25 },
+        { width: 1024, scale: 1.375 },
+        { width: 1440, scale: 1.5 }
+      ],
+      scale: function(viewportWidth) {
+        const w = Math.max(1, Number(viewportWidth) || this.baseViewport);
+        const bp = this.scaleBreakpoints;
+        if (w <= bp[0].width) return bp[0].scale;
+        if (w >= bp[bp.length - 1].width) return this.maxScale;
+        for (let i = 0; i < bp.length - 1; i++) {
+          if (w >= bp[i].width && w <= bp[i + 1].width) {
+            const t = (w - bp[i].width) / (bp[i + 1].width - bp[i].width);
+            return bp[i].scale + t * (bp[i + 1].scale - bp[i].scale);
+          }
+        }
+        return this.maxScale;
+      },
+      fontSize: function(baseSize, viewportWidth) {
+        return Math.round(baseSize * this.scale(viewportWidth));
+      },
+      spacing: function(baseSpacing, viewportWidth) {
+        return Math.round(baseSpacing * this.scale(viewportWidth));
+      }
+    };
+
 // Create flat fonts object for backward compatibility (code expects R.fonts.lg, R.fonts.md, etc.)
 const flatFonts = (designTokens.typography && designTokens.typography.scale) 
   ? Object.fromEntries(Object.entries(designTokens.typography.scale).map(([k, v]) => [k, `${v}px ${designTokens.typography.families.sans}`]))
@@ -377,6 +412,35 @@ R.responsiveScale = function(baseSize, minSize, maxSize) {
   if (minSize != null && scaled < minSize) scaled = minSize;
   if (maxSize != null && scaled > maxSize) scaled = maxSize;
   return Math.floor(scaled);
+};
+
+// Fluid typography helpers (Phase 152-01)
+// Uses designTokens.fluidTypography for smooth interpolation at non-integer viewport sizes
+
+// Fluid scale factor based on current logical viewport width (G.W)
+R.fluidScale = function() {
+  var w = G.W || 400;
+  return fluidTypography.scale(w);
+};
+
+// Fluid font size: scales base size by fluid scale factor
+R.fluidFontSize = function(baseSize) {
+  var w = G.W || 400;
+  return fluidTypography.fontSize(baseSize, w);
+};
+
+// Fluid spacing: scales base spacing by fluid scale factor
+R.fluidSpacing = function(baseSpacing) {
+  var w = G.W || 400;
+  return fluidTypography.spacing(baseSpacing, w);
+};
+
+// Convenience: fluid typography scale for a specific size token
+R.fluidTypography = function(tokenName) {
+  var scale = designTokens && designTokens.typography && designTokens.typography.scale;
+  var baseSize = scale && scale[tokenName];
+  if (baseSize == null) return 16; // fallback
+  return R.fluidFontSize(baseSize);
 };
 
 R.text = function(ctx, str, x, y, color, font, align) {
