@@ -2,7 +2,8 @@ const RARITY = {
   common:    { name: 'Common',    color: '#8a8aa0', mult: 1.0, dropWeight: 60 },
   uncommon:  { name: 'Uncommon',  color: '#30c830', mult: 1.3, dropWeight: 25 },
   rare:      { name: 'Rare',      color: '#3080c8', mult: 1.7, dropWeight: 12 },
-  legendary: { name: 'Legendary', color: '#e8a030', mult: 2.2, dropWeight: 3 }
+  epic:      { name: 'Epic',      color: '#e8a030', mult: 2.0, dropWeight: 6 },
+  legendary: { name: 'Legendary', color: '#c83030', mult: 2.2, dropWeight: 3 }
 };
 
 const EQUIPMENT_POOL = {
@@ -312,4 +313,30 @@ function applyItemEffect(item, hero) {
   if (item.prana) CultivationSystem.addPrana(item.prana);
   if (item.divineFragments) Economy.addDivineFragments(item.divineFragments);
   if (item.cleanse && hero.ailments) hero.ailments = {};
+}
+
+function getItemCategory(item) {
+  if (!item || !item.type) return 'Materials';
+  switch (item.type) {
+    case 'weapon':
+      return 'Weapons';
+    case 'armor':
+    case 'accessory':
+      return 'Armor';
+    case 'consumable':
+      return 'Consumables';
+    case 'recipe':
+    case 'gift':
+      return 'Materials';
+    default:
+      return 'Materials';
+  }
+}
+
+function getRarityColor(rarity) {
+  return RARITY[rarity] ? RARITY[rarity].color : RARITY.common.color;
+}
+
+function getRarityName(rarity) {
+  return RARITY[rarity] ? RARITY[rarity].name : RARITY.common.name;
 }
