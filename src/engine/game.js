@@ -532,6 +532,10 @@ function gLoopFrame(time) {
   // HUD rendered last so it stays on top of all FX, fade, notifications and toasts,
   // and is never displaced by screen shake (shake transform was popped before this point).
   if (typeof UI !== 'undefined' && UI.HUD) UI.HUD().render(G.ctx);
+  // Auto-save indicator at top-center during gameplay scenes only
+  if (GAMEPLAY_SCENES.includes(G.state.scene) && typeof R !== 'undefined' && R.renderAutoSaveIndicator) {
+    R.renderAutoSaveIndicator(G.ctx);
+  }
   // First frame is on screen AND input is ready: dissolve the CSS boot splash
     // (150ms), then drop the class entirely. Enforce a minimum display time so
     // the loading overlay is perceptible on fast/cached loads (LOAD-01).

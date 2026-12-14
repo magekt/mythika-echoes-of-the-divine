@@ -1126,6 +1126,133 @@ R.renderEnlightenmentAura = function(ctx, dt) {
   }
 };
 
+// Auto-save indicator state
+R.autoSaveStatus = { state: 'idle', lastSaved: null, animating: false };
+
+// Format relative time for "Auto-saved X ago" display
+R.formatRelativeTime = function(timestamp) {
+  if (!timestamp) return 'never';
+  const diff = Date.now() - timestamp;
+  if (diff < 5000) return 'just now';
+  if (diff < 60000) return Math.floor(diff / 1000) + 's';
+  if (diff < 3600000) return Math.floor(diff / 60000) + 'm';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + 'h';
+  return Math.floor(diff / 86400000) + 'd';
+};
+
+// Handle auto-save events from SaveSystem
+R._handleAutoSaveEvent = function(event) {
+  if (!event || !event.type) return;
+  
+  switch (event.type) {
+    case 'start':
+      R.autoSaveStatus = { state: 'saving', lastSaved: null, animating: true };
+      break;
+    case 'complete':
+      R.autoSaveStatus = { state: 'idle', lastSaved: event.timestamp, animating: false };
+      break;
+    case 'error':
+      R.autoSaveStatus = { state: 'error', lastSaved: R.autoSaveStatus.lastSaved, animating: false };
+      break;
+  }
+};
+
+// Subscribe to SaveSystem auto-save events
+if (typeof SaveSystem !== 'undefined' && SaveSystem.onAutoSave) {
+  SaveSystem.onAutoSave(R._handleAutoSaveEvent);
+}
+
+// Render auto-save indicator at top-center
+R.renderAutoSaveIndicator = function(ctx) {
+  // Null-safe check for G (may be undefined in test environments)
+  var GW = 400;
+  try { if (typeof G !== 'undefined' && G && G.W) GW = G.W; } catch (e) {}
+  if (!ctx || !GW) return;
+  
+  const status = R.autoSaveStatus;
+  const x = Math.floor(GW / 2);
+  const y = Math.floor(R.spacing.m); // 16px from top
+  const padding = 8;
+  const iconSize = 12;
+  const font = R.fonts.xs; // 10px per D-03
+  
+  // Determine colors based on state
+  let textColor = R.colors.textDim;
+  let iconColor = R.colors.textDim;
+  let showIcon = false;
+  let rotation = 0;
+  
+  if (status.state === 'saving') {
+    textColor = R.colors.gold;
+    iconColor = R.colors.gold;
+    showIcon = true;
+    // Rotation animation: 360deg over 1s
+    if (!R.reducedMotion()) {
+      rotation = (Date.now() % 1000) / 1000 * Math.PI * 2;
+    }
+  } else if (status.state === 'error') {
+    textColor = R.colors.danger;
+    iconColor = R.colors.danger;
+    showIcon = true; // Could show warning icon
+  }
+  
+  // Build text
+  let text = 'Auto-saved ';
+  if (status.lastSaved) {
+    text += R.formatRelativeTime(status.lastSaved) + ' ago';
+  } else {
+    text += 'just now';
+  }
+  
+  // Measure text for background sizing
+  ctx.font = font;
+  const textWidth = ctx.measureText(text).width;
+  const bgWidth = textWidth + (showIcon ? iconSize + 6 : 0) + padding * 2;
+  const bgHeight = 18;
+  const bgX = x - Math.floor(bgWidth / 2);
+  const bgY = y - Math.floor(bgHeight / 2);
+  
+  // Draw background - use semi-transparent surfaceElevated
+  var bgColor = (R.colors.surfaceElevated || '#222240') + 'CC';
+  ctx.fillStyle = bgColor;
+  R.roundRect(ctx, bgX, bgY, bgWidth, bgHeight, R.radius.s, ctx.fillStyle);
+  
+  // Draw sync icon if saving
+  let currentX = x - Math.floor((textWidth + (showIcon ? iconSize + 6 : 0)) / 2);
+  
+  if (showIcon) {
+    ctx.save();
+    ctx.translate(currentX + Math.floor(iconSize / 2), y);
+    ctx.rotate(rotation);
+    ctx.strokeStyle = iconColor;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, iconSize / 2, -Math.PI / 2, Math.PI * 1.5);
+    ctx.stroke();
+    // Arrow head
+    ctx.beginPath();
+    ctx.moveTo(iconSize / 2, 0);
+    ctx.lineTo(iconSize / 2 - 3, -3);
+    ctx.moveTo(iconSize / 2, 0);
+    ctx.lineTo(iconSize / 2 - 3, 3);
+    ctx.stroke();
+    ctx.restore();
+    currentX += iconSize + 6;
+  }
+  
+  // Draw text
+  ctx.fillStyle = textColor;
+  ctx.font = font;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, currentX, y);
+  
+  // Reset text alignment
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+};
+
 R.drawZoneBackground = function(ctx, zoneId) {
   if (!zoneId) return;
   const zone = ZONES[zoneId];
