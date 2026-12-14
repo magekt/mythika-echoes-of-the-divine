@@ -976,30 +976,30 @@ const travelMapScene = Scene.create({
       let indicatorX = rect.x + 10 + ctx.measureText(icon + ' ' + entry.name).width + 8;
       const indicatorY = rect.y + 19;
       
-      if (hasUndiscoveredLandmarks) {
-        // Pulsing gold dot (🔶)
-        const springVal = this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1;
-        ctx.save();
-        ctx.translate(indicatorX, indicatorY - 7);
-        ctx.scale(springVal, springVal);
-        ctx.font = '14px ui-symbol';
-        ctx.fillStyle = R.colors.gold;
-        ctx.fillText('\uD83D\uD38E', 0, 0); // 🔶 (large orange diamond)
-        ctx.restore();
-        indicatorX += 18 * (this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1);
-      }
-      
-      if (hasActiveEvents) {
-        // Pulsing scroll icon (📜)
-        const springVal = this.data.pulseSprings ? this.data.pulseSprings.event.value : 1;
-        ctx.save();
-        ctx.translate(indicatorX, indicatorY - 7);
-        ctx.scale(springVal, springVal);
-        ctx.font = '14px ui-symbol';
-        ctx.fillStyle = R.colors.gold;
-        ctx.fillText('\uD83D\uDCDC', 0, 0); // 📜 (scroll)
-        ctx.restore();
-      }
+       if (hasUndiscoveredLandmarks) {
+         // Pulsing gold dot (🔶)
+         const springVal = this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1;
+         ctx.save();
+         ctx.translate(indicatorX, indicatorY - 7);
+         ctx.scale(springVal, springVal);
+         ctx.font = R.fonts.md;
+         ctx.fillStyle = R.colors.gold;
+         ctx.fillText('\uD83D\uD38E', 0, 0); // 🔶 (large orange diamond)
+         ctx.restore();
+         indicatorX += 18 * (this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1);
+       }
+       
+       if (hasActiveEvents) {
+         // Pulsing scroll icon (📜)
+         const springVal = this.data.pulseSprings ? this.data.pulseSprings.event.value : 1;
+         ctx.save();
+         ctx.translate(indicatorX, indicatorY - 7);
+         ctx.scale(springVal, springVal);
+         ctx.font = R.fonts.md;
+         ctx.fillStyle = R.colors.gold;
+         ctx.fillText('\uD83D\uDCDC', 0, 0); // 📜 (scroll)
+         ctx.restore();
+       }
     }
     
     let textY = rect.y + 36;
