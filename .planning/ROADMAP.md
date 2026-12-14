@@ -421,7 +421,7 @@
 | 161 - Combat System Exposure & Balance | v23.0 | 0/1 | Planned | — |
 | 162 - Ashram Upgrade Progression Path | v23.0 | 0/1 | Planned | — |
 | 163 - FluidNav & Bottom Bar Polish | v23.0 | 0/1 | Planned | — |
-| 164 - Character Creation Ability Previews | v23.0 | 0/1 | Planned | — |
+| 164 - Character Creation Ability Previews | v23.0 | 4/4 | Plan created | — |
 | 165 - Bazaar Categorization & Filters | v23.0 | 0/1 | Planned | — |
 | 166 - Save/Load UX Enhancements | v23.0 | 0/1 | Planned | — |
 | 167 - Performance & Mobile Optimization | v23.0 | 0/1 | Planned | — |
@@ -640,6 +640,12 @@
 **Goal:** Show class/hero stats, starting skills, playstyle tags before selection — hover/tap for details
 **Depends on:** 163
 **Based on:** Browser audit — class selection shows name/desc/focus but no ability previews, hero stats shown but no playstyle context
+**Plans:** 4 plans created
+**Plan list:**
+- [ ] 164-01-PLAN.md — Create UI.PreviewTooltip component in feedback.js for unified ability preview system
+- [ ] 164-02-PLAN.md — Add starting skills to CLASS_DATA and implement Class Ability Previews with Playstyle Tags
+- [ ] 164-03-PLAN.md — Implement Hero Signal Skill Preview with Playstyle Tags and cinematic modal
+- [ ] 164-04-PLAN.md — Integration testing, unit tests, and manual verification across mobile/desktop
 
 ### Phase 165: Bazaar Categorization & Filters
 
