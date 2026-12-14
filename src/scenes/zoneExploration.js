@@ -263,7 +263,7 @@ const zoneExplorationScene = Scene.create({
         btn._item = item;
         btn.render = function(ctx) {
           R.roundRect(ctx, this.x, this.y, this.w, this.h, R.radius.m, R.colors.surface);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
           // Item icon
@@ -290,18 +290,18 @@ const zoneExplorationScene = Scene.create({
       : (btnY + 44 + 14);  // after action buttons if no loot
     let y = logY;
 
-    const logSlice = this.data.log.slice(-6);
-    for (const msg of logSlice) {
-      const logBtn = UI.Button(14, y, G.W - 28, 18, '', 'transparent', null, null, 15);
-      logBtn._logMsg = msg;
-      logBtn.render = function(ctx) {
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        R.roundRect(ctx, this.x, this.y, this.w, this.h, 3, ctx.fillStyle);
-        R.textCenter(ctx, this._logMsg, this.x + this.w / 2, this.y + 11, R.colors.text, R.fonts.sm);
-      };
-      this.data.buttons.push(logBtn);
-      y += 20;
-    }
+      const logSlice = this.data.log.slice(-6);
+      for (const msg of logSlice) {
+        const logBtn = UI.Button(14, y, G.W - 28, 18, '', 'transparent', null, null, 15);
+        logBtn._logMsg = msg;
+        logBtn.render = function(ctx) {
+          ctx.fillStyle = R.colors.semantic.overlayMuted;
+          R.roundRect(ctx, this.x, this.y, this.w, this.h, 3, ctx.fillStyle);
+          R.textCenter(ctx, this._logMsg, this.x + this.w / 2, this.y + 11, R.colors.textPrimary, R.fonts.sm);
+        };
+        this.data.buttons.push(logBtn);
+        y += 20;
+      }
 
     // --- Back/Leave button (standard back button pattern) ---
     // Design: standard back button, 44px height minimum
@@ -515,8 +515,10 @@ const zoneExplorationScene = Scene.create({
       const offsetY = 90;
 
       // Map background
-      ctx.fillStyle = 'rgba(10,10,26,0.8)';
+      ctx.fillStyle = R.colors.bg;
+      ctx.globalAlpha = 0.8;
       R.roundRect(ctx, offsetX - 2, offsetY - 2, mapWidth + 4, mapHeight + 4, 4, ctx.fillStyle);
+      ctx.globalAlpha = 1;
 
       // Render explored map using MapGenerator (MAP-05)
       if (typeof MapGenerator !== 'undefined') {
@@ -533,12 +535,12 @@ const zoneExplorationScene = Scene.create({
       // Player position
       if (typeof Rasterizer !== 'undefined' && Rasterizer.getPlayer) {
         const p = Rasterizer.getPlayer();
-        ctx.fillStyle = '#e8a030';
+        ctx.fillStyle = R.colors.gold;
         ctx.beginPath();
         ctx.arc(offsetX + p.x * tileSize, offsetY + p.y * tileSize, 3, 0, Math.PI * 2);
         ctx.fill();
         // Facing direction
-        ctx.strokeStyle = '#e8a030';
+        ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(offsetX + p.x * tileSize, offsetY + p.y * tileSize);
@@ -559,9 +561,9 @@ const zoneExplorationScene = Scene.create({
     // Log entries rendered as static text in the clip region
     const logSlice = this.data.log.slice(-6);
     for (const msg of logSlice) {
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillStyle = R.colors.semantic.overlayMuted;
       R.roundRect(ctx, 12, ly - 1, G.W - 24, 16, 3, ctx.fillStyle);
-      R.textCenter(ctx, msg, G.W / 2, ly + 11, R.colors.text, R.fonts.sm);
+      R.textCenter(ctx, msg, G.W / 2, ly + 11, R.colors.textPrimary, R.fonts.sm);
       ly += 18;
     }
 
