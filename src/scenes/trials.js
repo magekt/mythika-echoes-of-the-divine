@@ -261,8 +261,8 @@ const trialsScene = Scene.create({
 
     if (st === 'locked') {
       R.textCenter(ctx, '\u26A0 The Trials are sealed.', G.W / 2, 120, R.colors.red, R.fonts.md);
-      R.textCenter(ctx, 'Defeat the boss of Svarga', G.W / 2, 150, R.colors.text, R.fonts.sm);
-      R.textCenter(ctx, 'to prove yourself worthy.', G.W / 2, 166, R.colors.text, R.fonts.sm);
+      R.textCenter(ctx, 'Defeat the boss of Svarga', G.W / 2, 150, R.colors.textPrimary, R.fonts.sm);
+      R.textCenter(ctx, 'to prove yourself worthy.', G.W / 2, 166, R.colors.textPrimary, R.fonts.sm);
       R.textCenter(ctx, 'Best Wave: ' + this.data.best, G.W / 2, 200, R.colors.gold, R.fonts.sm);
     } else if (st === 'menu') {
       R.textCenter(ctx, 'Best Wave: ' + this.data.best, G.W / 2, 92, R.colors.gold, R.fonts.md);
@@ -274,15 +274,15 @@ const trialsScene = Scene.create({
       // fighting / result share the arena layout
       const hero = G.state.player;
       R.drawHero(ctx, hero.id, 80, 82, 26);
-      R.textCenter(ctx, hero.name, 80, 142, R.colors.text, R.fonts.sm);
+      R.textCenter(ctx, hero.name, 80, 142, R.colors.textPrimary, R.fonts.sm);
       // Ghost trail (same pattern as combatScene): eases toward current HP.
       const php = Math.min(1, Math.max(0, this.data.playerHP / hero.maxHp));
       if (typeof this.data._ghostPHP !== 'number' || php > this.data._ghostPHP) this.data._ghostPHP = php;
       this.data._ghostPHP += (php - this.data._ghostPHP) * Math.min(1, G.dt * 6);
-      R.roundRect(ctx, 40, 148, 80, 6, 3, 'rgba(200,48,48,0.2)');
-      if (this.data._ghostPHP > 0) R.roundRect(ctx, 40, 148, 80 * this.data._ghostPHP, 6, 3, R.colors.white);
+      R.roundRect(ctx, 40, 148, 80, 6, 3, R.colors.semantic.hpBarBackground);
+      if (this.data._ghostPHP > 0) R.roundRect(ctx, 40, 148, 80 * this.data._ghostPHP, 6, 3, R.colors.textPrimary);
       R.roundRect(ctx, 40, 148, 80 * php, 6, 3, R.colors.hp);
-      R.textCenter(ctx, Math.floor(this.data.playerHP) + '/' + hero.maxHp, 80, 162, R.colors.white, R.fonts.xs);
+      R.textCenter(ctx, Math.floor(this.data.playerHP) + '/' + hero.maxHp, 80, 162, R.colors.textPrimary, R.fonts.xs);
 
       const foe = this.data.enemy;
       if (foe) {
@@ -290,11 +290,11 @@ const trialsScene = Scene.create({
         R.textCenter(ctx, foe.name, 320, 142, R.colors.red, R.fonts.sm);
         if (typeof foe._ghostHp !== 'number' || foe.hp > foe._ghostHp) foe._ghostHp = foe.hp;
         foe._ghostHp += (foe.hp - foe._ghostHp) * Math.min(1, G.dt * 6);
-        R.roundRect(ctx, 280, 148, 80, 6, 3, 'rgba(200,48,48,0.2)');
+        R.roundRect(ctx, 280, 148, 80, 6, 3, R.colors.semantic.hpBarBackground);
         const fgw = 80 * Math.min(1, Math.max(0, foe._ghostHp / foe.maxHp));
-        if (fgw > 0) R.roundRect(ctx, 280, 148, fgw, 6, 3, R.colors.white);
+        if (fgw > 0) R.roundRect(ctx, 280, 148, fgw, 6, 3, R.colors.textPrimary);
         R.roundRect(ctx, 280, 148, 80 * Math.min(1, Math.max(0, foe.hp / foe.maxHp)), 6, 3, R.colors.hp);
-        R.textCenter(ctx, Math.floor(foe.hp) + '/' + foe.maxHp, 320, 162, R.colors.white, R.fonts.xs);
+        R.textCenter(ctx, Math.floor(foe.hp) + '/' + foe.maxHp, 320, 162, R.colors.textPrimary, R.fonts.xs);
       }
       R.textCenter(ctx, 'Wave ' + this.data.wave + '   |   Best: ' + this.data.best +
         '   |   +' + this.data.runGold + 'g' + (this.data.runKarma ? ' +' + this.data.runKarma + 'K' : ''),
@@ -303,9 +303,9 @@ const trialsScene = Scene.create({
       // Last few log lines above the bottom buttons (clear of the Retreat button)
       let ly = st === 'result' ? 300 : 360;
       for (const msg of this.data.log.slice(-4)) {
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillStyle = R.colors.semantic.overlayMuted;
         R.roundRect(ctx, 14, ly - 1, G.W - 28, 16, 3, ctx.fillStyle);
-        R.textCenter(ctx, msg, G.W / 2, ly + 11, R.colors.text, R.fonts.sm);
+        R.textCenter(ctx, msg, G.W / 2, ly + 11, R.colors.textPrimary, R.fonts.sm);
         ly += 18;
       }
     }
