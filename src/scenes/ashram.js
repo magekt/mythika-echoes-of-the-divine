@@ -349,9 +349,9 @@ const ashramScene = Scene.create({
       btn._text = item.text;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-        ctx.fillStyle = 'rgba(26,32,64,0.95)';
+        ctx.fillStyle = R.colors.semantic.surfaceGlass;
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(138,138,160,0.15)';
+        ctx.strokeStyle = R.colors.semantic.borderHairline;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by);
@@ -463,7 +463,7 @@ const ashramScene = Scene.create({
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
         R.roundRect(ctx, bx, by, bw, bh, 6, this._canUpgrade ? R.colors.btnGold : R.colors.btn);
         const label = 'Upgrade Ashram Lv.' + this._lv + ' \u2192 ' + (this._lv + 1) + '  (' + this._nextGold + 'g + ' + this._nextDF + ' DF)';
-        R.textCenter(ctx, label, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.white : R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, label, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, R.fonts.sm);
         R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 26, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
       };
       btn.onClick = function() {
@@ -519,7 +519,7 @@ const ashramScene = Scene.create({
         btn._accent = section.color;
         btn.render = function(ctx) {
           R.roundRect(ctx, this.x, this.y, this.w, this.h, 8, R.colors.surface);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
           R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 34, this._accent, R.fonts.xl);
@@ -676,7 +676,7 @@ const ashramScene = Scene.create({
     // zone 236 (when active). Scrollable content starts below at getContentTop().
     {
       const cx = G.W/2;
-      R.roundRect(ctx, cx - 80, 24, 160, 24, 12, 'rgba(232,160,48,0.12)');
+      R.roundRect(ctx, cx - 80, 24, 160, 24, 12, R.colors.semantic.borderHairline);
       R.textCenter(ctx, 'Lv.' + (G.state.ashramLevel || 1), cx, 40, R.colors.gold, R.fonts.sm);
       R.textCenter(ctx, 'Ashram', cx, 72, R.colors.textPrimary, R.fonts.displaySm);
       R.textCenter(ctx, 'Sanctuary • Cultivate • Forge', cx, 92, R.colors.textSecondary, R.fonts.sm);
@@ -696,16 +696,16 @@ const ashramScene = Scene.create({
       R.textCenter(ctx, 'Realm: ' + realm.name + ' (Stage ' + G.state.realmStage + '/' + realm.stages + ')', content.x + content.w/2, content.y + 30, R.colors.textSecondary, R.fonts.sm);
 
       // HP bar
-      R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, 'rgba(200,48,48,0.15)');
+      R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, R.colors.semantic.hpBarBackground);
       ctx.fillStyle = p.hp > 0 ? R.colors.hp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 44, Math.max(0, (content.w - 24) * hpPct / 100), 8, 4, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.hp) + '/' + p.maxHp, content.x + content.w/2, content.y + 58, R.colors.white, R.fonts.sm);
+      R.textCenter(ctx, Math.floor(p.hp) + '/' + p.maxHp, content.x + content.w/2, content.y + 58, R.colors.textPrimary, R.fonts.sm);
 
       // MP bar
-      R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, 'rgba(48,128,200,0.15)');
+      R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, R.colors.semantic.damageBarBackground);
       ctx.fillStyle = mpPct > 0 ? R.colors.mp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 64, Math.max(0, (content.w - 24) * mpPct / 100), 6, 3, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.white, R.fonts.sm);
+      R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
     }
 
     // Single-line resources row, clear of every panel
@@ -722,7 +722,7 @@ const ashramScene = Scene.create({
     if (G.state.journeys && G.state.journeys.active) {
       const aj = JOURNEYS[G.state.journeys.active];
       if (aj && !JourneySystem.isCompleted(G.state.journeys.active)) {
-        R.roundRect(ctx, G.W/2 - 100, 248, 200, 28, 8, 'rgba(200,160,48,0.08)');
+        R.roundRect(ctx, G.W/2 - 100, 248, 200, 28, 8, R.colors.semantic.goldMuted);
         ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -732,8 +732,8 @@ const ashramScene = Scene.create({
         ctx.lineTo(xj + wj, yj + hj - rj);
         ctx.quadraticCurveTo(xj + wj, yj + hj, xj + wj - rj, yj + hj);
         ctx.lineTo(xj + rj, yj + hj);
-        ctx.quadraticCurveTo(xj, yj + hj, xj, yj + hj - rj);
-        ctx.lineTo(xj, yj + rj);
+        ctx.quadraticCurveTo(xj, yj + hj, xj, yj + rj);
+        ctx.lineTo(xj, yj);
         ctx.quadraticCurveTo(xj, yj, xj + rj, yj);
         ctx.closePath(); ctx.stroke();
         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 258, R.colors.gold, R.fonts.sm);
@@ -749,8 +749,8 @@ const ashramScene = Scene.create({
       const panelH = 44;
       
       // Panel background
-      R.roundRect(ctx, panelX, panelY, panelW, panelH, R.radius.m, R.colors.surface);
-      ctx.strokeStyle = R.colors.borderHairline;
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, R.radius.m, R.colors.semantic.surface);
+      ctx.strokeStyle = R.colors.semantic.borderHairline;
       ctx.lineWidth = 1;
       ctx.strokeRect(panelX + 0.5, panelY + 0.5, panelW - 1, panelH - 1);
       
