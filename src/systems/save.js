@@ -142,7 +142,7 @@ SaveSystem.hydrate = function(state) {
   return true;
 };
 
-SaveSystem.SAVE_VERSION = 1;
+SaveSystem.SAVE_VERSION = 23;
 
 SaveSystem.migrate = function() {
   // Version-aware migration chain (SAV-04)
