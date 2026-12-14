@@ -230,6 +230,265 @@ UI.ErrorFallback = function(opts) {
 };
 
 /**
+ * RecoveryDialog — Manual override dialog for unrecoverable errors.
+ * Shows explanation, auto-recovery status, and options: Force Reset, Go to Ashram, Dismiss.
+ * Includes "Don't ask again" checkbox persisted in sessionStorage.
+ *
+ * @param {object} opts
+ * @param {Error} opts.error - The caught error
+ * @param {object} opts.recoveryResult - Result from Recovery.handleSceneError()
+ * @param {function} opts.onForceReset - Callback for Force Reset (calls Recovery.forceReset())
+ * @param {function} opts.onGoHome - Callback for Go to Ashram (calls gScene.go('ashram'))
+ * @param {function} opts.onDismiss - Callback for Dismiss (hides dialog)
+ * @param {function} opts.onDontAskAgain - Callback for "Don't ask again" checkbox
+ * @returns {object} UI component with render, update, contains, click methods
+ */
+UI.RecoveryDialog = function(opts) {
+  const error = opts.error || new Error('Unknown error');
+  const recoveryResult = opts.recoveryResult || { recovered: false };
+  const onForceReset = opts.onForceReset || function() {};
+  const onGoHome = opts.onGoHome || function() {};
+  const onDismiss = opts.onDismiss || function() {};
+  const onDontAskAgain = opts.onDontAskAgain || function() {};
+  
+  // Generate unique key for this error pattern
+  const errorKey = error.name + ':' + error.message.slice(0, 50);
+  const dontAskKey = 'mythika_dont_ask_' + btoa(errorKey).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+  const initiallyDontAsk = sessionStorage.getItem(dontAskKey) === 'true';
+
+  const dialog = UI.Component(0, 0, G.W, G.H, {
+    visible: true,
+    error: error,
+    recoveryResult: recoveryResult,
+    onForceReset: onForceReset,
+    onGoHome: onGoHome,
+    onDismiss: onDismiss,
+    onDontAskAgain: onDontAskAgain,
+    errorKey: errorKey,
+    dontAskKey: dontAskKey,
+    _dontAsk: initiallyDontAsk,
+    _forceResetBtn: null,
+    _goHomeBtn: null,
+    _dismissBtn: null,
+    _checkboxArea: null
+  });
+
+  // Create buttons once at construction (no per-frame allocation)
+  const cx = G.W / 2;
+  const cy = G.H / 2 - 10;
+  const btnW = 140;
+  const btnH = 44;
+  const btnGap = 16;
+
+  dialog._forceResetBtn = UI.MagneticBtn(cx - btnW - btnGap / 2, cy + 90, btnW, btnH, 'Force Reset', {
+    variant: 'danger',
+    onClick: function() {
+      onForceReset();
+    }
+  });
+
+  dialog._goHomeBtn = UI.MagneticBtn(cx + btnGap / 2, cy + 90, btnW, btnH, 'Go to Ashram', {
+    variant: 'secondary',
+    onClick: function() {
+      onGoHome();
+    }
+  });
+
+  // Dismiss button (text-only, below main buttons)
+  dialog._dismissBtn = {
+    x: cx - 60,
+    y: cy + 150,
+    w: 120,
+    h: 28,
+    text: 'Dismiss',
+    _pressed: false,
+    _pressTimer: 0,
+    contains: function(px, py) {
+      return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+    },
+    render: function(ctx) {
+      ctx.font = ty.sm;
+      ctx.fillStyle = c.textSecondary;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const alpha = this._pressed ? 0.6 : 1;
+      ctx.globalAlpha = alpha;
+      ctx.fillText(this.text, this.x + this.w / 2, this.y + this.h / 2);
+      ctx.globalAlpha = 1;
+    },
+    update: function(dt) {
+      if (this._pressed) {
+        this._pressTimer -= dt;
+        if (this._pressTimer <= 0) this._pressed = false;
+      }
+    },
+    onClick: function() {
+      this._pressed = true;
+      this._pressTimer = 0.12;
+      onDismiss();
+    }
+  };
+
+  // Checkbox area for "Don't ask again"
+  dialog._checkboxArea = {
+    x: cx - 130,
+    y: cy + 55,
+    w: 260,
+    h: 24,
+    contains: function(px, py) {
+      return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+    }
+  };
+
+  dialog._updateHook = function(dt, d) {
+    if (d._forceResetBtn && d._forceResetBtn.update) d._forceResetBtn.update(dt);
+    if (d._goHomeBtn && d._goHomeBtn.update) d._goHomeBtn.update(dt);
+    if (d._dismissBtn && d._dismissBtn.update) d._dismissBtn.update(dt);
+    
+    // Drive enter progress animation
+    const reduceMotion = R.reducedMotion && R.reducedMotion();
+    d._enterProgress = reduceMotion ? 1 : Math.min(1, (d._enterProgress || 0) + dt / 0.25);
+  };
+
+  dialog._renderHook = function(ctx, d) {
+    if (!d.visible || !ctx) return;
+
+    const enterProgress = d._enterProgress || 0;
+    const alpha = R.easePremium ? R.easePremium(enterProgress) : enterProgress;
+    ctx.globalAlpha = alpha;
+
+    // Full-screen dimmed backdrop
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(0, 0, G.W, G.H);
+
+    // Double-bezel panel
+    const panelW = 320;
+    const panelH = 320;
+    const panelX = (G.W - panelW) / 2;
+    const panelY = (G.H - panelH) / 2;
+
+    if (R.doubleBezel) {
+      R.doubleBezel(ctx, panelX, panelY, panelW, panelH, {
+        shellFill: c.surfaceElevated,
+        shellStroke: c.borderHairline,
+        coreFill: c.surface,
+        radius: rad.l,
+        insetHighlight: c.insetHighlight
+      });
+    } else {
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, rad.l, c.surfaceElevated);
+    }
+
+    // Error icon (warning triangle)
+    const iconX = G.W / 2;
+    const iconY = panelY + 35;
+    ctx.strokeStyle = c.danger;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(iconX, iconY - 18);
+    ctx.lineTo(iconX - 18, iconY + 18);
+    ctx.lineTo(iconX + 18, iconY + 18);
+    ctx.closePath();
+    ctx.stroke();
+    // Exclamation mark
+    ctx.fillStyle = c.danger;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', iconX, iconY + 2);
+
+    // Title
+    R.textCenter(ctx, 'Something Went Wrong', G.W / 2, panelY + 60, c.danger, ty.displaySm);
+
+    // Auto-recovery status
+    if (d.recoveryResult && d.recoveryResult.recovered) {
+      R.textCenter(ctx, 'Auto-fix attempted: ' + d.recoveryResult.message, G.W / 2, panelY + 85, c.gold, ty.sm);
+    } else {
+      R.textCenter(ctx, 'Auto-recovery unavailable', G.W / 2, panelY + 85, c.textDim, ty.sm);
+    }
+
+    // Error message
+    const msgLines = wrapErrorMessage(ctx, d.error.message);
+    let lineY = panelY + 115;
+    for (const line of msgLines) {
+      R.textCenter(ctx, line, G.W / 2, lineY, c.textPrimary, ty.md);
+      lineY += 22;
+    }
+
+    // "Don't ask again" checkbox
+    const checkboxX = d._checkboxArea.x;
+    const checkboxY = d._checkboxArea.y;
+    const boxSize = 18;
+    
+    // Checkbox box
+    ctx.strokeStyle = d._dontAsk ? c.gold : c.borderFocus;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(checkboxX, checkboxY, boxSize, boxSize);
+    
+    if (d._dontAsk) {
+      ctx.fillStyle = c.gold;
+      ctx.fillRect(checkboxX + 3, checkboxY + 3, boxSize - 6, boxSize - 6);
+    }
+    
+    // Checkbox label
+    ctx.font = ty.sm;
+    ctx.fillStyle = c.textSecondary;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Don\'t ask again for this error', checkboxX + boxSize + 8, checkboxY + boxSize / 2);
+
+    ctx.globalAlpha = 1;
+
+    // Buttons
+    if (d._forceResetBtn) d._forceResetBtn.render(ctx);
+    if (d._goHomeBtn) d._goHomeBtn.render(ctx);
+    if (d._dismissBtn) d._dismissBtn.render(ctx);
+  };
+
+  // Click handling
+  dialog.click = function(px, py) {
+    if (!dialog.visible) return false;
+    
+    // Check checkbox
+    if (dialog._checkboxArea && dialog._checkboxArea.contains(px, py)) {
+      dialog._dontAsk = !dialog._dontAsk;
+      sessionStorage.setItem(dialog.dontAskKey, dialog._dontAsk.toString());
+      dialog.onDontAskAgain(dialog._dontAsk);
+      return true;
+    }
+    
+    // Check buttons
+    if (dialog._forceResetBtn && dialog._forceResetBtn.contains(px, py)) {
+      dialog._forceResetBtn._pressed = true;
+      dialog._forceResetBtn._pressTimer = 0.12;
+      if (dialog._forceResetBtn.onClick) dialog._forceResetBtn.onClick();
+      return true;
+    }
+    if (dialog._goHomeBtn && dialog._goHomeBtn.contains(px, py)) {
+      dialog._goHomeBtn._pressed = true;
+      dialog._goHomeBtn._pressTimer = 0.12;
+      if (dialog._goHomeBtn.onClick) dialog._goHomeBtn.onClick();
+      return true;
+    }
+    if (dialog._dismissBtn && dialog._dismissBtn.contains(px, py)) {
+      dialog._dismissBtn._pressed = true;
+      dialog._dismissBtn._pressTimer = 0.12;
+      if (dialog._dismissBtn.onClick) dialog._dismissBtn.onClick();
+      return true;
+    }
+    
+    return false;
+  };
+
+  dialog.contains = function(px, py) {
+    // Full screen overlay
+    return px >= 0 && px <= G.W && py >= 0 && py <= G.H;
+  };
+
+  return dialog;
+};
+
+/**
  * ErrorBoundary — Wrapper component that catches errors in scene lifecycle.
  * Uses static getDerivedStateFromError and componentDidCatch patterns.
  *
@@ -261,27 +520,33 @@ UI.ErrorBoundary = function(opts) {
     if (!b.visible || !ctx) return;
     
     if (b.hasError) {
-      // Create fallback if not exists
-      if (!b._fallback) {
-        b._fallback = UI.ErrorFallback({
-          error: b.error,
-          sceneName: b.sceneName,
-          onRetry: function() {
-            b.reset();
-            // Re-enter the same scene
-            if (typeof gScene !== 'undefined') {
-              gScene(b.sceneName, false);
+      // Check if we should show RecoveryDialog (for unrecoverable errors)
+      if (b._showRecoveryDialog && b._recoveryDialog) {
+        if (b._recoveryDialog.update) b._recoveryDialog.update(b._recoveryDialog._lastDt || 0);
+        b._recoveryDialog.render(ctx);
+      } else {
+        // Create fallback if not exists
+        if (!b._fallback) {
+          b._fallback = UI.ErrorFallback({
+            error: b.error,
+            sceneName: b.sceneName,
+            onRetry: function() {
+              b.reset();
+              // Re-enter the same scene
+              if (typeof gScene !== 'undefined') {
+                gScene(b.sceneName, false);
+              }
+            },
+            onGoHome: function() {
+              b.reset();
+              if (typeof gScene !== 'undefined') {
+                gScene('ashram', false);
+              }
             }
-          },
-          onGoHome: function() {
-            b.reset();
-            if (typeof gScene !== 'undefined') {
-              gScene('ashram', false);
-            }
-          }
-        });
+          });
+        }
+        if (b._fallback) b._fallback.render(ctx);
       }
-      if (b._fallback) b._fallback.render(ctx);
     } else {
       // Render children normally
       if (b.children && b.children.render) b.children.render(ctx);
@@ -333,6 +598,73 @@ UI.ErrorBoundary = function(opts) {
       });
     }
     
+    // Attempt auto-recovery via Recovery module
+    let recoveryResult = { recovered: false, reason: 'unknown-pattern' };
+    if (typeof Recovery !== 'undefined' && Recovery.handleSceneError) {
+      recoveryResult = Recovery.handleSceneError(sceneName, error);
+    }
+    
+    if (recoveryResult.recovered) {
+      // Auto-recovery succeeded - show brief toast, don't show dialog
+      if (typeof UI !== 'undefined' && UI.Feedback && UI.Feedback.toast) {
+        UI.Feedback.toast('Auto-recovery: ' + recoveryResult.message, { variant: 'info' });
+      } else if (typeof Notify !== 'undefined' && Notify.show) {
+        Notify.show('Auto-recovery: ' + recoveryResult.message, 2.5, R.colors.blueLight);
+      }
+      // Reset error state to allow scene to continue
+      boundary.hasError = false;
+      boundary.error = null;
+      boundary.errorInfo = null;
+      return;
+    }
+    
+    // Auto-recovery failed - show RecoveryDialog for manual override
+    // Check if user previously chose "Don't ask again" for this error
+    const errorKey = error.name + ':' + error.message.slice(0, 50);
+    const dontAskKey = 'mythika_dont_ask_' + btoa(errorKey).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+    const dontAsk = sessionStorage.getItem(dontAskKey) === 'true';
+    
+    if (dontAsk) {
+      // User chose not to see this dialog - just log and don't show fallback
+      if (typeof Notify !== 'undefined' && Notify.show) {
+        Notify.show('Error occurred (auto-recovery failed)', 2.5, R.colors.red);
+      }
+      boundary.hasError = false;
+      boundary.error = null;
+      boundary.errorInfo = null;
+      return;
+    }
+    
+    // Show RecoveryDialog
+    boundary._showRecoveryDialog = true;
+    boundary._recoveryDialog = UI.RecoveryDialog({
+      error: error,
+      recoveryResult: recoveryResult,
+      onForceReset: function() {
+        boundary._showRecoveryDialog = false;
+        boundary._recoveryDialog = null;
+        if (typeof Recovery !== 'undefined' && Recovery.forceReset) {
+          Recovery.forceReset();
+        }
+      },
+      onGoHome: function() {
+        boundary._showRecoveryDialog = false;
+        boundary._recoveryDialog = null;
+        boundary.reset();
+        if (typeof gScene !== 'undefined') {
+          gScene('ashram', false);
+        }
+      },
+      onDismiss: function() {
+        boundary._showRecoveryDialog = false;
+        boundary._recoveryDialog = null;
+        // Let ErrorFallback handle (show retry/go home buttons)
+      },
+      onDontAskAgain: function(checked) {
+        // Handled by RecoveryDialog internally via sessionStorage
+      }
+    });
+    
     // Update instance state
     boundary.hasError = true;
     boundary.error = error;
@@ -374,5 +706,5 @@ function wrapErrorMessage(ctx, message) {
 
 // Export for Node testing
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ErrorBoundary: UI.ErrorBoundary, ErrorFallback: UI.ErrorFallback };
+  module.exports = { ErrorBoundary: UI.ErrorBoundary, ErrorFallback: UI.ErrorFallback, RecoveryDialog: UI.RecoveryDialog };
 }

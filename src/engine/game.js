@@ -553,22 +553,38 @@ function gLoop(time) {
   } catch (err) {
     G._errStreak = (G._errStreak || 0) + 1;
     
-    // Report to ErrorReporter for centralized capture
-    if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
-      ErrorReporter.capture(err, {
-        scene: G.state.scene || 'unknown',
-        userAction: 'game-loop',
-        gameState: G.state,
-        phase: 'game-loop'
-      });
-    } else if (G._errStreak <= 3 && window.console && console.error) {
-      console.error('[Mythika] loop error #' + G._errStreak, err);
+    // Attempt auto-recovery via Recovery module
+    let recoveryResult = { recovered: false, reason: 'unknown-pattern' };
+    if (typeof Recovery !== 'undefined' && Recovery.handleSceneError) {
+      recoveryResult = Recovery.handleSceneError(G.state.scene || 'unknown', err);
     }
     
-    if (G._errStreak === 1 || G._errStreak === 25) {
-      try {
-        Notify.show('Recovered from an internal error (' + G._errStreak + ')', 2.5, R.colors.red);
-      } catch (e2) {}
+    if (recoveryResult.recovered) {
+      // Auto-recovery succeeded
+      if (G._errStreak === 1) {
+        try {
+          Notify.show('Auto-recovery: ' + recoveryResult.message, 2.5, R.colors.blueLight);
+        } catch (e2) {}
+      }
+      G._errStreak = 0; // Reset streak on successful recovery
+    } else {
+      // Report to ErrorReporter for centralized capture
+      if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+        ErrorReporter.capture(err, {
+          scene: G.state.scene || 'unknown',
+          userAction: 'game-loop',
+          gameState: G.state,
+          phase: 'game-loop'
+        });
+      } else if (G._errStreak <= 3 && window.console && console.error) {
+        console.error('[Mythika] loop error #' + G._errStreak, err);
+      }
+      
+      if (G._errStreak === 1 || G._errStreak === 25) {
+        try {
+          Notify.show('Recovered from an internal error (' + G._errStreak + ')', 2.5, R.colors.red);
+        } catch (e2) {}
+      }
     }
   }
 }
@@ -764,17 +780,28 @@ function safeEnter(scene, enterOptions) {
   try {
     if (scene && scene.enter) scene.enter(enterOptions);
   } catch (err) {
-    if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
-      ErrorReporter.capture(err, {
-        scene: G.state.scene || 'unknown',
-        userAction: 'scene-enter',
-        gameState: G.state,
-        phase: 'scene-enter'
-      });
-    } else if (window.console && console.error) {
-      console.error('[Mythika] enter error in ' + (G.state.scene || '?'), err);
+    // Attempt auto-recovery via Recovery module
+    let recoveryResult = { recovered: false, reason: 'unknown-pattern' };
+    if (typeof Recovery !== 'undefined' && Recovery.handleSceneError) {
+      recoveryResult = Recovery.handleSceneError(G.state.scene || 'unknown', err);
     }
-    try { Notify.show('A screen failed to finish loading', 2.5, R.colors.red); } catch (e4) {}
+    
+    if (recoveryResult.recovered) {
+      // Auto-recovery succeeded
+      try { Notify.show('Auto-recovery: ' + recoveryResult.message, 2.5, R.colors.blueLight); } catch (e4) {}
+    } else {
+      if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+        ErrorReporter.capture(err, {
+          scene: G.state.scene || 'unknown',
+          userAction: 'scene-enter',
+          gameState: G.state,
+          phase: 'scene-enter'
+        });
+      } else if (window.console && console.error) {
+        console.error('[Mythika] enter error in ' + (G.state.scene || '?'), err);
+      }
+      try { Notify.show('A screen failed to finish loading', 2.5, R.colors.red); } catch (e4) {}
+    }
   }
 }
 
@@ -949,6 +976,24 @@ function _showLazyLoadErrorFallback(errorResult, fade, enterOptions) {
   const syntheticError = new Error(errorMessage);
   syntheticError.stack = errorStack;
   
+  // Attempt auto-recovery via Recovery module
+  let recoveryResult = { recovered: false, reason: 'unknown-pattern' };
+  if (typeof Recovery !== 'undefined' && Recovery.handleSceneError) {
+    recoveryResult = Recovery.handleSceneError(sceneName, syntheticError);
+  }
+  
+  if (recoveryResult.recovered) {
+    // Auto-recovery succeeded - show toast and retry
+    if (typeof Notify !== 'undefined') {
+      Notify.show('Auto-recovery: ' + recoveryResult.message, 2.5, R.colors.blueLight);
+    }
+    // Retry loading the same scene
+    if (typeof gScene !== 'undefined') {
+      gScene(sceneName, false);
+    }
+    return;
+  }
+  
   // Log structured error for ErrorReporter
   if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
     ErrorReporter.capture(syntheticError, {
@@ -972,35 +1017,68 @@ function _showLazyLoadErrorFallback(errorResult, fade, enterOptions) {
     }
   }
   
-  // Create ErrorFallback with three action buttons
-  if (typeof UI !== 'undefined' && UI.ErrorFallback) {
-    const fallback = UI.ErrorFallback({
+  // Check if user previously chose "Don't ask again" for this error
+  const errorKey = syntheticError.name + ':' + syntheticError.message.slice(0, 50);
+  const dontAskKey = 'mythika_dont_ask_' + btoa(errorKey).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+  const dontAsk = sessionStorage.getItem(dontAskKey) === 'true';
+  
+  if (dontAsk) {
+    // User chose not to see this dialog - just show toast and go to ashram
+    if (typeof Notify !== 'undefined') {
+      Notify.show('Failed to load ' + sceneName + ' — returning to Ashram', 2.5, '#c83030');
+    }
+    if (!G.currentScene && G.scenes.ashram) {
+      _doSceneTransition('ashram', fade, enterOptions);
+    }
+    return;
+  }
+  
+  // Create RecoveryDialog for manual override
+  if (typeof UI !== 'undefined' && UI.RecoveryDialog) {
+    const dialog = UI.RecoveryDialog({
       error: syntheticError,
-      sceneName: sceneName,
-      onRetry: function() {
-        // Clear the fallback before retrying
+      recoveryResult: recoveryResult,
+      onForceReset: function() {
         G._lazyLoadFallback = null;
-        // Retry loading the same scene
-        if (typeof gScene !== 'undefined') {
-          gScene(sceneName, false);
+        if (typeof Recovery !== 'undefined' && Recovery.forceReset) {
+          Recovery.forceReset();
         }
       },
       onGoHome: function() {
-        // Clear the fallback before navigating
         G._lazyLoadFallback = null;
-        // Navigate to Ashram
         if (typeof gScene !== 'undefined') {
           gScene('ashram', false);
         }
       },
-      onRefresh: function() {
-        // Refresh the page
-        window.location.reload();
+      onDismiss: function() {
+        // Show ErrorFallback with retry/go home/refresh options
+        G._lazyLoadFallback = UI.ErrorFallback({
+          error: syntheticError,
+          sceneName: sceneName,
+          onRetry: function() {
+            G._lazyLoadFallback = null;
+            if (typeof gScene !== 'undefined') {
+              gScene(sceneName, false);
+            }
+          },
+          onGoHome: function() {
+            G._lazyLoadFallback = null;
+            if (typeof gScene !== 'undefined') {
+              gScene('ashram', false);
+            }
+          },
+          onRefresh: function() {
+            window.location.reload();
+          }
+        });
+      },
+      onDontAskAgain: function(checked) {
+        // Handled by RecoveryDialog internally via sessionStorage
       }
     });
     
     // Store fallback on G so it gets rendered and updated
-    G._lazyLoadFallback = fallback;
+    G._lazyLoadFallback = dialog;
   } else {
     // Fallback if ErrorFallback not available - show toast and go to ashram
     if (typeof Notify !== 'undefined') {
