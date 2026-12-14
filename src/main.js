@@ -30,6 +30,88 @@
     return;
   }
 
+  // Lazy scene map: scene name -> import path (relative to index.html)
+  // These scenes are loaded on demand via dynamic import().
+  var LAZY_SCENES = {
+    'bazaar': 'src/scenes/bazaar.js',
+    'saveLoad': 'src/scenes/saveLoad.js',
+    'combatScene': 'src/scenes/combatScene.js'
+  };
+
+  // Set of lazy scene names for quick lookup
+  var LAZY_SCENE_NAMES = new Set(Object.keys(LAZY_SCENES));
+
+  // Register a lazy scene (called after dynamic import completes)
+  function registerLazyScene(name, sceneModule) {
+    if (sceneModule && sceneModule.default) {
+      registerScene(name, sceneModule.default);
+    } else if (sceneModule) {
+      // Fallback: check for named exports like bazaarScene, SaveLoadScene, combatScene
+      var exportName = name.charAt(0).toUpperCase() + name.slice(1) + 'Scene';
+      if (sceneModule[exportName]) {
+        registerScene(name, sceneModule[exportName]);
+      } else if (sceneModule[name + 'Scene']) {
+        registerScene(name, sceneModule[name + 'Scene']);
+      } else if (sceneModule[name]) {
+        registerScene(name, sceneModule[name]);
+      } else {
+        // Last resort: find any exported scene-like object
+        var keys = Object.keys(sceneModule);
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          if (key.endsWith('Scene') || key === name) {
+            registerScene(name, sceneModule[key]);
+            break;
+          }
+        }
+      }
+    }
+    // Remove from lazy set once registered
+    LAZY_SCENE_NAMES.delete(name);
+  }
+
+  // Ensure a lazy scene is loaded and registered
+  // Returns a promise that resolves when the scene is ready
+  async function ensureSceneLoaded(name) {
+    if (!LAZY_SCENES[name]) {
+      // Not a lazy scene, or already loaded
+      return true;
+    }
+
+    // Show loading indicator
+    var indicator = document.getElementById('lazy-load-indicator');
+    if (indicator) {
+      indicator.style.display = 'flex';
+      var textEl = indicator.querySelector('.lazy-load-text');
+      if (textEl) textEl.textContent = 'Loading ' + name + '...';
+    }
+
+    try {
+      var module = await import(LAZY_SCENES[name]);
+      registerLazyScene(name, module);
+      return true;
+    } catch (err) {
+      if (window.console) console.error('[Mythika] failed to load lazy scene: ' + name, err);
+      // Hide indicator on error
+      if (indicator) indicator.style.display = 'none';
+      // Fallback to ashram
+      if (typeof Notify !== 'undefined') {
+        Notify.show('Failed to load ' + name + ' — returning to Ashram', 2.5, '#c83030');
+      }
+      throw err;
+    } finally {
+      // Hide indicator after a brief delay so user sees it
+      setTimeout(function() {
+        if (indicator) indicator.style.display = 'none';
+      }, 300);
+    }
+  }
+
+  // Make ensureSceneLoaded globally available for game.js
+  window.ensureSceneLoaded = ensureSceneLoaded;
+  window.LAZY_SCENES = LAZY_SCENES;
+  window.LAZY_SCENE_NAMES = LAZY_SCENE_NAMES;
+
   // Resilient registration: one failed/missing script must never kill the
   // whole boot. An undefined scene once aborted this IIFE before boot ran,
   // leaving a painted-but-dead screen with inert buttons.
@@ -41,7 +123,6 @@
     ['ashram', typeof ashramScene !== 'undefined' ? ashramScene : null],
     ['travelMap', typeof travelMapScene !== 'undefined' ? travelMapScene : null],
     ['zoneExploration', typeof zoneExplorationScene !== 'undefined' ? zoneExplorationScene : null],
-    ['combatScene', typeof combatScene !== 'undefined' ? combatScene : null],
     ['party', typeof partyScene !== 'undefined' ? partyScene : null],
     ['cultivationScene', typeof cultivationScene !== 'undefined' ? cultivationScene : null],
     ['alchemyScene', typeof alchemyScene !== 'undefined' ? alchemyScene : null],
@@ -51,7 +132,6 @@
     ['forge', typeof forgeScene !== 'undefined' ? forgeScene : null],
     ['tournament', typeof tournamentScene !== 'undefined' ? tournamentScene : null],
     ['trials', typeof trialsScene !== 'undefined' ? trialsScene : null],
-    ['bazaar', typeof bazaarScene !== 'undefined' ? bazaarScene : null],
     ['farm', typeof farmScene !== 'undefined' ? farmScene : null],
     ['fishing', typeof fishingScene !== 'undefined' ? fishingScene : null],
     ['settings', typeof settingsScene !== 'undefined' ? settingsScene : null],
@@ -59,7 +139,8 @@
     ['equipment', typeof equipmentScene !== 'undefined' ? equipmentScene : null],
     ['welcome', typeof welcomeScene !== 'undefined' ? welcomeScene : null],
     ['debug', (typeof debugScene !== 'undefined' && /debug/.test(window.location.search)) ? debugScene : null],
-    ['journeyScene', typeof journeyScene !== 'undefined' ? journeyScene : null]
+    ['journeyScene', typeof journeyScene !== 'undefined' ? journeyScene : null],
+    ['encounterScene', typeof encounterScene !== 'undefined' ? encounterScene : null]
   ];
   SCENE_TABLE.forEach(function(pair) {
     try {
