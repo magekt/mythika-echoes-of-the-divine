@@ -19,9 +19,9 @@
   // counter after each group's scripts have loaded and run. The overlay
   // DOM is updated directly via property changes — no event listeners needed.
   window.__mythikaLoadTracker = (function() {
-    var TOTAL = 112; // 16 engine + 21 data + 32 systems + 15 ui + 24 critical scenes + 3 lazy scenes + 1 boot
+    var TOTAL = 113; // 17 engine + 21 data + 32 systems + 15 ui + 24 critical scenes + 3 lazy scenes + 1 boot
     var GROUPS = [
-      { name: 'engine',  cumDone: 16 },
+      { name: 'engine',  cumDone: 17 },
       { name: 'data',    cumDone: 37 },
       { name: 'systems', cumDone: 69 },
       { name: 'ui',      cumDone: 84 },
@@ -122,6 +122,7 @@
 <script src="src/engine/viewport.js"></script>
 <script src="src/engine/tinyraycaster.js"></script>
 <script src="src/engine/raycaster.js"></script>
+<script src="src/engine/errorReporter.js"></script>
 <script src="src/engine/game.js"></script>
 <script src="src/engine/lifecycle.js"></script>
 <script src="src/engine/scene.js"></script>

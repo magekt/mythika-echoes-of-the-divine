@@ -323,6 +323,16 @@ UI.ErrorBoundary = function(opts) {
       console.error('[Mythika] Scene Error:', JSON.stringify(errorData, null, 2));
     }
     
+    // Report to ErrorReporter for centralized capture and analytics
+    if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+      ErrorReporter.capture(error, {
+        scene: sceneName,
+        userAction: 'scene-lifecycle',
+        gameState: (typeof G !== 'undefined' && G.state) ? G.state : {},
+        phase: 'scene-render'
+      });
+    }
+    
     // Update instance state
     boundary.hasError = true;
     boundary.error = error;

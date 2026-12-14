@@ -552,9 +552,19 @@ function gLoop(time) {
     G._errStreak = 0;
   } catch (err) {
     G._errStreak = (G._errStreak || 0) + 1;
-    if (G._errStreak <= 3 && window.console && console.error) {
+    
+    // Report to ErrorReporter for centralized capture
+    if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+      ErrorReporter.capture(err, {
+        scene: G.state.scene || 'unknown',
+        userAction: 'game-loop',
+        gameState: G.state,
+        phase: 'game-loop'
+      });
+    } else if (G._errStreak <= 3 && window.console && console.error) {
       console.error('[Mythika] loop error #' + G._errStreak, err);
     }
+    
     if (G._errStreak === 1 || G._errStreak === 25) {
       try {
         Notify.show('Recovered from an internal error (' + G._errStreak + ')', 2.5, R.colors.red);
@@ -754,7 +764,14 @@ function safeEnter(scene, enterOptions) {
   try {
     if (scene && scene.enter) scene.enter(enterOptions);
   } catch (err) {
-    if (window.console && console.error) {
+    if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+      ErrorReporter.capture(err, {
+        scene: G.state.scene || 'unknown',
+        userAction: 'scene-enter',
+        gameState: G.state,
+        phase: 'scene-enter'
+      });
+    } else if (window.console && console.error) {
       console.error('[Mythika] enter error in ' + (G.state.scene || '?'), err);
     }
     try { Notify.show('A screen failed to finish loading', 2.5, R.colors.red); } catch (e4) {}
@@ -932,17 +949,27 @@ function _showLazyLoadErrorFallback(errorResult, fade, enterOptions) {
   const syntheticError = new Error(errorMessage);
   syntheticError.stack = errorStack;
   
-  // Log structured error for ErrorReporter (Plan 03)
-  const timestamp = new Date().toISOString();
-  const errorData = {
-    timestamp: timestamp,
-    sceneName: sceneName,
-    error: errorMessage,
-    stack: errorStack,
-    phase: 'lazy-load'
-  };
-  if (window.console && console.error) {
-    console.error('[Mythika] Lazy Load Error:', JSON.stringify(errorData, null, 2));
+  // Log structured error for ErrorReporter
+  if (typeof ErrorReporter !== 'undefined' && ErrorReporter.capture) {
+    ErrorReporter.capture(syntheticError, {
+      scene: sceneName,
+      userAction: 'scene-transition',
+      gameState: G.state,
+      phase: 'lazy-load'
+    });
+  } else {
+    // Fallback logging if ErrorReporter not available
+    const timestamp = new Date().toISOString();
+    const errorData = {
+      timestamp: timestamp,
+      sceneName: sceneName,
+      error: errorMessage,
+      stack: errorStack,
+      phase: 'lazy-load'
+    };
+    if (window.console && console.error) {
+      console.error('[Mythika] Lazy Load Error:', JSON.stringify(errorData, null, 2));
+    }
   }
   
   // Create ErrorFallback with three action buttons
