@@ -586,10 +586,45 @@ function gLoopFrame(time) {
     }
   }
   Fade.update(G.dt);
-  if (UI.Modal.active) UI.updateButtons(UI.Modal.active._buttonList, G.dt);
-  if (typeof FarmSystem !== 'undefined' && FarmSystem.tick) FarmSystem.tick(G.dt);
-  if (typeof WorldEvents !== 'undefined' && WorldEvents.tick) WorldEvents.tick(G.dt);
-  if (G.currentScene) _updateSceneWithErrorBoundary(G.dt, G.currentScene, G.state.scene);
+  // Update lazy load error fallback if present
+  if (G._lazyLoadFallback && G._lazyLoadFallback.update) {
+    G._lazyLoadFallback.update(G.dt);
+  }
+  // Handle input for lazy load fallback (full-screen overlay captures all clicks)
+  if (G._lazyLoadFallback && G._lazyLoadFallback.contains && G._lazyLoadFallback.click) {
+    const tap = Input.getTap && Input.getTap();
+    if (tap && G._lazyLoadFallback.contains(tap.x, tap.y)) {
+      G._lazyLoadFallback.click(tap.x, tap.y);
+      // Fallback handled the click, skip scene update
+    } else if (tap) {
+      // Put the tap back if fallback didn't handle it
+      // (Input.getTap consumes the tap, so we need to re-queue it)
+      // Actually, Input.getTap shifts the click, so we can't easily put it back.
+      // Instead, we'll use Input.peekTap to check without consuming
+    }
+  }
+  // Better approach: use peekTap to check without consuming
+  if (G._lazyLoadFallback && G._lazyLoadFallback.contains && G._lazyLoadFallback.click) {
+    const tap = Input.peekTap && Input.peekTap();
+    if (tap && G._lazyLoadFallback.contains(tap.x, tap.y)) {
+      // Consume the tap and handle it
+      Input.getTap && Input.getTap();
+      G._lazyLoadFallback.click(tap.x, tap.y);
+      // Fallback handled the click, skip scene update
+    } else {
+      // No fallback click, proceed with normal scene update
+      if (UI.Modal.active) UI.updateButtons(UI.Modal.active._buttonList, G.dt);
+      if (typeof FarmSystem !== 'undefined' && FarmSystem.tick) FarmSystem.tick(G.dt);
+      if (typeof WorldEvents !== 'undefined' && WorldEvents.tick) WorldEvents.tick(G.dt);
+      if (G.currentScene) _updateSceneWithErrorBoundary(G.dt, G.currentScene, G.state.scene);
+    }
+  } else {
+    // No fallback active, proceed with normal scene update
+    if (UI.Modal.active) UI.updateButtons(UI.Modal.active._buttonList, G.dt);
+    if (typeof FarmSystem !== 'undefined' && FarmSystem.tick) FarmSystem.tick(G.dt);
+    if (typeof WorldEvents !== 'undefined' && WorldEvents.tick) WorldEvents.tick(G.dt);
+    if (G.currentScene) _updateSceneWithErrorBoundary(G.dt, G.currentScene, G.state.scene);
+  }
 
   // Measure update phase time
   const updateEnd = performance.now();
@@ -616,6 +651,10 @@ function gLoopFrame(time) {
     R.textCenter(G.ctx, timeStr, G.W - 72, 16, '#0a0a1a', R.fonts.sm);
   }
   Fade.render(G.ctx);
+  // Render lazy load error fallback if present (full-screen overlay)
+  if (G._lazyLoadFallback && G._lazyLoadFallback.render) {
+    G._lazyLoadFallback.render(G.ctx);
+  }
   Notify.render(G.ctx);
   if (typeof UI !== 'undefined' && UI.Feedback && UI.Feedback.renderToasts) UI.Feedback.renderToasts(G.ctx);
   // QuickSaveFAB rendered before HUD so it stays on top of FX/fade/notifications
@@ -869,22 +908,81 @@ function gScene(name, fade, enterOptions) {
   if (LAZY_SCENE_NAMES.has(name)) {
     // Lazy scene not yet loaded - load it first
     return (async function() {
-      try {
-        await window.ensureSceneLoaded(name);
+      const result = await window.ensureSceneLoaded(name);
+      if (result.success) {
         // Scene is now registered, proceed with normal transition
         _doSceneTransition(name, fade, enterOptions);
-      } catch (err) {
-        // ensureSceneLoaded already shows error toast and falls back
-        // Just ensure we don't leave a broken state
-        if (!G.currentScene && G.scenes.ashram) {
-          _doSceneTransition('ashram', fade, enterOptions);
-        }
+      } else {
+        // Lazy load failed - show ErrorFallback UI with retry/go home/refresh options
+        _showLazyLoadErrorFallback(result, fade, enterOptions);
       }
     })();
   }
   
   // Critical scene - proceed immediately
   _doSceneTransition(name, fade, enterOptions);
+}
+
+function _showLazyLoadErrorFallback(errorResult, fade, enterOptions) {
+  const sceneName = errorResult.sceneName || 'unknown';
+  const errorMessage = errorResult.errorMessage || 'Unknown error';
+  const errorStack = errorResult.errorStack || '';
+  
+  // Create a synthetic error object for ErrorFallback
+  const syntheticError = new Error(errorMessage);
+  syntheticError.stack = errorStack;
+  
+  // Log structured error for ErrorReporter (Plan 03)
+  const timestamp = new Date().toISOString();
+  const errorData = {
+    timestamp: timestamp,
+    sceneName: sceneName,
+    error: errorMessage,
+    stack: errorStack,
+    phase: 'lazy-load'
+  };
+  if (window.console && console.error) {
+    console.error('[Mythika] Lazy Load Error:', JSON.stringify(errorData, null, 2));
+  }
+  
+  // Create ErrorFallback with three action buttons
+  if (typeof UI !== 'undefined' && UI.ErrorFallback) {
+    const fallback = UI.ErrorFallback({
+      error: syntheticError,
+      sceneName: sceneName,
+      onRetry: function() {
+        // Clear the fallback before retrying
+        G._lazyLoadFallback = null;
+        // Retry loading the same scene
+        if (typeof gScene !== 'undefined') {
+          gScene(sceneName, false);
+        }
+      },
+      onGoHome: function() {
+        // Clear the fallback before navigating
+        G._lazyLoadFallback = null;
+        // Navigate to Ashram
+        if (typeof gScene !== 'undefined') {
+          gScene('ashram', false);
+        }
+      },
+      onRefresh: function() {
+        // Refresh the page
+        window.location.reload();
+      }
+    });
+    
+    // Store fallback on G so it gets rendered and updated
+    G._lazyLoadFallback = fallback;
+  } else {
+    // Fallback if ErrorFallback not available - show toast and go to ashram
+    if (typeof Notify !== 'undefined') {
+      Notify.show('Failed to load ' + sceneName + ' — returning to Ashram', 2.5, '#c83030');
+    }
+    if (!G.currentScene && G.scenes.ashram) {
+      _doSceneTransition('ashram', fade, enterOptions);
+    }
+  }
 }
 
 function _doSceneTransition(name, fade, enterOptions) {

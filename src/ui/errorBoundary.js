@@ -25,12 +25,13 @@ var ty = typography || (typeof R !== 'undefined' ? R.fonts : { displaySm: '18px 
 
 /**
  * ErrorFallback — Fallback UI component shown when ErrorBoundary catches an error.
- * Renders a double-bezel panel with error message and Retry/Go to Ashram buttons.
+ * Renders a double-bezel panel with error message and Retry/Go to Ashram/Refresh Page buttons.
  *
  * @param {object} opts
  * @param {Error} opts.error - The caught error
  * @param {function} opts.onRetry - Callback when user clicks Retry
  * @param {function} opts.onGoHome - Callback when user clicks Go to Ashram
+ * @param {function} opts.onRefresh - Callback when user clicks Refresh Page
  * @param {string} opts.sceneName - Name of the scene that errored
  * @returns {object} UI component with render, update, contains, click methods
  */
@@ -38,6 +39,7 @@ UI.ErrorFallback = function(opts) {
   const error = opts.error || new Error('Unknown error');
   const onRetry = opts.onRetry || function() {};
   const onGoHome = opts.onGoHome || function() {};
+  const onRefresh = opts.onRefresh || function() { window.location.reload(); };
   const sceneName = opts.sceneName || 'unknown';
 
   const fallback = UI.Component(0, 0, G.W, G.H, {
@@ -45,36 +47,47 @@ UI.ErrorFallback = function(opts) {
     error: error,
     onRetry: onRetry,
     onGoHome: onGoHome,
+    onRefresh: onRefresh,
     sceneName: sceneName,
     _showStack: false,
     _retryBtn: null,
-    _goHomeBtn: null
+    _goHomeBtn: null,
+    _refreshBtn: null
   });
 
   // Create buttons once at construction (no per-frame allocation)
+  // Three buttons: Retry (left), Go to Ashram (center), Refresh Page (right)
   const cx = G.W / 2;
   const cy = G.H / 2 - 20;
-  const btnW = 160;
+  const btnW = 130;  // Slightly narrower to fit three buttons
   const btnH = 44;
-  const btnGap = 16;
+  const btnGap = 12;
 
-  fallback._retryBtn = UI.MagneticBtn(cx - btnW - btnGap / 2, cy + 80, btnW, btnH, 'Retry', {
+  fallback._retryBtn = UI.MagneticBtn(cx - btnW - btnGap - btnW / 2, cy + 80, btnW, btnH, 'Retry', {
     variant: 'primary',
     onClick: function() {
       onRetry();
     }
   });
 
-  fallback._goHomeBtn = UI.MagneticBtn(cx + btnGap / 2, cy + 80, btnW, btnH, 'Go to Ashram', {
+  fallback._goHomeBtn = UI.MagneticBtn(cx - btnW / 2, cy + 80, btnW, btnH, 'Go to Ashram', {
     variant: 'secondary',
     onClick: function() {
       onGoHome();
     }
   });
 
+  fallback._refreshBtn = UI.MagneticBtn(cx + btnW / 2 + btnGap, cy + 80, btnW, btnH, 'Refresh Page', {
+    variant: 'secondary',
+    onClick: function() {
+      onRefresh();
+    }
+  });
+
   fallback._updateHook = function(dt, fb) {
     if (fb._retryBtn && fb._retryBtn.update) fb._retryBtn.update(dt);
     if (fb._goHomeBtn && fb._goHomeBtn.update) fb._goHomeBtn.update(dt);
+    if (fb._refreshBtn && fb._refreshBtn.update) fb._refreshBtn.update(dt);
     
     // Drive enter progress animation
     const reduceMotion = R.reducedMotion && R.reducedMotion();
@@ -166,6 +179,7 @@ UI.ErrorFallback = function(opts) {
     // Buttons
     if (fb._retryBtn) fb._retryBtn.render(ctx);
     if (fb._goHomeBtn) fb._goHomeBtn.render(ctx);
+    if (fb._refreshBtn) fb._refreshBtn.render(ctx);
   };
 
   // Click handling for stack toggle
@@ -195,6 +209,12 @@ UI.ErrorFallback = function(opts) {
       fallback._goHomeBtn._pressed = true;
       fallback._goHomeBtn._pressTimer = 0.12;
       if (fallback._goHomeBtn.onClick) fallback._goHomeBtn.onClick();
+      return true;
+    }
+    if (fallback._refreshBtn && fallback._refreshBtn.contains(px, py)) {
+      fallback._refreshBtn._pressed = true;
+      fallback._refreshBtn._pressTimer = 0.12;
+      if (fallback._refreshBtn.onClick) fallback._refreshBtn.onClick();
       return true;
     }
     
