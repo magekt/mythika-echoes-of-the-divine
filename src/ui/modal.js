@@ -72,7 +72,7 @@ UI.Modal.create = function(opts) {
     lines: lines,
     buttons: opts.buttons || [{ label: 'OK', primary: true }],
     onResult: opts.onResult || null,
-    buttonHeight: opts.buttonHeight || 32,
+    buttonHeight: opts.buttonHeight || 44,
     visible: true,
     _created: 0,
     _overlayProgress: 0,

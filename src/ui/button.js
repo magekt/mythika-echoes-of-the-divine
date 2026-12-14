@@ -514,6 +514,11 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
   btn._pressSpringStep._target = 1;
   btn._hoverSpringStep._target = 0;
 
+  // Hit-area padding for touch targets (≥48px minimum).
+  // Default 4px means a 40px visual button gets a 48px touch target.
+  btn._hitAreaPadding = opts.hitAreaPadding == null ? (typeof R !== 'undefined' && R.spacing ? R.spacing.xs : sp.xs) : opts.hitAreaPadding;
+  btn._hitArea = R.touchTarget(x, y, w, h, btn._hitAreaPadding);
+
   // Update hook: advances both press and icon springs
   btn._updateHook = function(dt, b) {
     // Press timer
@@ -695,6 +700,13 @@ UI.MagneticBtn = function(x, y, w, h, label, opts = {}) {
 
   // Contains with radius awareness
   UI.mixinContains(btn, 's');
+
+  // Override contains to use hit area (≥48px touch target) instead of visual bounds.
+  // Screen-space pointer coordinates are mapped into build-space via scrollY.
+  btn.contains = function(px, py) {
+    if (!btn.enabled || !btn.visible) return false;
+    return R.touchHit(btn._hitArea, px, py - (btn.scrollY || 0));
+  };
 
   btn.setTrailingIcon = function(iconName) { this._trailingIcon = iconName; };
   btn.setLeadingIcon = function(iconName) { this._leadingIcon = iconName; };
