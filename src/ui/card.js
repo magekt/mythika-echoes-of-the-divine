@@ -77,7 +77,7 @@ UI.Card = function(x, y, w, h, opts) {
 
     render: function(ctx) {
       if (!this.visible) return;
-      const r = rad.l;
+      const r = rad.m;
       const bgColor = this.highlighted ? this.highlightColor : this.color;
       R.roundRect(ctx, this.x, this.y, this.w, this.h, r, bgColor);
       
@@ -270,7 +270,7 @@ UI.SaveSlotCard = function(x, y, w, h, opts) {
         ctx.translate(-cx, -cy);
       }
 
-      const r = rad.l;
+      const r = rad.m;
       const cardH = this.expanded ? this.h + Math.floor(this._springState.value * 60) : this.h;
       
       // Card background with elevation
@@ -364,7 +364,7 @@ UI.SaveSlotCard = function(x, y, w, h, opts) {
   });
 
   // Use contains mixin for rounded-rect hit testing
-  UI.mixinContains(baseComponent, 'l');
+  UI.mixinContains(baseComponent, 'm');
 
   return baseComponent;
 };
