@@ -623,12 +623,38 @@ function clearSceneToasts() {
   } catch (e) {}
 }
 
+// Lazy scene names set for quick lookup (populated by main.js)
+var LAZY_SCENE_NAMES = window.LAZY_SCENE_NAMES || new Set();
+
 function gScene(name, fade, enterOptions) {
   // Clear stale toasts first so the redirect notice below (a transition
   // message describing the new scene) is the only toast that survives.
   clearSceneToasts();
   if (!G.scenes[name]) { if (typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Ashram.', 2, R.colors.red); name = G.scenes.ashram ? 'ashram' : 'title'; }
   
+  // Handle lazy scene loading
+  if (LAZY_SCENE_NAMES.has(name)) {
+    // Lazy scene not yet loaded - load it first
+    return (async function() {
+      try {
+        await window.ensureSceneLoaded(name);
+        // Scene is now registered, proceed with normal transition
+        _doSceneTransition(name, fade, enterOptions);
+      } catch (err) {
+        // ensureSceneLoaded already shows error toast and falls back
+        // Just ensure we don't leave a broken state
+        if (!G.currentScene && G.scenes.ashram) {
+          _doSceneTransition('ashram', fade, enterOptions);
+        }
+      }
+    })();
+  }
+  
+  // Critical scene - proceed immediately
+  _doSceneTransition(name, fade, enterOptions);
+}
+
+function _doSceneTransition(name, fade, enterOptions) {
   // QuickSaveFAB visibility: hide when leaving gameplay scenes, show when entering
   const wasGameplay = G.currentScene && GAMEPLAY_SCENES.includes(G.state.scene);
   const willBeGameplay = GAMEPLAY_SCENES.includes(name);
