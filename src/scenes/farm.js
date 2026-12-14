@@ -58,7 +58,7 @@ buildButtons: function() {
         const liveHerb = livePlot && livePlot.herb ? HERB_GROWTH[livePlot.herb] : null;
         const liveReady = !!(livePlot && livePlot.harvested && liveHerb);
         R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
-        ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+        ctx.strokeStyle = R.colors.semantic.borderHairline;
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
         // Growth progress bar at bottom of card (8px height)
@@ -80,7 +80,7 @@ buildButtons: function() {
           growthBar.value = livePlot.growTimer || 0;
           growthBar.maxValue = Math.max(1, liveHerb.growTime);
           growthBar.render(ctx);
-          R.roundRect(ctx, bx + 14, by + bh - 4, bw - 28, 2, 1, 'rgba(138,138,160,0.15)');
+          R.roundRect(ctx, bx + 14, by + bh - 4, bw - 28, 2, 1, R.colors.semantic.borderHairline);
           const frac = Math.min(1, (livePlot.growTimer || 0) / Math.max(1, liveHerb.growTime));
           R.roundRect(ctx, bx + 14, by + bh - 4, (bw - 28) * frac, 2, 1, R.colors.green);
         } else {
@@ -149,7 +149,7 @@ buildButtons: function() {
         const canBuy = (G.state.gold || 0) >= this._herb.buyCost;
         this.enabled = canBuy;
         if (!canBuy) ctx.globalAlpha = 0.5;
-        R.text(ctx, this._herb.name + ' (' + this._herb.buyCost + 'g, ' + this._herb.growTime + 's)', bx + 12, by + 18, R.colors.text, R.fonts.sm);
+        R.text(ctx, this._herb.name + ' (' + this._herb.buyCost + 'g, ' + this._herb.growTime + 's)', bx + 12, by + 18, R.colors.textPrimary, R.fonts.sm);
         ctx.globalAlpha = 1;
       };
       btn.onClick = function() {
