@@ -49,7 +49,7 @@ const alchemyScene = Scene.create({
     R.roundRect(ctx, badgeX, badgeY, badgeW, badgeH, radius, color);
 
     // Draw label
-    ctx.fillStyle = R.colors.white;
+    ctx.fillStyle = R.colors.textPrimary;
     ctx.font = font;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -136,7 +136,7 @@ const alchemyScene = Scene.create({
           const bx = this.x, by = this.y, bw = this.w, bh = this.h;
           const col = this._canCraft ? R.colors.btnGold : R.colors.surface;
           R.roundRect(ctx, bx, by, bw, bh, R.radius.m, col);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
           
@@ -218,11 +218,11 @@ const alchemyScene = Scene.create({
     ctx.fillStyle = R.colors.panel;
     R.roundRect(ctx, 10, 50, G.W - 20, 28, 6, ctx.fillStyle);
     let hx = 20;
-    for (const [hid, herb] of Object.entries(HERB_GROWTH)) {
-      const count = AlchemySystem.getHerbCount(hid);
-      R.text(ctx, herb.name + ': ' + count, hx, 68, R.colors.text, R.fonts.sm);
-      hx += 90;
-    }
+      for (const [hid, herb] of Object.entries(HERB_GROWTH)) {
+        const count = AlchemySystem.getHerbCount(hid);
+        R.text(ctx, herb.name + ': ' + count, hx, 68, R.colors.textPrimary, R.fonts.sm);
+        hx += 90;
+      }
 
     const top = this.getContentTop();
     Scene.clipContent(ctx, this);
