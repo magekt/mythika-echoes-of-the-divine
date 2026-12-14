@@ -860,13 +860,13 @@ const travelMapScene = Scene.create({
     
     // Minimap background (with fallback for test env)
     if (typeof R !== 'undefined' && R.strokeRoundRect) {
-      R.strokeRoundRect(ctx, mm.x, mm.y, mm.w, mm.h, 4, R.colors.surfaceElevated, R.colors.borderSubtle);
+      R.strokeRoundRect(ctx, mm.x, mm.y, mm.w, mm.h, 4, R.colors.surfaceElevated, R.colors.borderHairline);
     } else {
       // Fallback: simple rounded rect with stroke
       const r = 4;
       ctx.fillStyle = (typeof R !== 'undefined' && R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
       R.roundRect(ctx, mm.x, mm.y, mm.w, mm.h, r, ctx.fillStyle);
-      ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.borderSubtle) ? R.colors.borderSubtle : 'rgba(232,160,48,0.12)';
+      ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.borderHairline) ? R.colors.borderHairline : 'rgba(232,160,48,0.12)';
       ctx.lineWidth = 1;
       ctx.strokeRect(mm.x + 0.5, mm.y + 0.5, mm.w - 1, mm.h - 1);
     }
@@ -882,7 +882,7 @@ const travelMapScene = Scene.create({
       const firstY = realmEntries[0].y;
       const ly = mm.y + 2 + (firstY - bounds.minY) / bounds.height * (mm.h - 4);
       if (realm !== 'manushya') {
-        ctx.strokeStyle = 'rgba(232,160,48,0.15)';
+        ctx.strokeStyle = R.colors.accentMuted;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(mm.x + 2, Math.floor(ly));
@@ -917,7 +917,7 @@ const travelMapScene = Scene.create({
     const vw = Math.max(2, (viewRight - viewLeft) / bounds.width * (mm.w - 4));
     const vh = Math.max(2, (viewBottom - viewTop) / bounds.height * (mm.h - 4));
     
-    ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    ctx.strokeStyle = R.colors.gold;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(Math.floor(vx), Math.floor(vy), Math.floor(vw), Math.floor(vh));
   },
@@ -1277,7 +1277,7 @@ const travelMapScene = Scene.create({
       const btnH = 36;
 
       R.roundRect(ctx, btnX, btnY, btnW, btnH, R.radius.m, R.colors.goldDark);
-      ctx.fillStyle = R.colors.white;
+      ctx.fillStyle = R.colors.textPrimary;
       ctx.font = R.fonts.sm;
       ctx.textAlign = 'center';
       ctx.fillText(evt.resolveLabel || 'Resolve', btnX + btnW / 2, btnY + 22);
@@ -1491,13 +1491,13 @@ const travelMapScene = Scene.create({
     // Double-bezel panel (with fallback for test environments)
     if (R.doubleBezel) {
       R.doubleBezel(ctx, panelX, panelY, panelW, panelH, {
-        fill: (R.colors && R.colors.surface) ? R.colors.surface : '#1a1a30',
+        fill: (R.colors && R.colors.semantic && R.colors.semantic.surface) ? R.colors.semantic.surface : '#1a1a30',
         border: (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030'
       });
     } else {
       // Fallback: simple rounded rect with border
       const panelR = R.radius ? R.radius.l : 10;
-      const panelFill = (R.colors && R.colors.surface) ? R.colors.surface : '#1a1a30';
+      const panelFill = (R.colors && R.colors.semantic && R.colors.semantic.surface) ? R.colors.semantic.surface : '#1a1a30';
       const panelBorder = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
       R.roundRect(ctx, panelX, panelY, panelW, panelH, panelR, panelFill);
       ctx.strokeStyle = panelBorder;
@@ -1526,7 +1526,7 @@ const travelMapScene = Scene.create({
     const barW = panelW - 32;
     const barH = 16;
     const radius = 4;
-    const bgColor = (R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+    const bgColor = (R.colors && R.colors.semantic && R.colors.semantic.surfaceElevated) ? R.colors.semantic.surfaceElevated : '#222240';
     const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
     
     R.roundRect(ctx, barX, barY, barW, barH, radius, bgColor);
