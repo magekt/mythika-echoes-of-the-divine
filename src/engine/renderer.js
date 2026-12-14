@@ -280,7 +280,9 @@ R.doubleBezel = function(ctx, x, y, w, h, opts) {
 };
 
 // Smoothstep approximation of cubic-bezier(0.32,0.72,0,1) — pure, clamps to [0,1].
+// Reduced motion: returns 1 instantly for any t > 0.
 R.easePremium = function(t) {
+  if (R.reducedMotion && R.reducedMotion()) return 1;
   if (typeof t !== 'number' || Number.isNaN(t)) t = 0;
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
@@ -302,11 +304,18 @@ R.easePremiumInv = function(p) {
 };
 
 // Critically-damped spring factory — pure, no state.
+// Reduced motion: returns a function that instantly returns {value: target, velocity: 0}.
 R.spring = function(config) {
   config = config || {};
   var stiffness = config.stiffness !== undefined ? config.stiffness : 170;
   var damping = config.damping !== undefined ? config.damping : 26;
   var target = config.target !== undefined ? config.target : 1;
+  var reduced = !!(config._reduced || (R.reducedMotion && R.reducedMotion()));
+  if (reduced) {
+    return function(current, velocity, dt) {
+      return { value: target, velocity: 0 };
+    };
+  }
   return function(current, velocity, dt) {
     var force = stiffness * (target - current) - damping * velocity;
     velocity += force * dt;
@@ -316,12 +325,22 @@ R.spring = function(config) {
 };
 
 // Step alias for cleaner caller code: springState = R.spring.step(springState, dt)
-// Expects springState to have { value, velocity, _springFn } where _springFn is from R.spring(config).
+// Expects springState to have { value, velocity, _springFn, _reduced } where _springFn is from R.spring(config).
 // Mutates and returns the same state object for chaining.
+// Reduced motion: if _reduced flag is set, instantly snap to target.
 R.spring.step = function(springState, dt) {
   if (!springState || typeof springState !== 'object') return { value: 0, velocity: 0 };
   var fn = springState._springFn;
   if (typeof fn !== 'function') return { value: springState.value || 0, velocity: springState.velocity || 0 };
+  // Reduced motion instant path: if _reduced flag is set on springState, snap to target
+  if (springState._reduced) {
+    // The spring function created under reduced motion already returns target, but we also
+    // snap velocity to 0 for safety.
+    var r = fn(springState.value, springState.velocity, dt);
+    springState.value = r.value;
+    springState.velocity = 0;
+    return springState;
+  }
   var r = fn(springState.value, springState.velocity, dt);
   springState.value = r.value;
   springState.velocity = r.velocity;
