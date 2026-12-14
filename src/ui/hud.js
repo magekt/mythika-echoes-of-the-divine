@@ -1,0 +1,116 @@
+/**
+ * Unified HUD Component — Single source of truth for HUD rendering across all scenes.
+ * 
+ * Per D-01: HUD height is 48px base (R.spacing.xxl) scaling via R.responsiveScale().
+ * Position: top, full width, consistent padding (R.spacing.m = 16px).
+ * 
+ * Exports: UI.HUD factory returning { render(ctx, data) }
+ * 
+ * Data parameter shape:
+ * {
+ *   gold: number,
+ *   prana: number,
+ *   party: Array<{level: number}>,
+ *   cultivationProgress: {current: number, needed: number}
+ * }
+ */
+
+const UI = (typeof globalThis !== 'undefined' && globalThis.UI) || {};
+
+UI.HUD = (function() {
+  // Default data for null-safe rendering
+  const DEFAULT_DATA = {
+    gold: 0,
+    prana: 0,
+    party: [],
+    cultivationProgress: { current: 0, needed: 1 }
+  };
+
+  function render(ctx, data) {
+    if (!ctx) return;
+
+    // Merge with defaults for null safety
+    const d = Object.assign({}, DEFAULT_DATA, data || {});
+
+    // Calculate responsive HUD height
+    const hudHeight = R.responsiveScale(R.spacing.xxl); // 48px base
+    const padding = R.responsiveScale(R.spacing.m); // 16px base
+    const elementGap = R.responsiveScale(R.spacing.s); // 8px base
+
+    // HUD dimensions
+    const x = 0;
+    const y = 0;
+    const w = G.W || 400;
+    const h = hudHeight;
+
+    // Background with subtle border
+    R.roundRect(ctx, x, y, w, h, R.radius.s, R.colors.surface);
+    R.strokeRoundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, R.radius.s, R.colors.borderHairline, 1);
+
+    // Layout calculations
+    const leftX = padding;
+    const rightX = w - padding;
+    const centerX = Math.floor(w / 2);
+    const baselineY = Math.floor(y + h / 2 + 5); // Optical center for R.fonts.lg (16px)
+
+    // Font and color setup
+    const font = R.fonts.lg; // 16px
+    const goldColor = R.colors.gold;
+    const pranaColor = R.colors.blue;
+    const textColor = R.colors.textPrimary;
+
+    // Calculate average party level
+    let avgLevel = 1;
+    if (d.party && d.party.length > 0) {
+      const total = d.party.reduce((sum, member) => sum + (member.level || 1), 0);
+      avgLevel = Math.floor(total / d.party.length);
+    }
+
+    // Cultivation progress
+    const cultCurrent = d.cultivationProgress?.current || 0;
+    const cultNeeded = d.cultivationProgress?.needed || 1;
+    const cultText = cultCurrent + '/' + cultNeeded;
+
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+
+    // LEFT: Gold (💰 + amount + 'g')
+    const goldText = '💰 ' + (d.gold || 0) + 'g';
+    const goldWidth = ctx.measureText(goldText).width;
+    ctx.fillStyle = goldColor;
+    ctx.fillText(goldText, leftX, baselineY);
+
+    // CENTER: Prana (🔮 + amount)
+    const pranaText = '🔮 ' + (d.prana || 0);
+    const pranaWidth = ctx.measureText(pranaText).width;
+    ctx.fillStyle = pranaColor;
+    ctx.fillText(pranaText, centerX - Math.floor(pranaWidth / 2), baselineY);
+
+    // RIGHT: Level/XP (⚔️ Lv + avg party level)
+    const levelText = '⚔️ Lv' + avgLevel;
+    const levelWidth = ctx.measureText(levelText).width;
+
+    // RIGHT-MOST: Cultivation progress (🌀 + current/needed)
+    const cultWidth = ctx.measureText(cultText).width;
+
+    // Position right elements with gap between them
+    const rightStartX = rightX - cultWidth;
+    const levelX = rightStartX - elementGap - levelWidth;
+
+    ctx.fillStyle = textColor;
+    ctx.fillText(cultText, rightStartX, baselineY);
+    ctx.fillText(levelText, levelX, baselineY);
+
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  return { render };
+})();
+
+// Export for both browser (globalThis) and Node (module.exports)
+if (typeof globalThis !== 'undefined') {
+  globalThis.UI = UI;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = UI;
+}
