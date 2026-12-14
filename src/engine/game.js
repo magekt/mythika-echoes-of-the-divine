@@ -462,6 +462,11 @@ function gInit() {  G.canvas = document.getElementById('game-canvas');
   // Adaptive Reduce Motion windows (O4) run for everyone, silently.
   G._perfT = G.lastTime;
   G._perfN = 0;
+  // Show loading overlay with minimum 500ms display duration (LOAD-01)
+  // G._bootStart is set in main.js bootGame() before scene enter
+  if (typeof LoadingOverlay !== 'undefined') {
+    LoadingOverlay.show();
+  }
   // Input-chain self-test (?probe&selftest): drives a synthetic tap through
   // the real pipeline onto a Forge button and logs every stage, so input
   // regressions are diagnosable from the harness alone.
@@ -696,18 +701,28 @@ function gLoopFrame(time) {
   if (GAMEPLAY_SCENES.includes(G.state.scene) && typeof R !== 'undefined' && R.renderAutoSaveIndicator) {
     R.renderAutoSaveIndicator(G.ctx);
   }
-  // First frame is on screen AND input is ready: dissolve the CSS boot splash
-    // (150ms), then drop the class entirely. Enforce a minimum display time so
-    // the loading overlay is perceptible on fast/cached loads (LOAD-01).
+  // First frame is on screen AND input is ready: dismiss the loading overlay
+    // with a minimum 500ms display duration (LOAD-01).
     if (G.frameCount === 1 && Input._ready) {
+      const minBootMs = 500;
+      const bootStart = G._bootStart || 0;
+      const elapsed = bootStart ? performance.now() - bootStart : 0;
+      const delay = Math.max(0, minBootMs - elapsed);
+      
+      // Also remove the legacy CSS loading class as a fallback
       const el = document.getElementById('game-container');
       if (el && el.classList.contains('loading')) {
         el.classList.add('out');
-        var minBootMs = 500;
-        var bootStart = G._bootStart || 0;
-        var elapsed = bootStart ? performance.now() - bootStart : 0;
-        var delay = Math.max(0, minBootMs - elapsed);
         setTimeout(function() { el.classList.remove('loading', 'out'); }, delay);
+      }
+      
+      // Hide the new LoadingOverlay component
+      if (typeof LoadingOverlay !== 'undefined') {
+        if (delay > 0) {
+          setTimeout(function() { LoadingOverlay.hide(); }, delay);
+        } else {
+          LoadingOverlay.hide();
+        }
       }
     }
 
