@@ -169,8 +169,8 @@ export function auditSW() {
 
   // Check fetch handler strategy
   if (sw.includes('index.html') && sw.includes('fetch')) {
-    // Check network-first for index.html
-    if (sw.match(/index\.html.*fetch|fetch.*index\.html/) && sw.includes('caches.open')) {
+    // Check network-first for index.html - look for the specific pattern
+    if (sw.match(/url\.endsWith\(['"]\/index\.html['"]\)/) && sw.includes('fetch(e.request)') && sw.includes('.catch')) {
       results.passed.push('✓ fetch uses network-first for index.html');
     } else {
       results.warnings.push('⚠ fetch strategy for index.html unclear');
