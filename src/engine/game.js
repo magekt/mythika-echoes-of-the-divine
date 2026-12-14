@@ -276,6 +276,79 @@ const G = {
   ui: {}
 };
 
+// R.perf — Frame budget monitoring & auto quality scaling
+// Target: 33ms/frame (30fps), warn at 25ms, auto-reduce at 20fps/15fps
+R.perf = {
+  frameMs: 0,
+  updateMs: 0,
+  renderMs: 0,
+  fps: 60,
+  gcPause: 0,
+  qualityLevel: 0, // 0=full, 1=reduced particles, 2=minimal effects
+  _marks: {},
+  _frameTimes: [],
+  _warnThreshold: 25,
+  _targetFrameMs: 33,
+  _autoScaleEnabled: true,
+  _lastAutoScaleCheck: 0,
+  _consecutiveLow: 0,
+
+  mark: function(name) {
+    this._marks[name] = performance.now();
+  },
+
+  measure: function(name) {
+    const start = this._marks[name];
+    if (start === undefined) return 0;
+    return performance.now() - start;
+  },
+
+  getReport: function() {
+    const warnings = [];
+    if (this.frameMs > this._warnThreshold) warnings.push('Frame budget exceeded: ' + this.frameMs.toFixed(1) + 'ms > ' + this._warnThreshold + 'ms');
+    if (this.qualityLevel > 0) warnings.push('Quality reduced to level ' + this.qualityLevel);
+    return {
+      fps: Math.round(this.fps),
+      frameMs: Math.round(this.frameMs * 10) / 10,
+      updateMs: Math.round(this.updateMs * 10) / 10,
+      renderMs: Math.round(this.renderMs * 10) / 10,
+      qualityLevel: this.qualityLevel,
+      warnings: warnings
+    };
+  },
+
+  // Auto quality scaling: level 1 at 20fps, level 2 at 15fps
+  // Hysteresis: require 2 consecutive 5s windows below threshold
+  _checkAutoScale: function(currentFps, time) {
+    if (!this._autoScaleEnabled) return;
+    if (time - this._lastAutoScaleCheck < 5000) return;
+    this._lastAutoScaleCheck = time;
+
+    let targetLevel = this.qualityLevel;
+    if (currentFps <= 15) targetLevel = 2;
+    else if (currentFps <= 20) targetLevel = 1;
+    else targetLevel = 0;
+
+    if (targetLevel > this.qualityLevel) {
+      this._consecutiveLow++;
+      if (this._consecutiveLow >= 2) {
+        this.qualityLevel = targetLevel;
+        if (typeof Notify !== 'undefined' && Notify.show) {
+          Notify.show('Quality reduced to maintain performance', 2.5, R.colors.orange);
+        }
+      }
+    } else if (targetLevel < this.qualityLevel) {
+      // Only increase quality if sustained good performance
+      this._consecutiveLow = 0;
+      if (currentFps >= 30 && this.qualityLevel > 0) {
+        this.qualityLevel = Math.max(0, this.qualityLevel - 1);
+      }
+    } else {
+      this._consecutiveLow = 0;
+    }
+  }
+};
+
 // QuickSaveFAB instance - created after UI is loaded
 G.quickSaveFAB = null;
 function initQuickSaveFAB() {
@@ -477,6 +550,9 @@ function gLoop(time) {
 }
 
 function gLoopFrame(time) {
+  // Frame timing: measure total frame time
+  const frameStart = performance.now();
+
   G.dt = Math.min((time - G.lastTime) / 1000, 0.05);
   G.lastTime = time;
   G.frameCount++;
@@ -500,6 +576,11 @@ function gLoopFrame(time) {
   if (typeof FarmSystem !== 'undefined' && FarmSystem.tick) FarmSystem.tick(G.dt);
   if (typeof WorldEvents !== 'undefined' && WorldEvents.tick) WorldEvents.tick(G.dt);
   if (G.currentScene && G.currentScene.update) G.currentScene.update(G.dt);
+
+  // Measure update phase time
+  const updateEnd = performance.now();
+  R.perf.updateMs = updateEnd - frameStart;
+
   G.ctx.clearRect(0, 0, G.W, G.H);
   G.ctx.save();
   G.ctx.translate(R.shakeX, R.shakeY);
@@ -550,32 +631,52 @@ function gLoopFrame(time) {
         setTimeout(function() { el.classList.remove('loading', 'out'); }, delay);
       }
     }
+
+  // Measure render phase time
+  const renderEnd = performance.now();
+  R.perf.renderMs = renderEnd - updateEnd;
+
+  // Total frame time
+  const frameEnd = performance.now();
+  R.perf.frameMs = frameEnd - frameStart;
+
+  // Rolling FPS average over 60 frames
+  R.perf._frameTimes.push(R.perf.frameMs);
+  if (R.perf._frameTimes.length > 60) R.perf._frameTimes.shift();
+  const avgFrameMs = R.perf._frameTimes.reduce((a, b) => a + b, 0) / R.perf._frameTimes.length;
+  R.perf.fps = 1000 / avgFrameMs;
+
   if (G._probe && time - G._fpsT >= 5000) {
     console.log('[Mythika] fps=' + Math.round((G.frameCount - G._fpsN) * 1000 / (time - G._fpsT)));
+    // Also log R.perf report for ?probe diagnostics
+    console.log('[Mythika] perf=' + JSON.stringify(R.perf.getReport()));
     G._fpsT = time;
     G._fpsN = G.frameCount;
   }
-  // Adaptive Reduce Motion (O4): two consecutive sub-30fps windows on a
-  // device whose player never picked a motion setting flips the toggle once
-  // and says so. A manual choice always wins.
-  if (time - G._perfT >= 5000) {
-    const fps = Math.round((G.frameCount - G._perfN) * 1000 / (time - G._perfT));
-    G._perfT = time;
-    G._perfN = G.frameCount;
-    if (!G.state.rmAutoDone && !G.state.rmUserSet && !R.reducedMotion() && G.frameCount > 60) {
-      if (fps < 30) {
-        G._lowStreak = (G._lowStreak || 0) + 1;
-        if (G._lowStreak >= 2) {
-          G.state.reduceMotion = true;
-          G.state.rmAutoDone = true;
-          Notify.show('Performance mode on — animations reduced', 3, R.colors.blueLight);
-        }
-      } else {
-        G._lowStreak = 0;
+
+// Adaptive Reduce Motion (O4): two consecutive sub-30fps windows on a
+// device whose player never picked a motion setting flips the toggle once
+// and says so. A manual choice always wins.
+if (time - G._perfT >= 5000) {
+  const fps = Math.round((G.frameCount - G._perfN) * 1000 / (time - G._perfT));
+  G._perfT = time;
+  G._perfN = G.frameCount;
+  if (!G.state.rmAutoDone && !G.state.rmUserSet && !R.reducedMotion() && G.frameCount > 60) {
+    if (fps < 30) {
+      G._lowStreak = (G._lowStreak || 0) + 1;
+      if (G._lowStreak >= 2) {
+        G.state.reduceMotion = true;
+        G.state.rmAutoDone = true;
+        Notify.show('Performance mode on — animations reduced', 3, R.colors.blueLight);
       }
+    } else {
+      G._lowStreak = 0;
     }
   }
-  // (Scheduling lives in gLoop's watchdog — do not re-schedule here.)
+  // Auto quality scaling check
+  R.perf._checkAutoScale(fps, time);
+}
+// (Scheduling lives in gLoop's watchdog — do not re-schedule here.)
 }
 
 function drawBackground() {
