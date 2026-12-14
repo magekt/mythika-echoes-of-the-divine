@@ -5,27 +5,11 @@ const SaveSystem = {
   _cloudSynced: false
 };
 
-SaveSystem.save = function() {
-  try {
-    if (typeof ZoneRewardSystem !== 'undefined' && ZoneRewardSystem.normalize) {
-      ZoneRewardSystem.normalize();
-    }
-    this.backupSave();
-    const snap = JSON.parse(JSON.stringify(G.state));
-    // Diagnostics buffers are session-local; never persist them.
-    if (snap && snap.diagnostics) delete snap.diagnostics;
-    const compacted = this.compactSave(snap);
-    const data = {
-      state: snap,
-      version: 1,
-      timestamp: Date.now()
-    };
-    localStorage.setItem(this.SAVE_KEY, JSON.stringify(data));
-    return true;
-  } catch (e) {
-    console.warn('Save failed:', e);
-    return false;
-  }
+SaveSystem.save = function(slot) {
+  // If no slot specified, use lastSaveSlot or default to 0
+  const saveSlot = slot ?? G.state.lastSaveSlot ?? 0;
+  G.state.lastSaveSlot = saveSlot;
+  return this.saveToSlot(saveSlot);
 };
 
 SaveSystem.backupSave = function() {
@@ -291,41 +275,10 @@ SaveSystem.validateSave = function(state) {
     return { valid: true };
   };
 
-SaveSystem.load = function() {
-  try {
-    const raw = localStorage.getItem(this.SAVE_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (data.version !== 1) return false;
-    const now = Date.now();
-    const elapsed = data.timestamp ? Math.max(0, Math.min((now - data.timestamp) / 1000, 28800)) : 0;
-    if (!this.hydrate(data.state)) return false;
-    // Restore the user's text-size preference with the loaded save.
-    if (typeof R !== 'undefined' && R.applyFontScale) R.applyFontScale(G.state.uiFontScale || 1);
-    const farmResult = typeof FarmSystem !== 'undefined' && FarmSystem.tick
-      ? FarmSystem.tick(elapsed, { notify: false, save: false })
-      : { changed: false, harvested: 0, ready: 0 };
-    const worldEventsChanged = typeof WorldEvents !== 'undefined' && WorldEvents.tick
-      ? WorldEvents.tick(elapsed)
-      : false;
-    if (elapsed > 60) {
-      const cultPerSec = getCultivationPerSecond(G.state.ashramLevel || 1);
-      const pranaPerSec = getPranaPerSecond(G.state.ashramLevel || 1);
-      const cultGain = Math.floor(elapsed * cultPerSec);
-      const pranaGain = Math.floor(elapsed * pranaPerSec);
-      G.state.cultivationBase = (G.state.cultivationBase || 0) + cultGain;
-      G.state.prana = (G.state.prana || 0) + pranaGain;
-      let awayMsg = 'While you were away: +' + cultGain + ' cultivation, +' + pranaGain + ' prana';
-      if (farmResult.harvested > 0) awayMsg += ', harvested ' + farmResult.harvested + ' herb' + (farmResult.harvested > 1 ? 's' : '');
-      if (farmResult.ready > 0) awayMsg += ', ' + farmResult.ready + ' plot' + (farmResult.ready > 1 ? 's' : '') + ' ready to replant';
-      Notify.show(awayMsg, 5, R.colors.gold);
-    }
-    if (farmResult.changed || worldEventsChanged) this.save();
-    return true;
-  } catch (e) {
-    console.warn('Load failed:', e);
-    return false;
-  }
+SaveSystem.load = function(slot) {
+  const loadSlot = slot ?? G.state.lastSaveSlot ?? 0;
+  G.state.lastSaveSlot = loadSlot;
+  return this.loadFromSlot(loadSlot);
 };
 
 // Download the current save as a JSON file (manual backup).
@@ -419,6 +372,115 @@ SaveSystem.getSaveInfo = function() {
     };
   } catch (e) {
     return null;
+  }
+};
+
+SaveSystem.listSaves = function() {
+  const saves = [];
+  for (let slot = 0; slot < 10; slot++) {
+    const key = slot === 0 ? this.SAVE_KEY : this.SAVE_KEY + '_' + slot;
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        if (data && data.state) {
+          saves.push({
+            slot: slot,
+            version: data.version || 1,
+            timestamp: data.timestamp || 0,
+            state: data.state
+          });
+        }
+      } catch (e) {
+        // Skip corrupted saves
+      }
+    }
+  }
+  return saves;
+};
+
+SaveSystem.saveToSlot = function(slot) {
+  const key = slot === 0 ? this.SAVE_KEY : this.SAVE_KEY + '_' + slot;
+  try {
+    if (typeof ZoneRewardSystem !== 'undefined' && ZoneRewardSystem.normalize) {
+      ZoneRewardSystem.normalize();
+    }
+    this.backupSave(key);
+    const snap = JSON.parse(JSON.stringify(G.state));
+    if (snap && snap.diagnostics) delete snap.diagnostics;
+    const compacted = this.compactSave(snap);
+    const data = {
+      state: snap,
+      version: 1,
+      timestamp: Date.now()
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    console.warn('Save to slot failed:', e);
+    return false;
+  }
+};
+
+SaveSystem.backupSave = function(key) {
+  key = key || this.SAVE_KEY;
+  try {
+    const existing = localStorage.getItem(key);
+    if (existing) {
+      localStorage.setItem(key + '.bak', existing);
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn('Save backup failed:', e);
+    return false;
+  }
+};
+
+SaveSystem.delete = function(slot) {
+  const key = slot !== undefined && slot !== 0 ? this.SAVE_KEY + '_' + slot : this.SAVE_KEY;
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+SaveSystem.loadFromSlot = function(slot) {
+  const key = slot !== undefined && slot !== 0 ? this.SAVE_KEY + '_' + slot : this.SAVE_KEY;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.version !== 1) return false;
+    const now = Date.now();
+    const elapsed = data.timestamp ? Math.max(0, Math.min((now - data.timestamp) / 1000, 28800)) : 0;
+    if (!this.hydrate(data.state)) return false;
+    if (typeof R !== 'undefined' && R.applyFontScale) R.applyFontScale(G.state.uiFontScale || 1);
+    const farmResult = typeof FarmSystem !== 'undefined' && FarmSystem.tick
+      ? FarmSystem.tick(elapsed, { notify: false, save: false })
+      : { changed: false, harvested: 0, ready: 0 };
+    const worldEventsChanged = typeof WorldEvents !== 'undefined' && WorldEvents.tick
+      ? WorldEvents.tick(elapsed)
+      : false;
+    if (elapsed > 60) {
+      const cultPerSec = getCultivationPerSecond(G.state.ashramLevel || 1);
+      const pranaPerSec = getPranaPerSecond(G.state.ashramLevel || 1);
+      const cultGain = Math.floor(elapsed * cultPerSec);
+      const pranaGain = Math.floor(elapsed * pranaPerSec);
+      G.state.cultivationBase = (G.state.cultivationBase || 0) + cultGain;
+      G.state.prana = (G.state.prana || 0) + pranaGain;
+      let awayMsg = 'While you were away: +' + cultGain + ' cultivation, +' + pranaGain + ' prana';
+      if (farmResult.harvested > 0) awayMsg += ', harvested ' + farmResult.harvested + ' herb' + (farmResult.harvested > 1 ? 's' : '');
+      if (farmResult.ready > 0) awayMsg += ', ' + farmResult.ready + ' plot' + (farmResult.ready > 1 ? 's' : '') + ' ready to replant';
+      Notify.show(awayMsg, 5, R.colors.gold);
+    }
+    if (farmResult.changed || worldEventsChanged) this.save();
+    return true;
+  } catch (e) {
+    console.warn('Load from slot failed:', e);
+    return false;
   }
 };
 

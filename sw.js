@@ -105,6 +105,7 @@ const ASSETS = [
   'src/scenes/bazaar.js',
   'src/scenes/farm.js',
   'src/scenes/fishing.js',
+  'src/scenes/saveLoad.js',
   'src/scenes/settings.js',
   'src/scenes/questLog.js',
   'src/scenes/equipment.js',
