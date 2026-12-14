@@ -179,12 +179,12 @@ SaveSystem.migrate = function() {
   const migrationSteps = [
     {
       fromVersion: 0,
-      toVersion: 1,
-      message: 'Migrating v0→v1...',
-      action: 'migrate_v0_to_v1',
+      toVersion: targetVersion, // Run for any legacy version < targetVersion (idempotent heal)
+      message: 'Migrating legacy save...',
+      action: 'migrate_heal_legacy',
       details: 'healed missing fields and types',
       run: function() {
-        // v0 → v1: heal saves created before saveVersion tracking (always runs, idempotent)
+        // Heal saves created before current version (always runs, idempotent)
         // Heal saves created before the object-based gear model:
         // - inventory entries must be real objects with a name
         // - gear slots must be objects or null (legacy strings are dropped)
@@ -228,8 +228,18 @@ SaveSystem.migrate = function() {
         }
         if (typeof WorldState !== 'undefined' && WorldState.normalize) {
           G.state.world = WorldState.normalize(G.state.world);
-        } else {
+        } else if (!G.state.world || typeof G.state.world !== 'object' || Array.isArray(G.state.world)) {
+          // Only create default world if missing or corrupt; preserve existing world data
           G.state.world = G.createDefaultState().world;
+        }
+        // Ensure world sub-objects exist
+        if (G.state.world) {
+          G.state.world.regions = G.state.world.regions || {};
+          G.state.world.landmarks = G.state.world.landmarks || { discovered: {}, notified: {} };
+          G.state.world.influence = G.state.world.influence || {};
+          G.state.world.narrativeEchoes = G.state.world.narrativeEchoes || {};
+          G.state.world.events = G.state.world.events || { active: {}, resolved: {} };
+          G.state.world.transitions = G.state.world.transitions || {};
         }
         // Camera state for 3D rendering (Phase 84)
         if (!G.state.camera || typeof G.state.camera !== 'object' || Array.isArray(G.state.camera)) {
@@ -261,6 +271,26 @@ SaveSystem.migrate = function() {
         if (!G.state.stealth || typeof G.state.stealth !== 'object' || Array.isArray(G.state.stealth)) {
           G.state.stealth = {};
         }
+        // v17.1 UI/UX Polish & Responsiveness: reduced motion settings
+        if (typeof G.state.reduceMotion !== 'boolean') G.state.reduceMotion = false;
+        if (typeof G.state.rmUserSet !== 'boolean') G.state.rmUserSet = false;
+        if (typeof G.state.rmAutoDone !== 'boolean') G.state.rmAutoDone = false;
+        // v23.0 First-Time User Onboarding
+        if (!G.state.onboarding || typeof G.state.onboarding !== 'object' || Array.isArray(G.state.onboarding)) {
+          G.state.onboarding = {
+            currentStep: 'title',
+            completedSteps: [],
+            characterCreationSeen: false,
+            welcomeSeen: false,
+            ashramIntroSeen: false,
+            travelMapIntroSeen: false,
+            firstCombatTriggered: false,
+            onboardingComplete: false,
+            dismissedHints: {}
+          };
+        }
+        // Migration progress tracking
+        if (!Array.isArray(G.state._migrationLog)) G.state._migrationLog = [];
         if (typeof BondSystem !== 'undefined' && BondSystem && typeof BondSystem.normalize === 'function') {
           G.state.affinity = BondSystem.normalize(G.state.affinity);
         } else {
@@ -369,7 +399,13 @@ SaveSystem.migrate = function() {
   const stepsToRun = migrationSteps.filter(step => {
     if (step.toVersion > step.fromVersion) {
       // Version bump step: run if currentVersion < toVersion
-      return currentVersion < step.toVersion;
+      // For the heal step (fromVersion: 0), run for any version < targetVersion
+      // For other steps, run only in their specific version range
+      if (step.fromVersion === 0) {
+        return currentVersion < step.toVersion;
+      } else {
+        return currentVersion >= step.fromVersion && currentVersion < step.toVersion;
+      }
     } else {
       // Special case step (like onboarding): run conditionally
       return !G.state.onboarding;
