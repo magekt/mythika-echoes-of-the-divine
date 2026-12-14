@@ -69,6 +69,44 @@ const characterCreateScene = Scene.create({
     Scene.scrollInput(this);
     UI.updateButtons(this.data.buttons, dt);
     UI.handleButtons(this.data.buttons, -this.data.scrollY);
+
+    // Skill card hover detection and tooltip management (step 0 only)
+    if (this.data.step === 0 && !UI.Modal.active) {
+      const inputX = G.inputX || 0;
+      const inputY = (G.inputY || 0) - this.getContentTop() + this.data.scrollY;
+      let hoveredCard = null;
+      for (const b of this.data.buttons) {
+        if (b.updateHover && b.updateHover(inputX, inputY)) {
+          hoveredCard = b;
+        }
+      }
+      // Manage tooltip
+      if (hoveredCard && hoveredCard !== this.data._hoveredSkillCard) {
+        this.data._hoveredSkillCard = hoveredCard;
+        const skill = hoveredCard.skill;
+        const anchorX = hoveredCard.x + hoveredCard.w / 2;
+        const anchorY = hoveredCard.y;
+        const tooltip = UI.PreviewTooltip(anchorX, anchorY, {
+          name: skill.name,
+          icon: skill.icon,
+          description: skill.desc,
+          damage: skill.dmg > 0 ? skill.dmg : 0,
+          healing: skill.dmg < 0 ? Math.abs(skill.dmg) : 0,
+          ailment: skill.ailment,
+          ailmentName: skill.ailment,
+          cost: skill.cost,
+          mag: skill.dmg !== 0 // use mag for cost type display
+        }, { anchorW: hoveredCard.w, anchorH: hoveredCard.h });
+        this.data._skillCardTooltips = [tooltip];
+      } else if (!hoveredCard && this.data._hoveredSkillCard) {
+        this.data._hoveredSkillCard = null;
+        this.data._skillCardTooltips = [];
+      }
+      // Update tooltip
+      for (const tt of this.data._skillCardTooltips) {
+        if (tt._updateHook) tt._updateHook(dt, tt);
+      }
+    }
   },
 
   render: function(ctx) {
@@ -123,6 +161,13 @@ const characterCreateScene = Scene.create({
 
     for (const b of this.data.buttons) b.render(ctx);
 
+    // Render skill card tooltips (step 0 only)
+    if (this.data.step === 0) {
+      for (const tt of this.data._skillCardTooltips) {
+        if (tt._renderHook) tt._renderHook(ctx, tt);
+      }
+    }
+
     ctx.restore();
 
     Scene.drawScrollbar(ctx, top, this.data.contentHeight, this.getContentHeight(), this.data.scrollY, 18);
@@ -132,9 +177,15 @@ const characterCreateScene = Scene.create({
   buildClassButtons: function() {
     this.data.buttons = [];
     this.data.scrollY = 0;
+    this.data._skillCardTooltips = [];
+    this.data._hoveredSkillCard = null;
     let y = 108;
     const icons = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' };
     const accents = { kshatriya: R.colors.orange, rishi: R.colors.blue, yogi: R.colors.green };
+    const tagColorMap = {
+      Tank: R.colors.info, DPS: R.colors.danger, Support: R.colors.success,
+      Control: R.colors.warning, Burst: R.colors.gold, Sustain: R.colors.info
+    };
     for (const [id, cls] of Object.entries(CLASS_DATA)) {
       const icon = icons[id] || '\u25CF';
       const accent = accents[id] || R.colors.blue;
@@ -162,6 +213,16 @@ const characterCreateScene = Scene.create({
         ctx.fillRect(bx + 4, by + 6, 4, bh - 12);
         R.text(ctx, icon + '  ' + cls.name, bx + 18, by + 20, R.colors.orange, R.fonts.md);
         R.text(ctx, cls.desc + ' \u2014 ' + cls.focus, bx + 18, by + 40, R.colors.textDim, R.fonts.sm);
+        if (cls.playstyle && cls.playstyle.length) {
+          let tx = bx + 18;
+          for (const tag of cls.playstyle) {
+            const tagColor = tagColorMap[tag] || R.colors.textDim;
+            const tagW = ctx.measureText(tag).width + R.spacing.s * 2;
+            R.roundRect(ctx, tx, by + 54, tagW, 18, R.radius.s, tagColor);
+            R.textCenter(ctx, tag, tx + tagW / 2, by + 62, R.colors.white, R.fonts.xs);
+            tx += tagW + R.spacing.xs;
+          }
+        }
         const sb = cls.startBonus;
         const bonusParts = [];
         if (sb.hp) bonusParts.push('HP+' + sb.hp);
@@ -169,13 +230,13 @@ const characterCreateScene = Scene.create({
         if (sb.mag) bonusParts.push('MAG+' + sb.mag);
         if (sb.mp) bonusParts.push('MP+' + sb.mp);
         const bonusStr = bonusParts.join(' ');
-        R.text(ctx, bonusStr, bx + 18, by + 60, R.colors.blueLight, R.fonts.sm);
+        R.text(ctx, bonusStr, bx + 18, by + 76, R.colors.blueLight, R.fonts.sm);
         const seen = G.state.glossSeen || {};
         const shownGlosses = [];
         if (!seen.__step0GlossesShown) {
           for (const label of ['HP','STR','MAG','MP']) {
             const g = GlossSystem.gloss(label);
-            if (g) { R.text(ctx, g, bx + 18, by + 72, R.colors.textDim, R.fonts.xs); shownGlosses.push(label); }
+            if (g) { R.text(ctx, g, bx + 18, by + 88, R.colors.textDim, R.fonts.xs); shownGlosses.push(label); }
           }
           G.state.glossSeen = G.state.glossSeen || {};
           G.state.glossSeen.__step0GlossesShown = true;
@@ -193,7 +254,71 @@ const characterCreateScene = Scene.create({
       };
       this.data.buttons.push(btn);
       this.data.buttons.push(previewBtn);
-      y += 88;
+
+      // Skill cards below class button
+      const skillY = y + 88;
+      const skillCardW = 100;
+      const skillCardH = 70;
+      const skillGap = 8;
+      const skillsStartX = 20;
+      if (cls.skills && cls.skills.length) {
+        for (let si = 0; si < cls.skills.length; si++) {
+          const skill = cls.skills[si];
+          const sx = skillsStartX + si * (skillCardW + skillGap);
+          const skillCard = {
+            x: sx, y: skillY, w: skillCardW, h: skillCardH,
+            skill: skill, _hovered: false,
+            contains: function(px, py) {
+              return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+            }
+          };
+          skillCard.render = function(ctx) {
+            const isHovered = this._hovered;
+            R.roundRect(ctx, this.x, this.y, this.w, this.h, R.radius.s, R.colors.surfaceElevated);
+            ctx.strokeStyle = isHovered ? R.colors.gold : R.colors.borderHairline;
+            ctx.lineWidth = isHovered ? 2 : 1;
+            ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+            // Icon
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.skill.icon, this.x + this.w / 2, this.y + 22);
+            // Name
+            R.textCenter(ctx, this.skill.name, this.x + this.w / 2, this.y + 42, R.colors.textPrimary, R.fonts.sm);
+            // Tags row
+            let tx = this.x + R.spacing.xs;
+            const ty = this.y + 56;
+            if (this.skill.dmg !== 0) {
+              const dmgColor = this.skill.dmg > 0 ? R.colors.danger : R.colors.success;
+              const dmgLabel = this.skill.dmg > 0 ? (this.skill.dmg.toFixed(1) + 'x') : ('Heal ' + Math.abs(this.skill.dmg * 100).toFixed(0) + '%');
+              const dmgW = ctx.measureText(dmgLabel).width + R.spacing.s;
+              R.roundRect(ctx, tx, ty, dmgW, 14, R.radius.xs, dmgColor);
+              R.textCenter(ctx, dmgLabel, tx + dmgW / 2, ty + 10, R.colors.white, R.fonts.xs);
+              tx += dmgW + R.spacing.xs;
+            }
+            if (this.skill.ailment) {
+              const ailW = ctx.measureText(this.skill.ailment).width + R.spacing.s;
+              R.roundRect(ctx, tx, ty, ailW, 14, R.radius.xs, R.colors.warning);
+              R.textCenter(ctx, this.skill.ailment, tx + ailW / 2, ty + 10, R.colors.white, R.fonts.xs);
+              tx += ailW + R.spacing.xs;
+            }
+            // Cost
+            if (this.skill.cost && this.skill.cost > 0) {
+              const costText = this.skill.cost + ' MP';
+              const costW = ctx.measureText(costText).width + R.spacing.s;
+              R.roundRect(ctx, tx, ty, costW, 14, R.radius.xs, R.colors.info);
+              R.textCenter(ctx, costText, tx + costW / 2, ty + 10, R.colors.white, R.fonts.xs);
+            }
+          };
+          skillCard.updateHover = function(px, py) {
+            this._hovered = this.contains(px, py);
+            return this._hovered;
+          };
+          this.data.buttons.push(skillCard);
+        }
+      }
+
+      y += 178; // 88 (button) + 90 (skill cards)
     }
     y += 8;
     const back = UI.Button(60, y, 280, 36, '\u2190  Back to Title');
