@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [23.0.0] - 2026-12-14
+### Added
+- Phase 147: Loading Overlay Fix — 500ms minimum display, proper dismiss on fast/cached loads
+- Phase 148: Scene-by-Scene Audit — All 26 scenes verified (26 gameplay + title)
+- Phase 149: Combat System Review — Logic, damage calc, win/loss, affinity gains
+- Phase 150: Save System Audit — Hydration, migration, null-safety, prototype pollution guards
+- Phase 151: UI Component Review — Touch targets, press feedback, reduced motion
+- Phase 152: Responsive Design Check — Portrait/landscape/desktop, fluid typography
+- Phase 153: PWA/Manifest Audit — Offline capability, precache activation
+- Phase 154: Console Error Monitoring — Zero errors across all scenes/profiles
+- Phase 155: Performance Audit — Boot time, FPS ≥30, reduced-motion skip
+- Phase 156: Accessibility Audit — Touch targets ≥48px, focus states, color contrast
+- Phase 157: First-Time User Onboarding — Guided tutorial, class/hero previews, combat walkthrough
+- Phase 158: Zone Progression Clarity — Visual unlock requirements, progress indicators, realm path
+- Phase 159: Travel Map UX — Landmark/event discovery, zone info panels, pan/zoom indicators
+- Phase 160: Welcome Scene Polish — Skip option, chaptered intro, animated transitions
+- Phase 161: Combat System Exposure & Balance — First battle reachable, scripted tutorial
+- Phase 162: Ashram Upgrade Progression — Visual tree, recipe tiers, cultivation rates
+- Phase 163: FluidNav & Bottom Bar — Icon+label mode, active state, badge consolidation
+- Phase 164: Character Creation Ability Previews — Stats, skills, playstyle tags, hero signals
+- Phase 165: Bazaar Categorization — Category tabs, sort/filter, sell confirmation
+- Phase 166: Save/Load UX — Slot previews, quick save FAB, auto-save indicator, migration UI
+- Phase 167: Performance & Mobile Optimization — Boot <2s, FPS ≥30, bundle audit
+- Phase 168: Cross-Scene Visual Consistency — Unified HUD, panel radii, color tokens, typography
+- Phase 169: Error Boundaries & Graceful Degradation — Scene error boundaries, fallback UI, recovery
+- Phase 170: Final QA & Ship — Browser matrix, 26-scene boot, FPS, selftest, SW, console clean
+
+### Testing
+- Browser matrix: 3/3 profiles pass (desktop, phone, phone-land)
+- Node test suite: 763+ pass / 0 fail
+- UI invariants: all checks passed
+- FPS probe: ≥30 FPS p95
+- Service Worker: v12 precache verified (113 assets)
+- Console hygiene: 0 production errors/warnings
+
 ## [10.0.0] - 2026-10-14
 ### Added
 - UI Component Factory Foundation (Phase 50): `UI.Component` base factory + 5 mixins (`render`, `update`, `spring`, `ease`, `contains`); refactored `UI.Button`, `UI.Panel`, `UI.Modal` to compose from base + mixins
