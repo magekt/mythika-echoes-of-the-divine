@@ -235,9 +235,9 @@ const SaveLoadScene = {
   render: function(ctx) {
     // Draw background
     const grad = ctx.createLinearGradient(0, 0, 0, G.H);
-    grad.addColorStop(0, R.colors.bg);
-    grad.addColorStop(0.5, R.colors.bg2);
-    grad.addColorStop(1, R.colors.bg);
+    grad.addColorStop(0, R.colors.legacy.bg);
+    grad.addColorStop(0.5, R.colors.legacy.bg2);
+    grad.addColorStop(1, R.colors.legacy.bg);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, G.W, G.H);
 
@@ -269,7 +269,7 @@ const SaveLoadScene = {
 
   renderDeleteConfirm: function(ctx, card) {
     // Semi-transparent overlay
-    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillStyle = R.colors.semantic.overlayDark;
     ctx.fillRect(card.x, card.y, card.w, card.h);
     
     // Confirmation box
