@@ -69,14 +69,14 @@ const MapHelpers = {
     const rColors = (typeof R !== 'undefined' && R.colors) ? R.colors : {};
     switch (status) {
       case 'completed':
-        return rColors.success || '#4cd964';
+        return rColors.success || rColors.semantic?.success || '#4caf50';
       case 'active':
-        return rColors.accent || '#e8a030';
+        return rColors.accent || rColors.semantic?.accent || rColors.gold || '#e8a030';
       case 'available':
-        return rColors.primary || '#3897f0';
+        return rColors.primary || rColors.blue || rColors.info || '#3080c8';
       case 'locked':
       default:
-        return rColors.muted || '#7f8c8d';
+        return rColors.muted || rColors.textMuted || rColors.text?.textMuted || '#6a7088';
     }
   },
 
