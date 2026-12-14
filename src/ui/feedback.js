@@ -24,7 +24,7 @@ function getDesignTokens() {
     success: 'rgba(76,200,48,0.9)', info: '#3080c8', warning: 'rgba(232,160,48,0.9)'
   });
   var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { xs: 4, s: 8, m: 16, l: 24, xl: 32 });
-  var rad = radius || (typeof R !== 'undefined' ? R.radius : { s: 5, xs: 3 });
+  var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, s: 5, m: 8, l: 10 });
   var ty = typography || (typeof R !== 'undefined' ? R.fonts : { md: '14px sans-serif', lg: '16px sans-serif', sm: '12px sans-serif' });
 
 // Toast queue - module-local array
@@ -356,7 +356,7 @@ globalThis.UI.ContextualBadge = function(variant, tooltipText, options) {
       if (ty < 5) ty = b.y + b.size + 8;
 
       ctx.globalAlpha = 0.95;
-      R.roundRect(ctx, tx, ty, w, h, rad.s, 'rgba(0,0,0,0.9)');
+      R.roundRect(ctx, tx, ty, w, h, rad.l, 'rgba(0,0,0,0.9)');
       ctx.globalAlpha = 1;
 
       let ly = ty + pad + lineH / 2;
@@ -480,7 +480,7 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     t._computedY = ty;
 
     // Background
-    R.roundRect(ctx, tx, ty, w, h, rad.s, 'rgba(0,0,0,0.95)');
+    R.roundRect(ctx, tx, ty, w, h, rad.l, 'rgba(0,0,0,0.95)');
     // Gold border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
@@ -632,7 +632,7 @@ globalThis.UI.UnlockTooltip = function(anchorX, anchorY, content, options) {
     t._computedY = ty;
 
     // Background: surfaceElevated
-    R.roundRect(ctx, tx, ty, w, h, rad.m, c.surfaceElevated);
+    R.roundRect(ctx, tx, ty, w, h, rad.l, c.surfaceElevated);
     // Gold accent border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
@@ -826,7 +826,7 @@ globalThis.UI.RateBreakdownTooltip = function(anchorX, anchorY, rates, options) 
     t._computedY = ty;
 
     // Background: surfaceElevated
-    R.roundRect(ctx, tx, ty, w, h, rad.m, c.surfaceElevated);
+    R.roundRect(ctx, tx, ty, w, h, rad.l, c.surfaceElevated);
     // Gold accent border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
@@ -1076,10 +1076,10 @@ globalThis.UI.PreviewTooltip = function(anchorX, anchorY, skillData, options) {
     t._computedW = w;
     t._computedH = h;
     t._computedX = tx;
-    t._computedY = tooltipY;
+    t._computedY = ty;
 
     // Background: surfaceElevated
-    R.roundRect(ctx, tx, tooltipY, w, h, rad.m, c.surfaceElevated);
+    R.roundRect(ctx, tx, ty, w, h, rad.l, c.surfaceElevated);
     // Gold accent border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
