@@ -137,7 +137,7 @@ const titleScene = Scene.create({
     if (hint) {
       ctx.save();
       ctx.globalAlpha = 0.9;
-      R.roundRect(ctx, G.W / 2 - 150, G.H / 2 + 50, 300, 60, 8, 'rgba(18,18,40,0.92)');
+      R.roundRect(ctx, G.W / 2 - 150, G.H / 2 + 50, 300, 60, 8, R.colors.semantic.overlay);
       ctx.strokeStyle = R.colors.gold;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(G.W / 2 - 149.5, G.H / 2 + 50.5, 299, 59);
