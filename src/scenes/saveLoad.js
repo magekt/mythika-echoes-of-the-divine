@@ -69,7 +69,8 @@ const SaveLoadScene = {
       lastPlayed: save.timestamp || Date.now(),
       party: party.map(h => ({ name: h.name, level: h.level || 1 })),
       gold: state.gold || 0,
-      completion: completion
+      completion: completion,
+      saveVersion: state.saveVersion || 0
     };
   },
 
@@ -175,11 +176,60 @@ const SaveLoadScene = {
         G.state.newGameFromEmptySlot = true;
         gScene('characterCreate');
       } else {
-        // Populated slot -> load game
-        SaveSystem.load(this.data.selectedSlot);
-        gScene('ashram');
+        // Populated slot -> load game with migration support
+        this.loadWithMigration(this.data.selectedSlot, data);
       }
     }
+  },
+
+  loadWithMigration: function(slot, saveData) {
+    const saveVersion = saveData.saveVersion || 0;
+    
+    // Check if migration is needed
+    if (saveVersion < SaveSystem.SAVE_VERSION) {
+      // Show migration progress modal
+      this.showMigrationModal(slot);
+    } else {
+      // No migration needed, load directly
+      SaveSystem.load(slot);
+      gScene('ashram');
+    }
+  },
+
+  showMigrationModal: function(slot) {
+    // Subscribe to migration progress events
+    const unsubscribe = SaveSystem.onMigrationProgress((event) => {
+      if (this.migrationModal) {
+        this.migrationModal.update(event);
+      }
+      
+      if (event.complete) {
+        unsubscribe();
+        this.migrationModal = null;
+        // Migration complete, save the migrated state and go to ashram
+        SaveSystem.save(slot);
+        gScene('ashram');
+      } else if (event.error) {
+        unsubscribe();
+        // Error will be shown in modal with retry option
+        // Modal handles retry via its own logic
+      }
+    });
+    
+    // Create and show the modal
+    this.migrationModal = UI.MigrationProgressModal({
+      onComplete: (state) => {
+        // Migration completed successfully
+        // State is already saved by SaveSystem.migrate()
+      },
+      onError: (message) => {
+        // Migration failed - modal will show retry button
+        // User can retry by tapping the modal
+      }
+    });
+    
+    // Load the save which will trigger migration
+    SaveSystem.load(slot);
   },
 
   render: function(ctx) {

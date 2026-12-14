@@ -45,6 +45,21 @@ SaveSystem._emitMigrationProgress = function(event) {
   }
 };
 
+SaveSystem.needsMigration = function(slot) {
+  const loadSlot = slot ?? G.state.lastSaveSlot ?? 0;
+  const key = loadSlot === 0 ? this.SAVE_KEY : this.SAVE_KEY + '_' + loadSlot;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !data.state) return false;
+    const saveVersion = data.state.saveVersion || 0;
+    return saveVersion < this.SAVE_VERSION;
+  } catch (e) {
+    return false;
+  }
+};
+
 SaveSystem.save = function(slot) {
   // If no slot specified, use lastSaveSlot or default to 0
   const saveSlot = slot ?? G.state.lastSaveSlot ?? 0;
