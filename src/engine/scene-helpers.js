@@ -373,6 +373,51 @@
     // Detect swipe direction for hint dismissal
     let lastSwipe = null;
 
+    // ========================================================================
+    // UNIFIED BADGE CONSOLIDATION (per D-04)
+    // ========================================================================
+    // Badge priority: urgent > event > message > info
+    const badgePriority = {
+      urgent: { weight: 4, color: R.colors.semantic.danger, label: '!' },    // critical alerts
+      event: { weight: 3, color: R.colors.semantic.gold, label: '★' },       // live events
+      message: { weight: 2, color: R.colors.semantic.info, label: '✉' },    // unread messages
+      info: { weight: 1, color: R.colors.semantic.info, label: '•' }         // generic
+    };
+
+    function collectBadges() {
+      const badges = {};
+      
+      // Messages: check G.state.messages or Notify queue
+      const unreadMsg = (G.state.messages && G.state.messages.filter(m => !m.read).length) || 0;
+      if (unreadMsg > 0) badges.party = { type: 'message', count: unreadMsg };
+      
+      // Events: check G.state.worldEvents or active events
+      const activeEvents = (G.state.worldEvents && G.state.worldEvents.filter(e => e.active).length) || 0;
+      if (activeEvents > 0) badges.travelMap = { type: 'event', count: activeEvents };
+      
+      // Quest updates: check G.state.quests for new/completed
+      const questUpdates = (G.state.quests && G.state.quests.filter(q => q.new || q.completed).length) || 0;
+      if (questUpdates > 0) badges.ashram = { type: 'info', count: questUpdates };
+      
+      // Cultivation/Shop updates (placeholder for future)
+      
+      return badges;
+    }
+
+    function computeBadgeForItem(itemIndex) {
+      const item = navItems[itemIndex];
+      const badges = collectBadges();
+      const itemBadge = badges[item.scene];
+      if (!itemBadge) return null;
+      
+      // Return badge config with count capped at 99
+      return {
+        count: Math.min(99, itemBadge.count),
+        color: badgePriority[itemBadge.type].color,
+        label: badgePriority[itemBadge.type].label
+      };
+    }
+
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
@@ -522,6 +567,24 @@
               // Icon only at y + 28 (centered vertically)
               R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
             }
+            
+            // Draw badge if present (per D-04)
+            const badge = computeBadgeForItem(i);
+            if (badge) {
+              const badgeX = layout.rowX + layout.itemW * i + layout.itemW - 10;
+              const badgeY = layout.pillY + 6;
+              const badgeR = 8;
+              ctx.fillStyle = badge.color;
+              ctx.beginPath();
+              ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = '10px "Geist", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const countText = badge.count >= 99 ? '99+' : badge.count.toString();
+              ctx.fillText(countText, badgeX, badgeY + 1);
+            }
           });
           // Animated active indicator (per D-02): 4px gold bar at bottom of pill
           const indicatorX = layout.rowX + indicatorSpring.value * layout.itemW;
@@ -620,6 +683,22 @@
           }
           if (inPillY && x >= layout.rowX && x < layout.rowX + layout.itemW * 4) {
             const index = Math.floor((x - layout.rowX) / layout.itemW);
+            
+            // Check if tap is on badge area (top-right of item) (per D-04)
+            const badge = computeBadgeForItem(index);
+            if (badge) {
+              const badgeX = layout.rowX + layout.itemW * index + layout.itemW - 10;
+              const badgeY = layout.pillY + 6;
+              const badgeR = 12; // slightly larger hit area
+              const dx = x - badgeX;
+              const dy = y - badgeY;
+              if (dx * dx + dy * dy <= badgeR * badgeR) {
+                // Badge tapped - navigate to source scene
+                activateItem(navItems[index]);
+                return true;
+              }
+            }
+            
             activateItem(navItems[index]);
             return true;
           }
