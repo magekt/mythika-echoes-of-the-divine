@@ -325,6 +325,13 @@
     let expanded = false;
     const spring = { rotation: 0, targetRotation: 0, stagger: [] };
 
+    // Label mode state (per D-01): 'icon' or 'icon+label'
+    // Default: 'icon' on mobile (portrait), 'icon+label' on desktop/tablet (landscape/wide)
+    let currentLabelMode = (G.state.ui && G.state.ui.fluidNavLabelMode) || (G.W > G.H ? 'icon+label' : 'icon');
+    
+    // Long-press tracking for label mode toggle
+    let pressTimers = new Map();
+
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
@@ -361,6 +368,15 @@
       }
       gScene(item.scene, true);
     };
+
+    // Toggle label mode (per D-01)
+    const toggleLabelMode = function() {
+      currentLabelMode = currentLabelMode === 'icon' ? 'icon+label' : 'icon';
+      if (!G.state.ui) G.state.ui = {};
+      G.state.ui.fluidNavLabelMode = currentLabelMode;
+      SaveSystem.queueWrite(); // persist
+      R.stoneHit(G.W / 2, G.H - 30); // visual feedback
+    };
     
     return {
       toggle: function() {
@@ -368,6 +384,10 @@
         spring.targetRotation = expanded ? 45 : 0;
         spring.stagger = navItems.map((_, i) => ({ progress: 0, delay: i * 100 }));
       },
+      
+      toggleLabelMode: toggleLabelMode,
+      
+      getLabelMode: function() { return currentLabelMode; },
       update: function(dt) {
         spring.rotation += (spring.targetRotation - spring.rotation) * Math.min(1, dt * 10);
         spring.stagger.forEach((s, i) => {
@@ -377,6 +397,28 @@
             s.progress = Math.max(0, s.progress - dt * 1000 / 300);
           }
         });
+        // Clean up expired press timers
+        for (const [key, timer] of pressTimers) {
+          if (timer.expires < Date.now()) {
+            pressTimers.delete(key);
+          }
+        }
+        // Long-press detection for label mode toggle (per D-01)
+        if (!expanded && Input.isLongPressing && Input.isLongPressing()) {
+          const pos = Input.getLongPressPos();
+          if (pos) {
+            const layout = collapsedLayout();
+            if (pos.y >= layout.pillY && pos.y <= layout.pillY + layout.pillH &&
+                pos.x >= layout.rowX && pos.x < layout.rowX + layout.itemW * 4) {
+              const index = Math.floor((pos.x - layout.rowX) / layout.itemW);
+              if (index >= 0 && index < 4) {
+                toggleLabelMode();
+                // Clear long-press state to avoid repeated toggles
+                Input._longPressActive = false;
+              }
+            }
+          }
+        }
       },
       render: function(ctx) {
         if (!expanded) {
@@ -396,8 +438,14 @@
             const ix = layout.rowX + layout.itemW * i + layout.itemW / 2;
             const active = G.state.scene === item.scene;
             const col = active ? R.colors.gold : R.colors.textDim;
-            R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
-            R.textCenter(ctx, item.text, ix, y + 40, col, R.fonts.xs);
+            if (currentLabelMode === 'icon+label') {
+              // Icon at y + 18, label at y + 40 (12px font)
+              R.textCenter(ctx, item.icon, ix, y + 18, col, R.fonts.lg);
+              R.textCenter(ctx, item.text, ix, y + 40, col, R.fonts.sm);
+            } else {
+              // Icon only at y + 28 (centered vertically)
+              R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
+            }
           });
           const hx = layout.hamburgerX, hy = layout.hamburgerY;
           const lineW = layout.hamburgerW;
