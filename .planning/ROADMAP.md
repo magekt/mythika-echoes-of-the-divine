@@ -673,6 +673,12 @@
 **Goal:** Boot time <2s, FPS ≥30 on low-end phone, reduced-motion instant skip, bundle size audit
 **Depends on:** 166
 **Based on:** Browser audit — DPR 2 on desktop, need phone profile verification
+**Plans:** 4 plans created
+**Plan list:**
+- [ ] 167-01-PLAN.md — Boot Time Optimization: Lazy loading for non-critical scenes (bazaar, saveLoad, combatScene)
+- [ ] 167-02-PLAN.md — FPS Optimization: Frame budget monitoring, auto quality scaling at 20fps/15fps
+- [ ] 167-03-PLAN.md — Reduced Motion Instant Skip: R.spring/R.easePremium instant paths, CSS prefers-reduced-motion
+- [ ] 167-04-PLAN.md — Bundle Size Audit: tools/bundle-audit.js, JS <500KB gzipped, Total <1MB
 
 ### Phase 168: Cross-Scene Visual Consistency
 
