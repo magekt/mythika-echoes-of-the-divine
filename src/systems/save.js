@@ -132,10 +132,30 @@ SaveSystem.hydrate = function(state) {
     return false;
   }
 
-  const nextState = G.createDefaultState();
-  for (const key of Object.keys(state)) {
-    if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') nextState[key] = state[key];
+  // Use Object.create(null) for prototype-free parsing to prevent prototype pollution
+  const unsafeKeys = { '__proto__': true, 'constructor': true, 'prototype': true };
+
+  // Deep-merge with defaultState using safe property assignment
+  const defaultState = G.createDefaultState();
+  const nextState = Object.create(null);
+
+  // First, copy all default state properties (skip unsafe keys)
+  for (const key of Object.keys(defaultState)) {
+    if (unsafeKeys[key]) continue;
+    nextState[key] = defaultState[key];
   }
+
+  // Then, safely merge provided state (only own properties, skip unsafe keys)
+  for (const key of Object.keys(state)) {
+    if (unsafeKeys[key]) continue;
+    if (!Object.prototype.hasOwnProperty.call(state, key)) continue;
+    const val = state[key];
+    // Handle null/undefined nested objects gracefully - keep default if null
+    if (val === null || val === undefined) continue;
+    nextState[key] = val;
+  }
+
+  // Replace G.state with merged state
   for (const key of Object.keys(G.state)) delete G.state[key];
   Object.assign(G.state, nextState);
   this.migrate();
@@ -407,6 +427,7 @@ SaveSystem.migrate = function() {
 
 SaveSystem.validateSave = function(state) {
     if (!state || typeof state !== 'object' || Array.isArray(state)) return { valid: false, reason: 'state is not an object' };
+    if (typeof state.saveVersion !== 'number') return { valid: false, reason: 'missing or invalid saveVersion' };
     return { valid: true };
   };
 
