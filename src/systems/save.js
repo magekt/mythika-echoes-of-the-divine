@@ -2,7 +2,27 @@ const SaveSystem = {
   SAVE_KEY: 'mythika_save',
   autoSaveInterval: 30000,
   _timer: null,
-  _cloudSynced: false
+  _cloudSynced: false,
+  _autoSaveListeners: []
+};
+
+SaveSystem.onAutoSave = function(callback) {
+  if (typeof callback !== 'function') return function() {};
+  this._autoSaveListeners.push(callback);
+  return function() {
+    const idx = this._autoSaveListeners.indexOf(callback);
+    if (idx !== -1) this._autoSaveListeners.splice(idx, 1);
+  }.bind(this);
+};
+
+SaveSystem._emitAutoSave = function(event) {
+  for (const listener of this._autoSaveListeners) {
+    try {
+      listener(event);
+    } catch (e) {
+      console.warn('Auto-save listener error:', e);
+    }
+  }
 };
 
 SaveSystem.save = function(slot) {
@@ -345,10 +365,27 @@ SaveSystem.hasSave = function() {
   return localStorage.getItem(this.SAVE_KEY) !== null;
 };
 
+SaveSystem.autoSave = function() {
+  // Emit start event
+  this._emitAutoSave({ type: 'start', timestamp: Date.now() });
+  
+  // Perform the save
+  const result = this.save();
+  
+  // Emit complete or error event
+  if (result) {
+    this._emitAutoSave({ type: 'complete', timestamp: Date.now() });
+  } else {
+    this._emitAutoSave({ type: 'error', timestamp: Date.now(), error: 'Save failed' });
+  }
+  
+  return result;
+};
+
 SaveSystem.startAutoSave = function() {
   // Local auto-save only — Firebase cloud save removed in v13.0
   this.stopAutoSave();
-  this._timer = setInterval(() => this.save(), this.autoSaveInterval);
+  this._timer = setInterval(() => this.autoSave(), this.autoSaveInterval);
 };
 
 SaveSystem.stopAutoSave = function() {
