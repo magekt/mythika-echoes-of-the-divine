@@ -374,5 +374,226 @@ UI.Modal.alert = function(title, body) {
   });
 };
 
+/**
+ * MigrationProgressModal - Shows migration progress during save load
+ * @param {object} opts - Options
+ * @param {function} opts.onComplete - Called when migration completes successfully
+ * @param {function} opts.onError - Called when migration fails
+ * @returns {object} Modal component
+ */
+UI.MigrationProgressModal = function(opts) {
+  const options = opts || {};
+  const onComplete = options.onComplete || function() {};
+  const onError = options.onError || function() {};
+  
+  // Internal state
+  const state = {
+    step: 0,
+    total: 1,
+    current: 0,
+    message: 'Initializing...',
+    complete: false,
+    error: false,
+    errorMessage: '',
+    _created: performance.now(),
+    _overlayProgress: 0,
+    _visible: true
+  };
+  
+  // Modal dimensions
+  const w = Math.min(340, (typeof G !== 'undefined' && G.W) ? G.W - 40 : 300);
+  const h = 160;
+  const x = (typeof G !== 'undefined' && G.W) ? Math.floor((G.W - w) / 2) : 30;
+  const y = (typeof G !== 'undefined' && G.H) ? Math.floor((G.H - h) / 2) : 280;
+  
+  const m = UI.Component(x, y, w, h, {
+    title: 'Updating Save Data',
+    state: state,
+    dismissible: false,
+    visible: true,
+    color: c.surfaceElevated,
+    borderColor: c.hairline
+  });
+  
+  // Expose state properties directly on modal for testing/access
+  Object.defineProperties(m, {
+    step: { get: () => state.step, set: (v) => { state.step = v; } },
+    total: { get: () => state.total, set: (v) => { state.total = v; } },
+    current: { get: () => state.current, set: (v) => { state.current = v; } },
+    message: { get: () => state.message, set: (v) => { state.message = v; } },
+    complete: { get: () => state.complete },
+    error: { get: () => state.error },
+    errorMessage: { get: () => state.errorMessage }
+  });
+  
+  // Update method - called with progress events from SaveSystem
+  m.update = function(progressEvent) {
+    if (!progressEvent) return;
+    
+    if (progressEvent.complete) {
+      state.complete = true;
+      state.message = 'Complete';
+      state.current = state.total;
+      // Call onComplete with migrated state
+      if (progressEvent.state) {
+        onComplete(progressEvent.state);
+      } else {
+        onComplete();
+      }
+      // Auto-close after a brief moment to show completion
+      setTimeout(function() {
+        m.close();
+      }, 500);
+    } else if (progressEvent.error) {
+      state.error = true;
+      state.errorMessage = progressEvent.message || 'Migration failed';
+      state.message = 'Error: ' + state.errorMessage;
+      onError(state.errorMessage);
+    } else {
+      // Progress update
+      state.step = progressEvent.step || 0;
+      state.total = progressEvent.total || 1;
+      state.current = progressEvent.current || 0;
+      state.message = progressEvent.message || 'Migrating...';
+    }
+  };
+  
+  // Close method
+  m.close = function() {
+    state._visible = false;
+    if (!state.complete && !state.error) {
+      onError('Migration cancelled');
+    }
+  };
+  
+  // Render hook
+  m._renderHook = function(ctx, comp) {
+    if (!state._visible) return;
+    
+    const Rsafe = (typeof R !== 'undefined') ? R : {
+      reducedMotion: function() { return false; },
+      easePremium: function(t) { return t * t * (3 - 2 * t); },
+      colors: Object.assign({
+        overlay: c.overlay, surfaceElevated: c.surfaceElevated, hairline: c.hairline, 
+        gold: c.gold, textPrimary: c.textPrimary, textDim: c.textDim
+      }, (typeof R !== 'undefined' && R.colors) || {}),
+      spacing: Object.assign({ m: 16, s: 8 }, (typeof R !== 'undefined' && R.spacing) || {}),
+      fonts: Object.assign({ displaySm: ty.displaySm, md: ty.md, sm: ty.sm }, (typeof R !== 'undefined' && R.fonts) || {}),
+      radius: Object.assign({ l: rad.l, md: rad.m }, (typeof R !== 'undefined' && R.radius) || {}),
+      doubleBezel: (typeof R !== 'undefined' && R.doubleBezel) || function(ctx, x, y, w, h, opts) {
+        const r = (opts && opts.radius) || 8;
+        ctx.fillStyle = (opts && opts.shellFill) || c.surfaceElevated;
+        ctx.fillRect(x, y, w, h);
+      }
+    };
+    
+    const reduceMotion = Rsafe.reducedMotion();
+    
+    // Enter animation
+    let e = 1;
+    if (!reduceMotion && state._created) {
+      const t = Math.min(1, (performance.now() - state._created) / 200);
+      e = 1 - Math.pow(1 - t, 3);
+    }
+    const alpha = e;
+    const scale = 0.96 + 0.04 * e;
+    
+    ctx.save();
+    
+    // Overlay backdrop
+    const overlayAlpha = state._overlayProgress !== undefined ? state._overlayProgress : 1;
+    ctx.globalAlpha = alpha * Rsafe.easePremium(overlayAlpha);
+    ctx.fillStyle = Rsafe.colors.overlay;
+    ctx.fillRect(0, 0, (typeof G !== 'undefined' && G.W) || 400, (typeof G !== 'undefined' && G.H) || 720);
+    
+    const cx = comp.x + comp.w / 2, cy = comp.y + comp.h / 2;
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.translate(-cx, -cy);
+    
+    // Modal panel with double bezel
+    Rsafe.doubleBezel(ctx, comp.x, comp.y, comp.w, comp.h, {
+      shellFill: comp.color || Rsafe.colors.surfaceElevated,
+      shellStroke: comp.borderColor || Rsafe.colors.hairline,
+      radius: Rsafe.radius.l || 8
+    });
+    
+    // Title
+    Rsafe.textCenter(ctx, comp.title, comp.x + comp.w / 2, comp.y + Rsafe.spacing.m, Rsafe.colors.gold, Rsafe.fonts.displaySm);
+    
+    // Progress bar
+    const barX = comp.x + Rsafe.spacing.m;
+    const barY = comp.y + Rsafe.spacing.m * 3;
+    const barW = comp.w - Rsafe.spacing.m * 2;
+    const barH = 8;
+    const radius = Rsafe.radius.full || 4;
+    
+    // Progress bar background
+    ctx.fillStyle = Rsafe.colors.surfaceElevated;
+    R.roundRect ? R.roundRect(ctx, barX, barY, barW, barH, radius, Rsafe.colors.surfaceElevated) : 
+      (ctx.beginPath(), ctx.roundRect ? ctx.roundRect(barX, barY, barW, barH, radius) : ctx.rect(barX, barY, barW, barH), ctx.fill());
+    
+    // Progress bar fill (gold)
+    const progress = state.total > 0 ? state.current / state.total : 0;
+    const fillW = Math.floor(barW * Math.max(0, Math.min(1, progress)));
+    
+    if (fillW > 0) {
+      ctx.fillStyle = Rsafe.colors.gold;
+      if (R.roundRect) {
+        R.roundRect(ctx, barX, barY, fillW, barH, radius, Rsafe.colors.gold);
+      } else {
+        ctx.fillRect(barX, barY, fillW, barH);
+      }
+    }
+    
+    // Step text below bar
+    const textY = barY + barH + Rsafe.spacing.s;
+    Rsafe.textCenter(ctx, state.message, comp.x + comp.w / 2, textY, Rsafe.colors.textDim, Rsafe.fonts.sm);
+    
+    // Error state: show error message and retry button
+    if (state.error) {
+      Rsafe.textCenter(ctx, state.errorMessage, comp.x + comp.w / 2, textY + Rsafe.spacing.m, Rsafe.colors.danger || '#c83030', Rsafe.fonts.sm);
+      Rsafe.textCenter(ctx, 'Tap to retry', comp.x + comp.w / 2, textY + Rsafe.spacing.m * 2, Rsafe.colors.gold, Rsafe.fonts.xs);
+    }
+    
+    ctx.restore();
+  };
+  
+  // Update hook for animation
+  m._updateHook = function(dt, comp) {
+    if (reduceMotion()) {
+      state._overlayProgress = 1;
+    } else {
+      state._overlayProgress = Math.min(1, (performance.now() - state._created) / 250);
+    }
+  };
+  
+  // Handle tap for retry on error
+  m.handleTap = function(px, py) {
+    if (state.error) {
+      // Retry - reset state and call onComplete to signal retry
+      state.error = false;
+      state.errorMessage = '';
+      state.complete = false;
+      state.current = 0;
+      state.message = 'Retrying...';
+      onComplete({ retry: true });
+      return true;
+    }
+    return false;
+  };
+  
+  // Contains for tap handling
+  UI.mixinContains(m, 'm');
+  
+  return m;
+};
+
+// Reduced motion helper (local to avoid circular deps)
+function reduceMotion() {
+  return !!(typeof G !== 'undefined' && G.state && G.state.reduceMotion) || 
+         (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
 // Backwards compatibility: expose _updateHook and _renderHook on active modal pattern
 // (Some code may call UI.Modal.update/render directly)
