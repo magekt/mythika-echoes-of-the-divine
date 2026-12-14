@@ -170,7 +170,7 @@ const characterCreateScene = Scene.create({
       const isCurrent = i === this.data.step;
       const isDone = i < this.data.step;
       if (i > 0) {
-        ctx.fillStyle = isDone ? R.colors.green : 'rgba(138,138,160,0.2)';
+        ctx.fillStyle = isDone ? R.colors.green : R.colors.semantic.borderHairline;
         ctx.fillRect(cx - 56, 40, 40, 2);
       }
       ctx.fillStyle = isDone ? R.colors.green : (isCurrent ? R.colors.orange : R.colors.textDark);
@@ -184,19 +184,19 @@ const characterCreateScene = Scene.create({
       ctx.fillStyle = isCurrent ? R.colors.orange : (isDone ? R.colors.green : R.colors.textDim);
       R.textCenter(ctx, steps[i], cx - 8, 55, ctx.fillStyle, R.fonts.sm);
     }
-    ctx.fillStyle = 'rgba(138,138,160,0.15)';
+    ctx.fillStyle = R.colors.semantic.borderHairline;
     ctx.fillRect(15, 66, G.W - 30, 1);
 
     const top = this.getContentTop();
     Scene.clipContent(ctx, this);
 
     if (this.data.step === 0) {
-      R.textCenter(ctx, 'Choose your spiritual path', G.W / 2, 86, R.colors.text, R.fonts.md);
+      R.textCenter(ctx, 'Choose your spiritual path', G.W / 2, 86, R.colors.textPrimary, R.fonts.md);
     } else if (this.data.step === 1) {
       const cls = CLASS_DATA[this.data.selectedClass];
       const icon = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' }[this.data.selectedClass] || '';
       R.textCenter(ctx, (cls ? cls.name : '?') + ' path selected', G.W / 2, 80, R.colors.blueLight, R.fonts.sm);
-      R.textCenter(ctx, 'Choose your hero', G.W / 2, 98, R.colors.text, R.fonts.md);
+      R.textCenter(ctx, 'Choose your hero', G.W / 2, 98, R.colors.textPrimary, R.fonts.md);
     }
 
     for (const b of this.data.buttons) b.render(ctx);
@@ -240,9 +240,10 @@ const characterCreateScene = Scene.create({
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
         const isSelected = characterCreateScene.data.selectedClass === this._id;
-        const bg = isSelected ? 'rgba(232,160,48,0.1)' : R.colors.btn;
+        const bg = isSelected ? R.colors.semantic.accentMuted : R.colors.btn;
         R.roundRect(ctx, bx, by, bw, bh, 8, bg);
-        ctx.strokeStyle = isSelected ? accent : 'rgba(48,128,200,0.3)';
+        ctx.strokeStyle = isSelected ? accent : R.colors.blue;
+        ctx.globalAlpha = 0.3;
         ctx.lineWidth = isSelected ? 2 : 1;
         ctx.beginPath();
         ctx.moveTo(bx + 8, by); ctx.lineTo(bx + bw - 8, by);
@@ -255,6 +256,7 @@ const characterCreateScene = Scene.create({
         ctx.quadraticCurveTo(bx, by, bx + 8, by);
         ctx.closePath();
         ctx.stroke();
+        ctx.globalAlpha = 1;
         ctx.fillStyle = accent;
         ctx.fillRect(bx + 4, by + 6, 4, bh - 12);
         R.text(ctx, icon + '  ' + cls.name, bx + 18, by + 20, R.colors.orange, R.fonts.md);
@@ -398,9 +400,10 @@ const characterCreateScene = Scene.create({
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
         const isSelected = characterCreateScene.data.selectedHero === this._hid;
-        const bg = isSelected ? 'rgba(48,128,200,0.12)' : R.colors.btn;
+        const bg = isSelected ? R.colors.semantic.accentMuted : R.colors.btn;
         R.roundRect(ctx, bx, by, bw, bh, 8, bg);
-        ctx.strokeStyle = isSelected ? R.colors.blue : 'rgba(26,64,96,0.4)';
+        ctx.strokeStyle = isSelected ? R.colors.blue : R.colors.blue;
+        ctx.globalAlpha = isSelected ? 1 : 0.4;
         ctx.lineWidth = isSelected ? 2 : 1;
         ctx.beginPath();
         ctx.moveTo(bx + 8, by); ctx.lineTo(bx + bw - 8, by);
@@ -413,6 +416,7 @@ const characterCreateScene = Scene.create({
         ctx.quadraticCurveTo(bx, by, bx + 8, by);
         ctx.closePath();
         ctx.stroke();
+        ctx.globalAlpha = 1;
         ctx.fillStyle = R.colors.blue;
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
         R.text(ctx, hero.name + ' \u2014 ' + hero.title, bx + 18, by + 20, R.colors.orange, R.fonts.md);
@@ -465,9 +469,11 @@ const characterCreateScene = Scene.create({
           // Panel background
           R.roundRect(ctx, this.x, this.y, this.w, this.h, R.radius.s, R.colors.surfaceElevated);
           // Gold accent border
-          ctx.strokeStyle = isHovered ? R.colors.gold : 'rgba(232,160,48,0.4)';
+          ctx.strokeStyle = isHovered ? R.colors.gold : R.colors.gold;
+          ctx.globalAlpha = isHovered ? 1 : 0.4;
           ctx.lineWidth = isHovered ? 2 : 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+          ctx.globalAlpha = 1;
           // Gold accent line on left
           ctx.fillStyle = R.colors.gold;
           ctx.fillRect(this.x, this.y, 3, this.h);
@@ -609,9 +615,11 @@ const characterCreateScene = Scene.create({
         ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 2;
         ctx.strokeRect(mx + 1, my + 1, mw - 2, mh - 2);
-        ctx.strokeStyle = 'rgba(232,160,48,0.3)';
+        ctx.strokeStyle = R.colors.gold;
+        ctx.globalAlpha = 0.3;
         ctx.lineWidth = 1;
         ctx.strokeRect(mx + 3, my + 3, mw - 6, mh - 6);
+        ctx.globalAlpha = 1;
         // Gold accent line at top
         ctx.fillStyle = R.colors.gold;
         ctx.fillRect(mx + 8, my + 8, mw - 16, 2);
