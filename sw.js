@@ -1,10 +1,10 @@
-// Mythika service worker v11
+// Mythika service worker v12
 // Assets: cache-first (instant loads). Files missing from the precache list
 // are fetched from network, cached at runtime on success, and NEVER reject
 // (a rejected FetchEvent promise surfaces as net::ERR_FAILED and can leave
 // the game half-booted with dead buttons).
 // index.html: network-first so deploys land immediately.
-const CACHE = 'mythika-v11';
+const CACHE = 'mythika-v12';
 
 const ASSETS = [
 'src/engine/viewport.js',
@@ -78,6 +78,7 @@ const ASSETS = [
   'src/scenes/encounterScene.js',
   'src/ui/component.js',
   'src/ui/button.js',
+  'src/ui/fab.js',
   'src/ui/panel.js',
   'src/ui/progressBar.js',
   'src/ui/text.js',
@@ -114,6 +115,7 @@ const ASSETS = [
   'src/scenes/welcome.js',
   'src/scenes/journeyScene.js',
   'src/main.js',
+  'tools/bundle-audit.js',
   'styles/game.css',
   'manifest.json',
   'icon-192.png',

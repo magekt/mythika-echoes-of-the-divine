@@ -64,7 +64,7 @@ test('sw.js uses the authoritative v11 cache and coherent install/activate lifec
   const sw = readServiceWorker();
   const assets = readPrecacheAssets(sw);
 
-  assert.match(sw, /const CACHE\s*=\s*['"]mythika-v11['"]/);
+  assert.match(sw, /const CACHE\s*=\s*['"]mythika-v12['"]/);
   assert.match(sw, /ASSETS\.concat\(\[['"]\.\/['"],\s*['"]\.\/index\.html['"]\]\)/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /keys\.filter\(k\s*=>\s*k\s*!==\s*CACHE\)\.map\(k\s*=>\s*caches\.delete\(k\)\)/);
