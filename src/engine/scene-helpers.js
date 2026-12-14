@@ -332,6 +332,15 @@
     // Long-press tracking for label mode toggle
     let pressTimers = new Map();
 
+    // Active indicator spring (per D-02)
+    let activeIndex = navItems.findIndex(item => item.scene === G.state.scene);
+    if (activeIndex < 0) activeIndex = 0;
+    const indicatorSpring = {
+      value: activeIndex,
+      velocity: 0,
+      _springFn: R.spring({ stiffness: 300, damping: 30, target: activeIndex })
+    };
+
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
@@ -419,6 +428,17 @@
             }
           }
         }
+        // Active indicator spring (per D-02)
+        const newActiveIndex = navItems.findIndex(item => item.scene === G.state.scene);
+        if (newActiveIndex >= 0 && newActiveIndex !== activeIndex) {
+          activeIndex = newActiveIndex;
+          indicatorSpring._springFn.target = activeIndex;
+        }
+        if (R.reducedMotion && R.reducedMotion()) {
+          indicatorSpring.value = indicatorSpring._springFn.target;
+        } else {
+          R.spring.step(indicatorSpring, dt);
+        }
       },
       render: function(ctx) {
         if (!expanded) {
@@ -447,6 +467,11 @@
               R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
             }
           });
+          // Animated active indicator (per D-02): 4px gold bar at bottom of pill
+          const indicatorX = layout.rowX + indicatorSpring.value * layout.itemW;
+          const indicatorY = y + pillH - 4;
+          ctx.fillStyle = R.colors.gold;
+          ctx.fillRect(indicatorX, indicatorY, layout.itemW, 4);
           const hx = layout.hamburgerX, hy = layout.hamburgerY;
           const lineW = layout.hamburgerW;
           ctx.strokeStyle = R.colors.gold;
