@@ -899,6 +899,291 @@ globalThis.UI.RateBreakdownTooltip = function(anchorX, anchorY, rates, options) 
 };
 
 // ============================================================================
+// PREVIEW TOOLTIP - Anchored tooltip for skill/ability previews showing detailed info
+// Variants: default
+// ============================================================================
+globalThis.UI.PreviewTooltip = function(anchorX, anchorY, skillData, options) {
+  const opts = options || {};
+  const offsetX = opts.offsetX || 0;
+  const offsetY = opts.offsetY || -8;
+  const maxWidth = opts.maxWidth || 300;
+  const anchorW = opts.anchorW || 0;
+  const anchorH = opts.anchorH || 0;
+
+  let visible = false;
+
+  const tooltip = globalThis.UI.Component(0, 0, 1, 1, {
+    skillData: skillData, // { name, icon, description, damage, healing, ailment, cost, cooldown, multiplier, effects }
+    visible: false,
+    _lastTap: 0,
+    _computedW: 0,
+    _computedH: 0,
+    _computedX: 0,
+    _computedY: 0
+  });
+
+  tooltip.show = function(x, y) {
+    anchorX = x;
+    anchorY = y;
+    this.visible = true;
+  };
+
+  tooltip.hide = function() {
+    this.visible = false;
+  };
+
+  tooltip.getLines = function() {
+    const s = this.skillData;
+    const lines = [];
+
+    // Header: icon + name
+    const header = (s.icon ? s.icon + ' ' : '') + (s.name || 'Skill');
+    lines.push({ text: header, isHeader: true, color: c.gold });
+
+    // Damage / Healing
+    if (s.damage && s.damage > 0) {
+      const dmgText = 'Damage: ' + (typeof s.damage === 'number' ? s.damage.toFixed(1) : s.damage) + 'x';
+      lines.push({ text: dmgText, color: R.colors.elements?.fire?.primary || c.gold, icon: '⚔' });
+    }
+    if (s.healing && s.healing > 0) {
+      const healText = 'Healing: ' + (typeof s.healing === 'number' ? (s.healing * 100).toFixed(0) + '%' : s.healing);
+      lines.push({ text: healText, color: R.colors.elements?.holy?.primary || c.success, icon: '✚' });
+    }
+
+    // Ailment
+    if (s.ailment) {
+      const ailmentName = s.ailmentName || s.ailment;
+      lines.push({ text: 'Ailment: ' + ailmentName, color: c.warning, icon: '⚠' });
+    }
+
+    // Cost
+    if (s.cost && s.cost > 0) {
+      const costType = s.mag ? 'MP' : 'SP';
+      lines.push({ text: 'Cost: ' + s.cost + ' ' + costType, color: c.info, icon: '◆' });
+    }
+
+    // Cooldown
+    if (s.cooldown && s.cooldown > 0) {
+      lines.push({ text: 'Cooldown: ' + s.cooldown + ' turn' + (s.cooldown > 1 ? 's' : ''), color: c.textDim, icon: '⟳' });
+    }
+
+    // Description
+    if (s.description) {
+      lines.push({ text: '—', isSeparator: true });
+      lines.push({ text: s.description, color: c.textDim, isDescription: true });
+    }
+
+    // Special Effects / Multiplier
+    if (s.multiplier) {
+      lines.push({ text: 'Multiplier: ' + s.multiplier + 'x', color: c.gold, icon: '✦' });
+    }
+    if (s.effects && Array.isArray(s.effects) && s.effects.length > 0) {
+      lines.push({ text: 'Effects:', color: c.gold, isHeader: true });
+      for (const eff of s.effects) {
+        lines.push({ text: '  • ' + eff, color: c.goldLight });
+      }
+    }
+
+    return lines;
+  };
+
+  tooltip.getMaxLineWidth = function(lines) {
+    if (typeof R === 'undefined' || !R.fonts) return maxWidth;
+    let max = 0;
+    const ctx = { measureText: function(s) { return { width: s.length * 6 }; } };
+    for (const lineObj of lines) {
+      const mw = ctx.measureText(lineObj.text).width;
+      if (mw > max) max = mw;
+    }
+    return max;
+  };
+
+  tooltip.getTx = function(w) {
+    let tx = anchorX + offsetX;
+    // Center horizontally on anchor if possible
+    const anchorCenterX = anchorX + anchorW / 2;
+    tx = anchorCenterX - w / 2;
+    // Clamp to viewport edges with 5px margin
+    if (tx + w > G.W - 5) tx = G.W - w - 5;
+    if (tx < 5) tx = 5;
+    return tx;
+  };
+
+  tooltip.getTy = function(h) {
+    // Prefer above anchor
+    let ty = anchorY + offsetY - h;
+    if (ty < 5) {
+      // Fallback to below anchor
+      ty = anchorY + anchorH + 10;
+      // If still out of bounds, clamp
+      if (ty + h > G.H - 5) {
+        ty = G.H - h - 5;
+      }
+    }
+    return ty;
+  };
+
+  tooltip._updateHook = function(dt, t) {
+    // Tap outside to dismiss
+    if (t.visible) {
+      const tap = (typeof Input !== 'undefined') ? Input.peekTap() : null;
+      if (tap && !t.contains(tap.x, tap.y)) {
+        const now = performance.now();
+        if (now - t._lastTap > 100) {
+          t.hide();
+          t._lastTap = now;
+        }
+      }
+    }
+  };
+
+  tooltip._renderHook = function(ctx, t) {
+    if (!t.visible) return;
+
+    const rm = reduceMotion();
+    const lines = t.getLines();
+    const lineH = R.spacing.m;
+    const pad = R.spacing.m;
+    const iconPad = R.spacing.s;
+
+    // Calculate width based on longest line
+    let maxW = 0;
+    ctx.font = ty.md;
+    for (const lineObj of lines) {
+      if (lineObj.isSeparator) continue;
+      let testText = lineObj.text;
+      if (lineObj.icon) testText = lineObj.icon + ' ' + testText;
+      const mw = ctx.measureText(testText).width;
+      if (mw > maxW) maxW = mw;
+    }
+    // Also check header with lg font
+    ctx.font = ty.lg;
+    for (const lineObj of lines) {
+      if (lineObj.isHeader) {
+        let testText = lineObj.text;
+        if (lineObj.icon) testText = lineObj.icon + ' ' + testText;
+        const mw = ctx.measureText(testText).width;
+        if (mw > maxW) maxW = mw;
+      }
+    }
+
+    const w = Math.min(maxWidth, maxW + pad * 2);
+    const h = lines.length * lineH + pad * 2;
+    const tx = t.getTx(w);
+    const tooltipY = t.getTy(h);
+
+    // Cache for contains
+    t._computedW = w;
+    t._computedH = h;
+    t._computedX = tx;
+    t._computedY = tooltipY;
+
+    // Background: surfaceElevated
+    R.roundRect(ctx, tx, tooltipY, w, h, rad.m, c.surfaceElevated);
+    // Gold accent border
+    ctx.strokeStyle = c.gold;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx + 0.5, tooltipY + 0.5, w - 1, h - 1);
+
+    // Content
+    let ly = tooltipY + pad + lineH / 2;
+    for (const lineObj of lines) {
+      if (lineObj.isSeparator) {
+        ly += lineH / 2;
+        continue;
+      }
+      if (lineObj.isDescription) {
+        // Wrap description text
+        ctx.font = ty.sm;
+        const words = lineObj.text.split(/\s+/);
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? cur + ' ' + words[i] : words[i];
+          if (ctx.measureText(test).width <= w - pad * 2 || !cur) {
+            cur = test;
+          } else {
+            R.text(ctx, cur, tx + pad, ly, lineObj.color, ty.sm);
+            ly += lineH;
+            cur = words[i];
+          }
+        }
+        if (cur) {
+          R.text(ctx, cur, tx + pad, ly, lineObj.color, ty.sm);
+          ly += lineH;
+        }
+        continue;
+      }
+
+      let lineColor = lineObj.color || c.textPrimary;
+      let lineFont = lineObj.isHeader ? ty.lg : ty.md;
+      ctx.font = lineFont;
+
+      let drawX = tx + pad;
+      if (lineObj.icon) {
+        ctx.fillStyle = lineColor;
+        ctx.fillText(lineObj.icon, drawX, ly + 2);
+        drawX += ctx.measureText(lineObj.icon + ' ').width;
+      }
+
+      R.text(ctx, lineObj.text, drawX, ly, lineColor, lineFont);
+      ly += lineH;
+    }
+
+    // Arrow pointing to anchor
+    const arrowSize = R.spacing.s;
+    ctx.fillStyle = c.surfaceElevated;
+    ctx.beginPath();
+    const cx = anchorX + anchorW / 2;
+    const cy = anchorY + anchorH / 2;
+    if (tooltipY + h <= anchorY) {
+      // Arrow down (tooltip above anchor)
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy - arrowSize);
+      ctx.lineTo(cx + arrowSize, cy - arrowSize);
+    } else {
+      // Arrow up (tooltip below anchor)
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy + arrowSize);
+      ctx.lineTo(cx + arrowSize, cy + arrowSize);
+    }
+    ctx.fill();
+    // Arrow border
+    ctx.strokeStyle = c.gold;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (tooltipY + h <= anchorY) {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy - arrowSize);
+      ctx.lineTo(cx + arrowSize, cy - arrowSize);
+    } else {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - arrowSize, cy + arrowSize);
+      ctx.lineTo(cx + arrowSize, cy + arrowSize);
+    }
+    ctx.stroke();
+  };
+
+  tooltip.contains = function(px, py) {
+    if (!this.visible) return false;
+    return px >= this._computedX && px <= this._computedX + this._computedW &&
+           py >= this._computedY && py <= this._computedY + this._computedH;
+  };
+
+  tooltip.handleKey = function(key) {
+    if (key === 'Escape' || key === 'Esc') {
+      this.hide();
+      return true;
+    }
+    return false;
+  };
+
+  // Initialize position
+  tooltip.show(anchorX, anchorY);
+
+  return tooltip;
+};
+
+// ============================================================================
 // HELPER: Text wrapping for toasts
 // ============================================================================
 function wrapText(ctx, text, maxWidth) {
@@ -930,6 +1215,7 @@ globalThis.UI.Feedback = {
   BlockerTooltip: globalThis.UI.BlockerTooltip,
   UnlockTooltip: globalThis.UI.UnlockTooltip,
   RateBreakdownTooltip: globalThis.UI.RateBreakdownTooltip,
+  PreviewTooltip: globalThis.UI.PreviewTooltip,
 
   // Queue access for external render/update loops
   getToastQueue: function() { return toastQueue; },
