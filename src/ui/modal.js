@@ -24,7 +24,7 @@ var c = colors || {
   borderHairline: 'rgba(232,160,48,0.12)', danger: 'rgba(200,48,48,0.9)'
 };
 var sp = spacing || { l: 32, m: 16, s: 8, xs: 4, xl: 32, xxl: 48 };
-var rad = radius || { l: 8, m: 8, s: 5, xs: 3 };
+var rad = radius || { l: 10, m: 8, s: 5, xs: 3 };
 var ty = typography || { displaySm: '18px "PP Editorial New", Georgia, serif', md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif' };
 
 UI.Modal = UI.Modal || {};
@@ -515,7 +515,7 @@ UI.MigrationProgressModal = function(opts) {
     Rsafe.doubleBezel(ctx, comp.x, comp.y, comp.w, comp.h, {
       shellFill: comp.color || Rsafe.colors.surfaceElevated,
       shellStroke: comp.borderColor || Rsafe.colors.hairline,
-      radius: Rsafe.radius.l || 8
+      radius: Rsafe.radius.l || 10
     });
     
     // Title
@@ -526,7 +526,7 @@ UI.MigrationProgressModal = function(opts) {
     const barY = comp.y + Rsafe.spacing.m * 3;
     const barW = comp.w - Rsafe.spacing.m * 2;
     const barH = 8;
-    const radius = Rsafe.radius.full || 4;
+    const radius = Rsafe.radius.s || 4;
     
     // Progress bar background
     ctx.fillStyle = Rsafe.colors.surfaceElevated;
