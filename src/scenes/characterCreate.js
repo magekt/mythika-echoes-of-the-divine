@@ -327,7 +327,7 @@ const characterCreateScene = Scene.create({
             ctx.lineWidth = isHovered ? 2 : 1;
             ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
             // Icon
-            ctx.font = '24px sans-serif';
+            ctx.font = R.fonts.displayMd;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(this.skill.icon, this.x + this.w / 2, this.y + 22);
@@ -477,11 +477,11 @@ const characterCreateScene = Scene.create({
           // Gold accent line on left
           ctx.fillStyle = R.colors.gold;
           ctx.fillRect(this.x, this.y, 3, this.h);
-          // Signal skill icon (large)
-          ctx.font = '28px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(ss.icon || '✦', this.x + this.w / 2, this.y + 24);
+           // Signal skill icon (large)
+           ctx.font = R.fonts.displayLg;
+           ctx.textAlign = 'center';
+           ctx.textBaseline = 'middle';
+           ctx.fillText(ss.icon || '✦', this.x + this.w / 2, this.y + 24);
           // Signal skill name
           R.textCenter(ctx, ss.name, this.x + this.w / 2, this.y + 44, R.colors.gold, R.fonts.sm);
           // Cinematic teaser
@@ -623,11 +623,11 @@ const characterCreateScene = Scene.create({
         // Gold accent line at top
         ctx.fillStyle = R.colors.gold;
         ctx.fillRect(mx + 8, my + 8, mw - 16, 2);
-        // Title area with icon
-        ctx.font = '32px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ss.icon || '✦', mx + mw / 2, my + 48);
+         // Title area with icon
+         ctx.font = R.fonts.displayLg;
+         ctx.textAlign = 'center';
+         ctx.textBaseline = 'middle';
+         ctx.fillText(ss.icon || '✦', mx + mw / 2, my + 48);
         R.textCenter(ctx, ss.name, mx + mw / 2, my + 80, R.colors.gold, R.fonts.lg);
         R.textCenter(ctx, 'Signal Skill', mx + mw / 2, my + 100, R.colors.textDim, R.fonts.xs);
       }
