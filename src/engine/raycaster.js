@@ -54,6 +54,9 @@ const Rasterizer = {
   render() {
     if (!this.raycaster || !this.ctx) return;
 
+    // Reduced motion: skip 3D rendering entirely for instant frame budget
+    if (typeof R !== 'undefined' && R.reducedMotion && R.reducedMotion()) return;
+
     // Clear Canvas 2D state before 3D render to protect UI rendering state
     this.ctx.save();
 
