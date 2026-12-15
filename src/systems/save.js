@@ -228,18 +228,19 @@ SaveSystem.migrate = function() {
         }
         if (typeof WorldState !== 'undefined' && WorldState.normalize) {
           G.state.world = WorldState.normalize(G.state.world);
-        } else if (!G.state.world || typeof G.state.world !== 'object' || Array.isArray(G.state.world)) {
-          // Only create default world if missing or corrupt; preserve existing world data
-          G.state.world = G.createDefaultState().world;
-        }
-        // Ensure world sub-objects exist
-        if (G.state.world) {
-          G.state.world.regions = G.state.world.regions || {};
-          G.state.world.landmarks = G.state.world.landmarks || { discovered: {}, notified: {} };
-          G.state.world.influence = G.state.world.influence || {};
-          G.state.world.narrativeEchoes = G.state.world.narrativeEchoes || {};
-          G.state.world.events = G.state.world.events || { active: {}, resolved: {} };
-          G.state.world.transitions = G.state.world.transitions || {};
+        } else {
+          // Without WorldState: heal or create default world
+          if (!G.state.world || typeof G.state.world !== 'object' || Array.isArray(G.state.world)) {
+            G.state.world = G.createDefaultState().world;
+          } else {
+            // Heal corrupt sub-properties
+            const defaultWorld = G.createDefaultState().world;
+            for (const key of Object.keys(defaultWorld)) {
+              if (!G.state.world[key] || typeof G.state.world[key] !== 'object' || Array.isArray(G.state.world[key])) {
+                G.state.world[key] = defaultWorld[key];
+              }
+            }
+          }
         }
         // Camera state for 3D rendering (Phase 84)
         if (!G.state.camera || typeof G.state.camera !== 'object' || Array.isArray(G.state.camera)) {
@@ -463,7 +464,10 @@ SaveSystem.migrate = function() {
 
 SaveSystem.validateSave = function(state) {
     if (!state || typeof state !== 'object' || Array.isArray(state)) return { valid: false, reason: 'state is not an object' };
-    if (typeof state.saveVersion !== 'number') return { valid: false, reason: 'missing or invalid saveVersion' };
+    // Allow missing saveVersion for legacy saves (treated as v0)
+    if (state.saveVersion !== undefined && typeof state.saveVersion !== 'number') {
+      return { valid: false, reason: 'invalid saveVersion' };
+    }
     return { valid: true };
   };
 

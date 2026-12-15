@@ -190,13 +190,16 @@ test('SaveSystem.validateSave() returns false for non-object input', () => {
   assert.strictEqual(resultArr.reason, 'state is not an object');
 });
 
-test('SaveSystem.validateSave() returns false for object missing saveVersion', () => {
+test('SaveSystem.validateSave() allows missing saveVersion for legacy saves (treated as v0)', () => {
   const { context } = createTestContext();
   const { SaveSystem } = loadSaveSystem(context);
 
   const result = SaveSystem.validateSave({ gold: 100 });
-  assert.strictEqual(result.valid, false, 'should be invalid without saveVersion');
-  assert.ok(result.reason, 'should have a reason');
+  assert.strictEqual(result.valid, true, 'should be valid for legacy save without saveVersion');
+  // But invalid saveVersion (non-number) should be rejected
+  const resultInvalid = SaveSystem.validateSave({ gold: 100, saveVersion: 'not-a-number' });
+  assert.strictEqual(resultInvalid.valid, false, 'should be invalid with non-number saveVersion');
+  assert.ok(resultInvalid.reason, 'should have a reason');
 });
 
 test('SaveSystem.validateSave() returns true for valid save object', () => {
