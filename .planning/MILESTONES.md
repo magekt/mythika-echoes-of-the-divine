@@ -1,5 +1,20 @@
 # Milestones
 
+## v23.0 Final QA & Ship (Shipped: 2026-12-15)
+
+**Phases completed:** 1 phases, 3 plans, 6 tasks
+
+**Key accomplishments:**
+
+- **v23.0 Final QA & Ship:** Full browser matrix verification (3 profiles: desktop, phone, phone-land), 26-scene boot test with zero console errors, ?probe FPS ≥30fps p95 on phone, &selftest input chain self-test, Service Worker v12 precache verified (119 assets cached, offline functional), console clean (zero errors across all profiles), version bump to v23.0 with CHANGELOG.md and git tag v23.0
+- **All 7 V23QA requirements validated** across 3 browser profiles (desktop, phone, phone-land)
+- **Zero console errors** across all 26 scenes × 3 browser profiles
+- **Service Worker v12 precache verified:** 119 assets cached, offline mode functional
+- **Version bump to v23.0** with CHANGELOG.md spanning v5.0–v23.0 and git tag v23.0 pushed to origin
+
+---
+
+
 ## v22.0 UI Polish & Frontend Refinement (Shipped: 2026-12-15)
 
 **Phases completed:** 30 phases, 66 plans, 58 tasks
