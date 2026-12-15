@@ -1,5 +1,65 @@
 # Milestones
 
+## v22.0 UI Polish & Frontend Refinement (Shipped: 2026-12-15)
+
+**Phases completed:** 30 phases, 66 plans, 58 tasks
+
+**Key accomplishments:**
+
+- None
+- HeroSurface gradient/image variants using Indian color palette; PLAN frontmatter corrected to UI-02/03/04 scope
+- Phase:
+- One-liner:
+- Verification
+- One-liner:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- 1. validateSave() - Enhanced Validation
+- Phase:
+- Phase:
+- One-liner:
+- Phase:
+- 1. [Rule 2 - Missing Critical Functionality] Added missing precache entries for v22.0+ files
+- Phase:
+- Files
+- Phase:
+- One-liner:
+- Phase:
+- Task 2 (Manual Verification)
+- Phase:
+- 1. [Rule 1 - Bug] getProgress() missing percent when onboarding undefined
+- One-liner:
+- File:
+- One-liner:
+- Zone info panel at bottom with spring entrance animation, showing zone details (landmarks ✓/✗, encounters ✓/✗, completion %) and active events with Resolve buttons that call WorldEvents.resolve() and show reward toasts
+- src/scenes/welcome.js
+- Modified:
+- Status: Complete
+- 1. [Rule 2 - Missing Critical Functionality] Added Economy system to test context
+- One-liner:
+- File:
+- One-liner:
+- buildHeroButtons() enhanced:
+- One-liner:
+- One-liner:
+- 1. [Rule 1 - Bug] R.perf initialization load-order issue in test environment
+- Bundle audit script with gzip size analysis, duplicate detection, unused export reporting, and CI-ready exit codes — JS 352KB gzipped, Total 354KB gzipped, both under budget
+- One-liner:
+- 1. [Rule 2 - Missing Critical Functionality] Added missing radius tokens to fallbacks
+- One-liner:
+- 1. [Rule 2 - Missing Critical Functionality] Emoji font replacement strategy
+- One-liner:
+- ErrorReporter
+- Recovery
+
+---
+
 ## v22.0 v22.0 (Shipped: 2026-12-09)
 
 **Phases completed:** 6 phases, 6 plans, 0 tasks
