@@ -383,3 +383,13 @@ const bazaarScene = Scene.create({
     UI.Modal.render(ctx);
   }
 });
+
+// Expose on window for script-tag loading (e.g., boot test harness)
+if (typeof window !== 'undefined') {
+  window.bazaarScene = bazaarScene;
+}
+
+// Export for Node.js testing
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { bazaarScene };
+}

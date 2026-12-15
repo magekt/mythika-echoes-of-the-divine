@@ -293,6 +293,11 @@ if (typeof G !== 'undefined' && G.scenes) {
   G.scenes.saveLoad = SaveLoadScene;
 }
 
+// Expose on window for script-tag loading (e.g., boot test harness)
+if (typeof window !== 'undefined') {
+  window.SaveLoadScene = SaveLoadScene;
+}
+
 // Export for Node.js testing
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { SaveLoadScene };

@@ -1671,3 +1671,13 @@ const combatScene = Scene.create({
     if (typeof R !== 'undefined' && R.renderElementBursts) R.renderElementBursts(ctx);
   }
 });
+
+// Expose on window for script-tag loading (e.g., boot test harness)
+if (typeof window !== 'undefined') {
+  window.combatScene = combatScene;
+}
+
+// Export for Node.js testing
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { combatScene };
+}

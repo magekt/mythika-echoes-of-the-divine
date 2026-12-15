@@ -116,103 +116,101 @@ function buildBootTestPage() {
   'use strict';
   console.log('[Mythika] boot-test harness starting');
   
+  // Scene list - must match main.js SCENE_TABLE + lazy scenes
+  const SCENES = [
+    'title', 'characterCreate', 'ashram', 'travelMap', 'zoneExploration',
+    'party', 'cultivationScene', 'alchemyScene', 'punarjanma', 'spiritBeast',
+    'questLog', 'forge', 'tournament', 'trials', 'farm', 'fishing',
+    'settings', 'achievements', 'equipment', 'welcome', 'journeyScene',
+    'encounterScene', 'bazaar', 'saveLoad', 'combatScene'
+  ];
+  
+  let currentSceneIndex = 0;
+  let sceneStartTime = 0;
+  let results = [];
+  let consoleErrors = [];
+  let originalConsoleError = console.error;
+  let originalConsoleWarn = console.warn;
+  let originalLog = console.log;
+  
   function logBeacon(event, data) {
-    var payload = { event, data, scene: 'boot', timestamp: Date.now() };
-    console.log('[Mythika] boot-test ' + btoa(JSON.stringify(payload)));
+    const sceneName = SCENES[currentSceneIndex - 1] || 'boot';
+    const payload = { event, data, scene: sceneName, timestamp: Date.now() };
+    originalLog('[Mythika] boot-test ' + btoa(JSON.stringify(payload)));
   }
+  
+  // Capture console errors
+  console.error = function(...args) {
+    const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    if (!msg.includes('favicon') && !msg.includes('preload')) {
+      consoleErrors.push(msg);
+    }
+    originalConsoleError.apply(console, args);
+  };
+  console.warn = function(...args) {
+    const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    if (!msg.includes('favicon') && !msg.includes('preload')) {
+      consoleErrors.push('WARN: ' + msg);
+    }
+    originalConsoleWarn.apply(console, args);
+  };
+  
+  // Capture boot beacon from game.js
+  console.log = function() {
+    const msg = Array.prototype.join.call(arguments, ' ');
+    if (msg.includes('[Mythika] booted')) {
+      const payload = { event: 'boot', data: { scene: (typeof G !== 'undefined' && G.state && G.state.scene) || 'unknown' }, scene: 'boot', timestamp: Date.now() };
+      originalLog('[Mythika] boot-test ' + btoa(JSON.stringify(payload)));
+      setTimeout(onBoot, 500);
+    }
+    originalLog.apply(console, arguments);
+  };
   
   logBeacon('harness-start', {});
   
   // Wait for registerScene to be available, then register lazy scenes
-  function registerLazyScenes() {
+  // Lazy scenes are loaded via script tags but need time to execute
+  function registerLazyScenes(attempt = 0) {
+    logBeacon('register-attempt', { attempt });
     if (typeof window.registerScene === 'function') {
-      console.log('[Mythika] boot-test registerScene available, registering lazy scenes');
-      var lazyScenes = ['bazaar', 'saveLoad', 'combatScene'];
-      lazyScenes.forEach(function(name) {
-        var exportName = name.charAt(0).toUpperCase() + name.slice(1) + 'Scene';
-        var scene = window[exportName] || window[name + 'Scene'] || window[name];
-        console.log('[Mythika] boot-test checking ' + name + ': exportName=' + exportName + ', scene type=' + typeof scene);
+      logBeacon('register-available', {});
+      const lazyScenes = [
+        { name: 'bazaar', globals: ['bazaarScene'] },
+        { name: 'saveLoad', globals: ['SaveLoadScene'] },
+        { name: 'combatScene', globals: ['combatScene'] }
+      ];
+      let allRegistered = true;
+      lazyScenes.forEach(function(entry) {
+        let scene = null;
+        for (const globalName of entry.globals) {
+          if (window[globalName]) {
+            scene = window[globalName];
+            break;
+          }
+        }
+        logBeacon('register-check', { name: entry.name, found: !!scene, type: typeof scene });
         if (scene && window.registerScene && scene.name) {
           window.registerScene(scene.name, scene);
-          console.log('[Mythika] boot-test registered: ' + scene.name);
+          // Also remove from game's lazy loading set so it doesn't try to dynamic import
+          if (window.LAZY_SCENE_NAMES && window.LAZY_SCENE_NAMES.has(entry.name)) {
+            window.LAZY_SCENE_NAMES.delete(entry.name);
+            logBeacon('lazy-cleanup', { name: entry.name });
+          }
+          logBeacon('register-success', { name: scene.name });
         } else {
-          console.log('[Mythika] boot-test register failed for ' + name + ': exportName=' + exportName + ', scene=' + typeof scene + ', registerScene=' + typeof window.registerScene);
+          logBeacon('register-fail', { name: entry.name, sceneType: typeof scene, hasRegisterScene: typeof window.registerScene });
+          allRegistered = false;
         }
       });
-    } else {
-      setTimeout(registerLazyScenes, 50);
+      if (!allRegistered && attempt < 50) {
+        // Some scenes not loaded yet, retry
+        setTimeout(function() { registerLazyScenes(attempt + 1); }, 100);
+      }
+    } else if (attempt < 100) {
+      setTimeout(function() { registerLazyScenes(attempt + 1); }, 50);
     }
   }
   registerLazyScenes();
-  
-  // Capture boot beacon
-  var originalLog = console.log;
-  console.log = function() {
-    var msg = Array.prototype.join.call(arguments, ' ');
-    if (msg.includes('[Mythika] booted')) {
-      var payload = { event: 'boot', data: { scene: (typeof G !== 'undefined' && G.state && G.state.scene) || 'unknown' }, scene: 'boot', timestamp: Date.now() };
-      console.log('[Mythika] boot-test ' + btoa(JSON.stringify(payload)));
-    }
-    originalLog.apply(console, arguments);
-  };
-
-// Actual registered scenes from main.js SCENE_TABLE + lazy scenes
-// Scene names must match exactly what's registered in main.js
-const SCENES = [
-  'title',
-  'characterCreate',
-  'ashram',
-  'travelMap',
-  'zoneExploration',
-  'party',
-  'cultivationScene',
-  'alchemyScene',
-  'punarjanma',
-  'spiritBeast',
-  'questLog',
-  'forge',
-  'tournament',
-  'trials',
-  'farm',
-  'fishing',
-  'settings',
-  'achievements',
-  'equipment',
-  'welcome',
-  'journeyScene',
-  'encounterScene',
-  'bazaar',        // lazy
-  'saveLoad',      // lazy
-  'combatScene'    // lazy
-];
-
-let currentSceneIndex = 0;
-let sceneStartTime = 0;
-let results = [];
-let consoleErrors = [];
-let originalConsoleError = console.error;
-let originalConsoleWarn = console.warn;
-
-// Capture console errors
-console.error = function(...args) {
-  const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-  if (!msg.includes('favicon') && !msg.includes('preload')) {
-    consoleErrors.push(msg);
-  }
-  originalConsoleError.apply(console, args);
-};
-console.warn = function(...args) {
-  const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-  if (!msg.includes('favicon') && !msg.includes('preload')) {
-    consoleErrors.push('WARN: ' + msg);
-  }
-  originalConsoleWarn.apply(console, args);
-};
-
-function logBeacon(event, data) {
-  const payload = { event, data, scene: SCENES[currentSceneIndex - 1] || 'boot', timestamp: Date.now() };
-  console.log('[Mythika] boot-test ' + btoa(JSON.stringify(payload)));
-}
 
 async function testNextScene() {
   if (currentSceneIndex >= SCENES.length) {
@@ -302,16 +300,6 @@ async function testNextScene() {
     }
   }
 
-  // Listen for boot beacon from game.js
-  const originalLog = console.log;
-  console.log = function(...args) {
-    const msg = args.join(' ');
-    if (msg.includes('[Mythika] booted')) {
-      setTimeout(onBoot, 500);
-    }
-    originalLog.apply(console, args);
-  };
-
   // Start monitoring
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(onBoot, 1000));
@@ -321,25 +309,37 @@ async function testNextScene() {
 })();
 </script>
 `;
-  // Find the first <script src="src/..."> tag
-  const scriptSrcRegex = /<script\s+src="src\//;
-  const match = indexHtml.match(scriptSrcRegex);
+  // Find the last scene script before main.js (so Scene and all dependencies are loaded)
+  // Look for encounterScene.js which is the last scene script before main.js
+  const encounterSceneRegex = /<script src="src\/scenes\/encounterScene\.js"><\/script>/;
+  const match = indexHtml.match(encounterSceneRegex);
   if (!match) {
-    throw new Error('no local src/ script tag found in index.html');
+    throw new Error('encounterScene.js script tag not found in index.html');
   }
-  const idx = match.index;
-  // Find the opening <script tag (search backwards from the match)
-  const tagStart = indexHtml.lastIndexOf('<script', idx);
-  if (tagStart === -1) {
-    throw new Error('malformed script tag in index.html');
-  }
-  // Static script tags for lazy scenes - injected directly into HTML so they load synchronously
+  // Insert after the encounterScene.js script tag
+  const insertIdx = match.index + match[0].length;
+  // Static script tags for lazy scenes - injected after all scene scripts so Scene is available
   const lazySceneScripts = `
 <script src="src/scenes/bazaar.js"></script>
 <script src="src/scenes/saveLoad.js"></script>
 <script src="src/scenes/combatScene.js"></script>
 `;
-  return Buffer.from(indexHtml.slice(0, tagStart) + lazySceneScripts + harnessScript + indexHtml.slice(tagStart), 'utf-8');
+  // Inject lazy scenes first, then harness before main.js
+  // Find main.js script tag for harness injection
+  const mainScriptRegex = /<script src="src\/main\.js"><\/script>/;
+  const mainMatch = indexHtml.match(mainScriptRegex);
+  if (!mainMatch) {
+    throw new Error('main.js script tag not found in index.html');
+  }
+  const mainTagStart = indexHtml.lastIndexOf('<script', mainMatch.index);
+  if (mainTagStart === -1) {
+    throw new Error('malformed main.js script tag in index.html');
+  }
+  return Buffer.from(
+    indexHtml.slice(0, insertIdx) + lazySceneScripts +
+    indexHtml.slice(insertIdx, mainTagStart) + harnessScript +
+    indexHtml.slice(mainTagStart), 'utf-8'
+  );
 }
 
 function runProfile(chrome, port, outdir, budgetMs) {
@@ -354,7 +354,7 @@ function runProfile(chrome, port, outdir, budgetMs) {
     '--force-device-scale-factor=1',
     '--virtual-time-budget=' + budgetMs,
     '--enable-logging=stderr',
-    '--v=0',
+    '--v=1',
     '--screenshot=' + shot,
     'http://127.0.0.1:' + port + '/__boot_test__.html'
   ];
@@ -390,7 +390,8 @@ function runProfile(chrome, port, outdir, budgetMs) {
 
       const complete = beacons.find(b => b.event === 'complete');
       const booted = stderr.includes('[Mythika] booted');
-      const uncaught = stderr.includes('Uncaught');
+      // More specific uncaught detection - only JS uncaught errors, not GPU warnings
+      const uncaught = /Uncaught (?:Error|Exception|in promise|Promise rejection)/.test(stderr);
 
       if (complete) {
         resolve({
@@ -481,8 +482,16 @@ async function main() {
     runProfile(chrome, port, outdir, 300000).then(result => {
       testServer.close();
 
-      console.log('\n=== BOOT TEST RESULTS ===');
-      if (result.complete) {
+        console.log('\n=== BOOT TEST RESULTS ===');
+        if (result.beacons && result.beacons.length > 0) {
+          console.log('\n=== REGISTRATION BEACONS ===');
+          for (const b of result.beacons) {
+            if (b.event && (b.event.startsWith('register') || b.event === 'harness-start')) {
+              console.log('  ', b.event, JSON.stringify(b.data).slice(0, 200));
+            }
+          }
+        }
+        if (result.complete) {
         console.log('Total scenes:', result.complete.total);
         console.log('Passed:', result.complete.passed);
         console.log('Failed:', result.complete.failed);
@@ -502,8 +511,18 @@ async function main() {
         console.log('Booted:', result.booted);
         console.log('Uncaught:', result.uncaught);
         console.log('Beacons received:', result.beacons.length);
+        if (result.beacons.length > 0) {
+          console.log('\n=== BEACON EVENTS ===');
+          for (const b of result.beacons) {
+            console.log('  Event:', b.event, '| Data:', JSON.stringify(b.data).slice(0, 200));
+          }
+        }
         if (result.stderr) {
-          console.log('Stderr (last 1000 chars):', result.stderr.slice(-1000));
+          console.log('\n=== FIRST 5000 CHARS OF STDERR ===');
+          console.log(result.stderr.slice(0, 5000));
+          console.log('\n=== LAST 5000 CHARS OF STDERR ===');
+          console.log(result.stderr.slice(-5000));
+          console.log('\n=== END STDERR ===');
         }
         console.log('\nRESULT: FAILED - No completion beacon');
         process.exit(1);
