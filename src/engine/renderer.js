@@ -78,15 +78,18 @@ const fallbackTokens = {
 };
 
 // Load design tokens from centralized module (browser + Node)
-const designTokens = (typeof globalThis !== 'undefined' && globalThis.designTokens) 
+// designTokens is loaded via design-tokens.js script tag in browser (globalThis.designTokens)
+// In Node, require it. Use a different binding name to avoid conflict with
+// the global `designTokens` declared by design-tokens.js script.
+const designTokens_ = (typeof globalThis !== 'undefined' && globalThis.designTokens) 
   ? globalThis.designTokens 
   : (typeof module !== 'undefined' && module.exports && require) 
     ? require('../ui/design-tokens.js') 
     : fallbackTokens;
 
 // Fluid typography helpers (from designTokens.fluidTypography)
-const fluidTypography = (designTokens && designTokens.fluidTypography) 
-  ? designTokens.fluidTypography 
+const fluidTypography = (designTokens_ && designTokens_.fluidTypography) 
+  ? designTokens_.fluidTypography 
   : {
       baseViewport: 400,
       minScale: 0.75,
@@ -120,13 +123,18 @@ const fluidTypography = (designTokens && designTokens.fluidTypography)
     };
 
 // Create flat fonts object for backward compatibility (code expects R.fonts.lg, R.fonts.md, etc.)
-const flatFonts = (designTokens.typography && designTokens.typography.scale) 
-  ? Object.fromEntries(Object.entries(designTokens.typography.scale).map(([k, v]) => [k, `${v}px ${designTokens.typography.families.sans}`]))
+const flatFonts = (designTokens_.typography && designTokens_.typography.scale) 
+  ? Object.fromEntries(Object.entries(designTokens_.typography.scale).map(([k, v]) => [k, `${v}px ${designTokens_.typography.families.sans}`]))
   : { display: '36px "PP Editorial New", Georgia, serif', displayLg: '30px "PP Editorial New", Georgia, serif', displayMd: '24px "PP Editorial New", Georgia, serif', displaySm: '18px "PP Editorial New", Georgia, serif', xl: '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', lg: '16px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', md: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', sm: '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', xs: '10px "Geist", -apple-system, BlinkMacSystemFont, sans-serif', mono: '12px "Geist Mono", monospace', tabular: '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif' };
 
 const R = {
   // Spread all design tokens into R for backward compatibility
-  ...designTokens,
+  ...designTokens_,
+  // Flatten legacy colors into top-level colors for backward compatibility (R.colors.bg, etc.)
+  colors: {
+    ...designTokens_.colors,
+    ...designTokens_.colors.legacy,
+  },
   // Override with flat fonts for backward compatibility
   fonts: flatFonts,
 
@@ -437,7 +445,7 @@ R.fluidSpacing = function(baseSpacing) {
 
 // Convenience: fluid typography scale for a specific size token
 R.fluidTypography = function(tokenName) {
-  var scale = designTokens && designTokens.typography && designTokens.typography.scale;
+  var scale = designTokens_ && designTokens_.typography && designTokens_.typography.scale;
   var baseSize = scale && scale[tokenName];
   if (baseSize == null) return 16; // fallback
   return R.fluidFontSize(baseSize);
@@ -1474,5 +1482,5 @@ if (typeof module !== 'undefined' && module.exports) {
 
 // Also expose designTokens on globalThis for other modules to import
 if (typeof globalThis !== 'undefined') {
-  globalThis.designTokens = designTokens;
+  globalThis.designTokens = designTokens_;
 }

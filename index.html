@@ -19,15 +19,15 @@
   // counter after each group's scripts have loaded and run. The overlay
   // DOM is updated directly via property changes — no event listeners needed.
   window.__mythikaLoadTracker = (function() {
-    var TOTAL = 113; // 17 engine + 21 data + 32 systems + 15 ui + 24 critical scenes + 3 lazy scenes + 1 boot
+    var TOTAL = 114; // 18 engine + 21 data + 32 systems + 15 ui + 24 critical scenes + 3 lazy scenes + 1 boot
     var GROUPS = [
-      { name: 'engine',  cumDone: 17 },
-      { name: 'data',    cumDone: 37 },
-      { name: 'systems', cumDone: 69 },
-      { name: 'ui',      cumDone: 84 },
-      { name: 'scenes',  cumDone: 108 },
-      { name: 'lazy-scenes', cumDone: 111 },
-      { name: 'boot',    cumDone: 112 }
+      { name: 'engine',  cumDone: 18 },
+      { name: 'data',    cumDone: 38 },
+      { name: 'systems', cumDone: 70 },
+      { name: 'ui',      cumDone: 85 },
+      { name: 'scenes',  cumDone: 109 },
+      { name: 'lazy-scenes', cumDone: 112 },
+      { name: 'boot',    cumDone: 113 }
     ];
     var currentGroup = 0;
     var barEl = null;
@@ -133,6 +133,7 @@
 <script src="src/engine/deprecation.js"></script>
 <script src="src/engine/input.js"></script>
 <script src="src/engine/audio.js"></script>
+<script src="src/ui/design-tokens.js"></script>
 <script src="src/engine/renderer.js"></script>
 <script src="src/engine/backgrounds.js"></script>
 <script>__mythikaProbeGroup('engine','end'); __mythikaProbeGroup('data','start'); __mythikaLoadTracker.step(1)</script>

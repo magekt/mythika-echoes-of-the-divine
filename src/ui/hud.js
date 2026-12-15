@@ -17,7 +17,7 @@
 
 const UI = (typeof globalThis !== 'undefined' && globalThis.UI) || {};
 
-UI.HUD = (function() {
+UI.HUD = function() {
   // Default data for null-safe rendering
   const DEFAULT_DATA = {
     gold: 0,
@@ -70,6 +70,7 @@ UI.HUD = (function() {
     const cultCurrent = d.cultivationProgress?.current || 0;
     const cultNeeded = d.cultivationProgress?.needed || 1;
     const cultText = cultCurrent + '/' + cultNeeded;
+    const cultWidth = ctx.measureText(cultText).width;
 
     ctx.font = font;
     ctx.textBaseline = 'middle';
@@ -90,9 +91,6 @@ UI.HUD = (function() {
     const levelText = '⚔️ Lv' + avgLevel;
     const levelWidth = ctx.measureText(levelText).width;
 
-    // RIGHT-MOST: Cultivation progress (🌀 + current/needed)
-    const cultWidth = ctx.measureText(cultText).width;
-
     // Position right elements with gap between them
     const rightStartX = rightX - cultWidth;
     const levelX = rightStartX - elementGap - levelWidth;
@@ -105,7 +103,7 @@ UI.HUD = (function() {
   }
 
   return { render };
-})();
+};
 
 // Export for both browser (globalThis) and Node (module.exports)
 if (typeof globalThis !== 'undefined') {

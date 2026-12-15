@@ -9,6 +9,7 @@ Stdlib only. Single invocation covers every profile:
 
     python3 tools/verify_matrix.py            # run all profiles
     python3 tools/verify_matrix.py --keep     # keep server + shots dir listed
+    python3 tools/verify_matrix.py --console-check  # run with console monitoring
 """
 
 import argparse
@@ -53,6 +54,100 @@ WALKTHROUGH_PROFILES = [
     ("phone-land",  844,  390, 3, "short viewport -> rotate hint expected"),
 ]
 
+CONSOLE_BUDGET_FLOOR = 6000  # console check budget per profile
+
+CONSOLE_INJECT_JS = """(function() {
+  // Console capture - overrides console methods to capture all output
+  const originalError = console.error;
+  const originalWarn = console.warn;
+  const originalLog = console.log;
+  
+  window.__mythikaConsoleCapture = {
+    errors: [],
+    warnings: [],
+    logs: [],
+    flagged: []
+  };
+  
+  console.error = function(...args) {
+    const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    window.__mythikaConsoleCapture.errors.push(message);
+    originalError.apply(console, args);
+  };
+  
+  console.warn = function(...args) {
+    const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    window.__mythikaConsoleCapture.warnings.push(message);
+    originalWarn.apply(console, args);
+  };
+  
+  console.log = function(...args) {
+    const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+    window.__mythikaConsoleCapture.logs.push(message);
+    originalLog.apply(console, args);
+  };
+  
+  // Acceptable warnings (filtered out)
+  const acceptList = [
+    /canvas 2d context already exists/i,
+    /non-passive event listener/i,
+    /use of mutation events is deprecated/i,
+    /webgl context lost/i,
+    /audio context was not allowed to start/i,
+  ];
+  
+  // Reject patterns (flagged)
+  const rejectList = [
+    /firebase/i,
+    /v1\\.0\\b/,
+    /v15\\.0\\b/,
+    /uncaught \\(in promise\\)/i,
+    /uncaught promise rejection/i,
+  ];
+  
+  function matchesAny(message, patterns) {
+    return patterns.some(pattern => pattern.test(message));
+  }
+  
+  function filterCapture() {
+    const cap = window.__mythikaConsoleCapture;
+    
+    function filterArray(arr, type) {
+      return arr.map(msg => {
+        if (type === 'warnings' && matchesAny(msg, acceptList)) {
+          return { filtered: true, message: msg, reason: 'acceptList' };
+        }
+        if (matchesAny(msg, rejectList)) {
+          return { filtered: false, message: msg, reason: 'rejectList', flagged: true };
+        }
+        return { filtered: false, message: msg, reason: null, flagged: false };
+      });
+    }
+    
+    const filteredErrors = filterArray(cap.errors, 'errors');
+    const filteredWarnings = filterArray(cap.warnings, 'warnings');
+    const filteredLogs = filterArray(cap.logs, 'logs');
+    
+    return {
+      errors: filteredErrors.filter(m => !m.filtered).map(m => m.message),
+      warnings: filteredWarnings.filter(m => !m.filtered).map(m => m.message),
+      logs: filteredLogs.filter(m => !m.filtered).map(m => m.message),
+      flagged: [
+        ...filteredErrors.filter(m => m.flagged).map(m => m.message),
+        ...filteredWarnings.filter(m => m.flagged).map(m => m.message),
+        ...filteredLogs.filter(m => m.flagged).map(m => m.message),
+      ],
+    };
+  }
+  
+  // Expose filter function
+  window.__mythikaConsoleCapture.filter = filterCapture;
+  
+  // Signal ready
+  window.__mythikaConsoleReady = true;
+})();
+"""
+
 
 def build_layout_page():
     """Generate the sweep page: index.html with the harness scripts first.
@@ -92,6 +187,22 @@ def build_walkthrough_page():
     with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as f:
         html = f.read()
     tags = ('<script src="/tools/walkthrough_inject.js"></script>\n')
+    marker = 'src="src/'
+    idx = html.find(marker)
+    if idx == -1:
+        raise RuntimeError("no local src/ script tag found in index.html")
+    tag_start = html.rfind("<script", 0, idx)
+    if tag_start == -1:
+        raise RuntimeError("malformed script tag in index.html")
+    return (html[:tag_start] + tags + html[tag_start:]).encode("utf8")
+
+
+def build_console_page():
+    """Build the console check page: index.html with injected console monitor."""
+    with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as f:
+        html = f.read()
+    # Inject console capture script before the first local src script
+    tags = ('<script>%s</script>\n' % CONSOLE_INJECT_JS)
     marker = 'src="src/'
     idx = html.find(marker)
     if idx == -1:
@@ -226,6 +337,54 @@ def run_walkthrough_profile(chrome, port, name, w, h, dpr, outdir, budget_ms):
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     return proc.stderr or "", shot
+
+
+def run_console_profile(chrome, port, name, w, h, dpr, outdir, budget_ms):
+    """Run a profile with console monitoring enabled."""
+    shot = os.path.join(outdir, "console-%s.png" % name)
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-first-run",
+        "--hide-scrollbars",
+        "--window-size=%d,%d" % (w, h),
+        *RUNNER_FLAGS,
+        "--force-device-scale-factor=%s" % dpr,
+        "--virtual-time-budget=%d" % budget_ms,
+        "--enable-logging=stderr",
+        "--v=0",
+        "--screenshot=" + shot,
+        "http://127.0.0.1:%d/__console__.html?console=1" % port,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    return proc.stderr or "", shot
+
+
+def parse_console_beacons(err):
+    """Parse console capture beacons from Chrome stderr.
+    
+    Beacon format (one per line):
+        [Mythika] console-capture <base64(JSON {scene, errors, warnings, logs, flagged})>
+    Returns dict keyed by scene name.
+    """
+    scenes = {}
+    done = None
+    for line in err.splitlines():
+        m = re.search(r"\[Mythika\] console-capture ([A-Za-z0-9+/=]+)", line)
+        if m:
+            try:
+                raw = base64.b64decode(m.group(1)).decode("utf-8")
+                obj = json.loads(raw)
+                if isinstance(obj, dict) and "scene" in obj:
+                    scenes[obj["scene"]] = obj
+            except Exception:
+                pass
+            continue
+        m3 = re.search(r"\[Mythika\] console-done (\d+)", line)
+        if m3:
+            done = int(m3.group(1))
+    return scenes, done
 
 
 def parse_walkthrough_beacons(err):
@@ -469,6 +628,8 @@ def main():
     ap.add_argument("--walkthrough", action="store_true",
                     help="run the Phase 107 walkthrough sweep (page serving + "
                          "Canvas coordinate injection, nonzero exit on boot failure)")
+    ap.add_argument("--console-check", action="store_true",
+                    help="run browser matrix with console monitoring (nonzero exit on console errors)")
     args = ap.parse_args()
 
     chrome = find_chrome()
@@ -478,6 +639,141 @@ def main():
 
     outdir = args.outdir or os.path.join(ROOT, "tools", "shots")
     os.makedirs(outdir, exist_ok=True)
+
+def parse_console_from_stderr(err):
+    """Parse console output from Chrome stderr.
+    
+    Returns dict with errors, warnings, logs, and flagged patterns.
+    """
+    # Chrome headless console output format:
+    # [pid:tid:timestamp:LEVEL:CONSOLE:line] "message", source: url (line)
+    console_pattern = r'CONSOLE:(\d+)\]\s*"(.+?)"'
+    
+    # Acceptable warnings (filtered out)
+    accept_list = [
+        re.compile(r"canvas 2d context already exists", re.I),
+        re.compile(r"non-passive event listener", re.I),
+        re.compile(r"use of mutation events is deprecated", re.I),
+        re.compile(r"webgl context lost", re.I),
+        re.compile(r"audio context was not allowed to start", re.I),
+    ]
+    
+    # Reject patterns (flagged)
+    reject_list = [
+        re.compile(r"firebase", re.I),
+        re.compile(r"v1\.0\b"),
+        re.compile(r"v15\.0\b"),
+        re.compile(r"uncaught \(in promise\)", re.I),
+        re.compile(r"uncaught promise rejection", re.I),
+    ]
+    
+    def matches_any(message, patterns):
+        return any(p.search(message) for p in patterns)
+    
+    def filter_message(msg, msg_type):
+        if msg_type == 'warn' and matches_any(msg, accept_list):
+            return {'filtered': True, 'message': msg, 'reason': 'acceptList'}
+        if matches_any(msg, reject_list):
+            return {'filtered': False, 'message': msg, 'reason': 'rejectList', 'flagged': True}
+        return {'filtered': False, 'message': msg, 'reason': None, 'flagged': False}
+    
+    # Determine message type from content
+    def get_msg_type(msg):
+        msg_lower = msg.lower()
+        if any(kw in msg_lower for kw in ['error', 'exception', 'typeerror', 'referenceerror', 'cannot read', 'undefined', 'null']):
+            return 'error'
+        if any(kw in msg_lower for kw in ['warn', 'deprecated', 'deprecation']):
+            return 'warn'
+        return 'log'
+    
+    errors = []
+    warnings = []
+    logs = []
+    flagged = []
+    
+    for line in err.splitlines():
+        m = re.search(console_pattern, line)
+        if m:
+            line_num = m.group(1)
+            msg = m.group(2).strip()
+            msg_type = get_msg_type(msg)
+            result = filter_message(msg, msg_type)
+            if not result['filtered']:
+                if msg_type == 'error':
+                    errors.append(msg)
+                elif msg_type == 'warn':
+                    warnings.append(msg)
+                else:
+                    logs.append(msg)
+            if result['flagged']:
+                flagged.append(msg)
+            continue
+    
+    return {
+        'errors': errors,
+        'warnings': warnings,
+        'logs': logs,
+        'flagged': flagged,
+    }
+
+
+def run_console(chrome, outdir, budget_ms):
+    """Run browser matrix with console monitoring by parsing Chrome stderr."""
+    console_page = build_console_page()
+    httpd, port = serve({"/__console__.html": (console_page, "text/html")})
+    print("chrome: %s" % chrome)
+    print("server: http://127.0.0.1:%d/__console__.html?console=1" % port)
+
+    budget = max(budget_ms, CONSOLE_BUDGET_FLOOR)
+    failures = 0
+    all_console_reports = {}
+
+    for (name, w, h, dpr, note) in PROFILES:
+        t0 = time.time()
+        err, shot = run_console_profile(chrome, port, name, w, h, dpr,
+                                        outdir, budget)
+        console_data = parse_console_from_stderr(err)
+        status = "console check: %d errors, %d warnings, %d flagged" % (
+            len(console_data['errors']), len(console_data['warnings']), len(console_data['flagged']))
+        print("console %-11s %dx%d@%dx  %.1fs  %s" % (
+            name, w, h, dpr, time.time() - t0, status))
+
+        if "[Mythika] booted" not in err:
+            print("     FAIL: no boot beacon; console check never started")
+            failures += 1
+            continue
+
+        # Report console output
+        for e in console_data['errors']:
+            print("     ERROR: %s" % e)
+        for w in console_data['warnings']:
+            print("     WARN: %s" % w)
+        for f in console_data['flagged']:
+            print("     FLAGGED: %s" % f)
+
+        if console_data['errors']:
+            print("     FAIL: %d console error(s) in profile %s" % (len(console_data['errors']), name))
+            failures += 1
+        elif console_data['flagged']:
+            print("     FLAGGED: %d flagged pattern(s) in profile %s" % (len(console_data['flagged']), name))
+        else:
+            print("     PASS: no console errors in profile %s" % name)
+
+        all_console_reports[name] = console_data
+
+    # Write console report
+    report_path = os.path.join(outdir, "console-report.json")
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(all_console_reports, f, indent=2)
+    print("console report: %s" % report_path)
+
+    print("screenshots in %s" % outdir)
+    if failures:
+        print("RESULT: console check FAILED (%d profile(s) with errors)" % failures)
+        return 1
+    print("RESULT: all %d profiles passed console check" % len(PROFILES))
+    return 0
+
 
     if args.layout:
         return run_layout(chrome, outdir, args.budget)
@@ -516,6 +812,9 @@ def main():
             return 1
         print("RESULT: all %d walkthrough profiles booted clean" % len(WALKTHROUGH_PROFILES))
         return 0
+
+    if args.console_check:
+        return run_console(chrome, outdir, args.budget)
 
     httpd, port = serve()
     failures = 0
