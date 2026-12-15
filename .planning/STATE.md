@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v22.0
 milestone_name: UI Polish & Frontend Refinement
 status: ready_to_plan
-last_updated: 2026-12-10T19:49:33.933Z
-last_activity: 2026-12-10
+last_updated: 2026-12-15T19:49:33.933Z
+last_activity: 2026-12-15
 progress:
   total_phases: 30
   completed_phases: 16
-  total_plans: 19
-  completed_plans: 19
+  total_plans: 20
+  completed_plans: 20
   percent: 53
-stopped_at: Phase 141 complete (4/3) — ready to discuss Phase 142
+stopped_at: Phase 153-pwa-manifest-audit plan 01 complete — PWA manifest and SW validated
 ---
 
 # State: Mythika v17.0
@@ -42,6 +42,8 @@ Last activity: 2026-12-10
 **Scenes**: 26 audited; title version v1.0 → v13.0; authScene removed
 **Firebase**: Zero `firebase` references in `src/`; firebase-config.js, firebase-config.template.js, authScene.js deleted
 
+**Phase 153 Plan 01**: 25 PWA tests pass, audit 38/38 checks pass, duration 15min
+
 ## Accumulated Context
 
 ### Decisions
@@ -53,6 +55,9 @@ Last activity: 2026-12-10
 - [Phase 141]: HeroSurface variant property drives visual background rendering; context property drives layout — orthogonal concerns — Separates visual variant rendering from context-based layout logic
 - [Phase 141]: Fallback logic validates object structure (typeof === 'object' && requiredProperty) to handle test mocks with primitive values — Test mocks provide primitive strings (e.g., R.colors.text = 'text') which pass truthy checks but lack required properties
 - [Phase 141]: UI-01 and UI-05 are scene-specific (game.js, title scene) — excluded from design token phase scope — These requirements require changes to src/engine/game.js and title scene, not design tokens
+- [Phase 153 Plan 01]: Added missing precache entries for v22.0+ files (errorReporter.js, recovery.js, hud.js, design-tokens.js, errorBoundary.js, loadingOverlay.js) to ensure offline capability
+- [Phase 153 Plan 01]: Fixed pwaAudit.js network-first detection regex to match actual `url.endsWith('/index.html')` pattern in sw.js
+- [Phase 153 Plan 01]: Auto-approved human-verify checkpoint (offline verification) per auto_advance config
 
 ### Todos
 
@@ -69,6 +74,7 @@ Last activity: 2026-12-10
 | 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | 63402c6 | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
 | 261202-neg | review the latest changes done by the debugger | 2026-12-02 | 261202-neg | [261202-neg-review-the-latest-changes-done-by-the-de](./quick/261202-neg-review-the-latest-changes-done-by-the-de/) |
 | 261209-browser-audit-roadmap-phases | Browser audit & roadmap creation (v23.0 phases 147-156) | 2026-12-09 | (uncommitted) | [261209-browser-audit-roadmap-phases](./quick/261209-browser-audit-roadmap-phases/) |
+| 261215-pwa-manifest-audit | PWA manifest & SW compliance validation (phase 153 plan 01) | 2026-12-15 | a329783 | [153-pwa-manifest-audit](./quick/261215-pwa-manifest-audit/) |
 | Phase 141 P02 | 45 | 2 tasks | 2 files |
 
 ## Deferred Items
@@ -117,9 +123,9 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Session Continuity
 
-**Last Action**: Roadmap defined for v19.0 QA & Ship Round 2 (phases 123–128, 17 requirements)
-**Next Action**: Phase 123 — Code Logic Review (QA-01–05)
-**Files**: .planning/ROADMAP.md, .planning/STATE.md, .planning/REQUIREMENTS.md
+**Last Action**: Completed Phase 153-pwa-manifest-audit plan 01 — PWA manifest & SW validated
+**Next Action**: Continue with Phase 153 next plan or next phase per roadmap
+**Files**: .planning/phases/153-pwa-manifest-audit/153-01-SUMMARY.md, .planning/STATE.md, .planning/ROADMAP.md
 
 ## Operator Next Steps
 
