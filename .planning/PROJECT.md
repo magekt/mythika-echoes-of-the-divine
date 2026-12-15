@@ -263,7 +263,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-02 — Milestone v21.0 started (UI & QA Polish)*
+*Last updated: 2026-12-15 — Milestone v22.0 completed (UI Polish & Frontend Refinement)*
 
 ---
 
@@ -286,6 +286,83 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
+---
+
+## Shipped Milestone v22.0 — UI Polish & Frontend Refinement
+
+**Goal (achieved):** Comprehensive UI polish and frontend refinement — centralized design system tokens, full component refactoring to use design tokens, layout responsiveness across all viewports, accessibility compliance (WCAG AA), first-time user onboarding with guided tutorial, zone progression clarity, travel map UX improvements, welcome scene polish, combat system exposure/balance, ashram upgrade progression path, FluidNav/bottom bar polish, character creation ability previews, bazaar categorization/filters, save/load UX enhancements, performance/mobile optimization, cross-scene visual consistency, error boundaries/graceful degradation, and final QA/ship preparation.
+
+**Delivered (Phases 141–170 — 30 phases, 66 plans, 58 tasks):**
+- **Phase 141 — UI Design Pass:** Centralized design tokens (`design-tokens.js`), `renderer.js` re-export, all UI components import tokens
+- **Phase 142 — Component Refactoring:** Button, Panel, Card, Text, ProgressBar, ScrollList, Toast, InlineHint, ContextualBadge, BlockerTooltip refactored to use `R.spacing` tokens
+- **Phase 143 — Layout & Responsiveness:** Portrait, landscape, desktop, tablet viewports with fluid typography (`R.responsiveScale()`, `R.fluidTypography`)
+- **Phase 144 — Design System Tokens:** Color, spacing, typography, radius, shadow tokens centralized in `design-tokens.js`
+- **Phase 145 — Accessibility & A11y:** Touch targets ≥48px, focus rings (WCAG 2.2), screen reader labels, color contrast, reduced motion
+- **Phase 146 — Final UI QA:** UI invariants, browser matrix (3 profiles), visual regression, performance, smoke test
+- **Phase 147 — Loading Overlay Fix:** 500ms minimum display, clean dismissal
+- **Phase 148 — Scene-by-Scene Audit:** Automated audit of all 27 scenes, zero console errors
+- **Phase 149 — Combat System Review:** Combat math, state transitions, affinity exactly-once
+- **Phase 150 — Save System Audit:** Null-safety, prototype pollution guards, migration chain
+- **Phase 151 — UI Component Review:** Touch targets ≥48px, press feedback (0.97x scale), tokens, reduced motion
+- **Phase 152 — Responsive Design Check:** Fluid typography, viewport breakpoints, browser matrix (3 profiles)
+- **Phase 153 — PWA/Manifest Audit:** Manifest validity, SW precache, offline capability
+- **Phase 154 — Console Error Monitoring:** Zero console errors across 27 scenes × 3 profiles
+- **Phase 155 — Performance Audit:** Boot <2s, FPS ≥30, reduced-motion instant, bundle <500KB gzipped
+- **Phase 156 — Accessibility Audit:** WCAG AA touch, focus, labels, contrast, reduced motion
+- **Phase 157 — First-Time User Onboarding:** Guided tutorial, class/hero previews, first combat walkthrough, tour system
+- **Phase 158 — Zone Progression Clarity:** Zone lock indicators, progress bars, realm advancement
+- **Phase 159 — Travel Map UX:** Landmark/event discovery, zone info panels, pan/zoom, event resolution
+- **Phase 160 — Welcome Scene Polish:** Skip option, chaptered intro, animated transitions
+- **Phase 161 — Combat System Exposure & Balance:** Scripted first battle, enemy tuning, tutorial integration
+- **Phase 162 — Ashram Upgrade Progression Path:** Visual progression tree, unlock previews, recipe tiers, cultivation/prana rates
+- **Phase 163 — FluidNav & Bottom Bar Polish:** Icon+label mode, active highlight, swipe hints, badge consolidation
+- **Phase 164 — Character Creation Ability Previews:** Class/hero previews, playstyle tags, cinematic modals
+- **Phase 165 — Bazaar Categorization & Filters:** Category tabs, sort dropdown, sell confirmation
+- **Phase 166 — Save/Load UX Enhancements:** Save slot preview, quick save FAB, auto-save indicator, migration progress
+- **Phase 167 — Performance & Mobile Optimization:** Lazy loading, FPS monitoring/quality scaling, reduced-motion instant, bundle audit
+- **Phase 168 — Cross-Scene Visual Consistency:** Unified HUD, consistent panel radii, color token audit, typography scale
+- **Phase 169 — Error Boundaries & Graceful Degradation:** Scene boundaries, lazy load fallback, error reporter, recovery flows
+- **Phase 170 — v23.0 Final QA & Ship:** Browser matrix, 26-scene boot, ?probe FPS, &selftest, SW precache, console clean, v23.0 version bump
+
+**Validated requirements:** 181 requirements across 71 phases — All shipped ✅
+
+**Verified:**
+- Browser matrix: 3/3 profiles clean (desktop, phone, phone-land)
+- 26-scene boot test: All scenes load with zero console errors
+- ?probe FPS: ≥30fps p95 on phone profile
+- &selftest: Input chain self-test passes
+- SW precache: All assets precached, offline mode functional
+- Console clean: Zero errors across all profiles
+- UI invariants: All checks pass
+- Bundle size: JS 352KB gzipped, Total 354KB gzipped (both under budget)
+
+**Date:** 2026-12-15
+
+---
+
+---
+
+## Shipped Milestone v23.0 — Final QA & Ship
+
+**Goal (achieved):** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean — final QA and ship preparation for v23.0 release.
+
+**Delivered (Phase 170 — 3 plans, 3 tasks):**
+- **Phase 170 — v23.0 Final QA & Ship:** Browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean, v23.0 version bump
+
+**Verified:**
+- Browser matrix: 3/3 profiles clean (desktop, phone, phone-land)
+- 26-scene boot test: All scenes load with zero console errors
+- ?probe FPS: ≥30fps p95 on phone profile
+- &selftest: Input chain self-test passes
+- SW precache: All assets precached, offline mode functional
+- Console clean: Zero errors across all profiles
+- UI invariants: All checks pass
+- Bundle size: JS 352KB gzipped, Total 354KB gzipped (both under budget)
+
+**Date:** 2026-12-15
+
+---
+
 ## Shipped Milestone v17.0 — 3D Gameplay Systems
 
 **Goal:** Integrate 3D gameplay systems on top of the raycasting foundation — line-of-sight visibility, stealth & detection, tactical positioning & cover, enemy AI with 3D awareness, enhanced zone maps, and full integration — while preserving the vanilla JavaScript, Canvas 2D, localStorage architecture.
@@ -305,16 +382,18 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-## Current Milestone: v21.0 UI & QA Polish
+## Current Milestone: v23.0 Browser Audit & Onboarding & Polish
 
-**Goal:** Review all code, fill gaps in current systems, update UI for previous updates (loading overlay visibility, HUD consistency across screens, centered viewport), and suggest the correct pace forward for the game.
+**Goal:** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean — final QA and ship preparation for v23.0 release.
 
 **Target features:**
-- Code review across all systems (save, combat, bond, navigation, game engine)
-- Gap analysis: identify missing features, incomplete systems, unconnected components
-- UI sync: update UI for loading overlay visibility, touch targets, reduced motion, centered viewport, HUD consistency
-- Pace recommendation: recommend correct development pace forward
-- Git ship and push to master
+- Full browser matrix verification (desktop, phone, phone-land)
+- 26-scene boot test with zero console errors
+- ?probe FPS verification (≥30fps p95 on phone)
+- &selftest input chain self-test
+- Service Worker precache verification
+- Console clean verification
+- Version bump to v23.0 and git tag
 
 ---
 

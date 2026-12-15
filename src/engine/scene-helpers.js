@@ -86,11 +86,32 @@
   Scene.responsive = function(viewport) {
     const w = Math.max(1, Number(viewport && viewport.width) || G.W);
     const h = Math.max(1, Number(viewport && viewport.height) || G.H);
-    const profile = w > h ? 'landscape' : (w >= 800 ? 'wide-desktop' : (w >= 500 ? 'large-portrait' : 'portrait'));
-    if (profile === 'landscape') {
-      return { profile, safe: { x: 14, y: 8, w: G.W - 28, h: G.H - 16 }, header: { x: 14, y: 6, w: G.W - 28, h: 56 }, primary: { x: 40, y: G.H - 80, w: G.W - 80, h: 40 }, back: { x: 40, y: G.H - 34, w: G.W - 80, h: 28 } };
+    const shortDim = Math.min(w, h);
+    const isTablet = shortDim >= 600 && shortDim <= 1024;
+
+    let profile;
+    if (w > h) {
+      profile = isTablet ? 'tablet-land' : 'landscape';
+    } else if (shortDim >= 600) {
+      profile = 'tablet';
+    } else if (w >= 800) {
+      profile = 'wide-desktop';
+    } else if (w >= 500) {
+      profile = 'large-portrait';
+    } else {
+      profile = 'portrait';
     }
-    return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: 8, w: G.W - 28, h: 72 }, primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 }, back: { x: 40, y: G.H - 40, w: G.W - 80, h: 32 } };
+
+    // Fall back to hardcoded values when R is not available (e.g. in tests)
+    const Rsp = (typeof R !== 'undefined' && R.spacing) ? R.spacing : { s: 8, m: 16, xl: 32 };
+
+    if (profile === 'landscape' || profile === 'tablet-land') {
+      return { profile, safe: { x: 14, y: Rsp.s, w: G.W - 28, h: G.H - Rsp.m }, header: { x: 14, y: 6, w: G.W - 28, h: 56 }, primary: { x: 40, y: G.H - 80, w: G.W - 80, h: 40 }, back: { x: 40, y: G.H - 34, w: G.W - 80, h: 28 } };
+    }
+    if (profile === 'tablet') {
+      return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: Rsp.s, w: G.W - 28, h: 88 }, primary: { x: 40, y: G.H - 100, w: G.W - 80, h: 56 }, back: { x: 40, y: G.H - 48, w: G.W - 80, h: Rsp.xl } };
+    }
+    return { profile, safe: { x: 14, y: 10, w: G.W - 28, h: G.H - 20 }, header: { x: 14, y: Rsp.s, w: G.W - 28, h: 72 }, primary: { x: 40, y: G.H - 92, w: G.W - 80, h: 48 }, back: { x: 40, y: G.H - 40, w: G.W - 80, h: Rsp.xl } };
   };
   Scene.contextHeader = function(ctx, title, context, opts) {
     const box = (opts && opts.rect) || Scene.responsive().header;
@@ -304,6 +325,99 @@
     let expanded = false;
     const spring = { rotation: 0, targetRotation: 0, stagger: [] };
 
+    // Label mode state (per D-01): 'icon' or 'icon+label'
+    // Default: 'icon' on mobile (portrait), 'icon+label' on desktop/tablet (landscape/wide)
+    let currentLabelMode = (G.state.ui && G.state.ui.fluidNavLabelMode) || (G.W > G.H ? 'icon+label' : 'icon');
+    
+    // Long-press tracking for label mode toggle
+    let pressTimers = new Map();
+
+    // Active indicator spring (per D-02)
+    let activeIndex = navItems.findIndex(item => item.scene === G.state.scene);
+    if (activeIndex < 0) activeIndex = 0;
+    const indicatorSpring = {
+      value: activeIndex,
+      velocity: 0,
+      _springFn: R.spring({ stiffness: 300, damping: 30, target: activeIndex })
+    };
+
+    // ========================================================================
+    // SWIPE GESTURE HINTS (per D-03)
+    // ========================================================================
+    const swipeHints = (G.state.ui && G.state.ui.swipeHints) || {};
+    let currentScene = G.state.scene || 'travelMap';
+    let hintTimeout = null;
+    let hintVisible = false;
+    let hintAnimProgress = 0; // for fade in/out animation
+
+    // Scenes that have horizontal swipe navigation
+    const swipeNavScenes = new Set(['travelMap', 'party', 'bazaar', 'ashram', 'settings']);
+
+    function showHint() {
+      if (!swipeNavScenes.has(currentScene)) return;
+      if (swipeHints[currentScene]) return; // already shown
+      hintVisible = true;
+      hintAnimProgress = 0;
+      hintTimeout = setTimeout(hideHint, 5000); // 5s timeout per spec
+    }
+
+    function hideHint() {
+      hintVisible = false;
+      if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+      swipeHints[currentScene] = true;
+      if (!G.state.ui) G.state.ui = {};
+      G.state.ui.swipeHints = swipeHints;
+      SaveSystem.queueWrite();
+    }
+
+    // Detect swipe direction for hint dismissal
+    let lastSwipe = null;
+
+    // ========================================================================
+    // UNIFIED BADGE CONSOLIDATION (per D-04)
+    // ========================================================================
+    // Badge priority: urgent > event > message > info
+    const badgePriority = {
+      urgent: { weight: 4, color: R.colors.semantic.danger, label: '!' },    // critical alerts
+      event: { weight: 3, color: R.colors.semantic.gold, label: '★' },       // live events
+      message: { weight: 2, color: R.colors.semantic.info, label: '✉' },    // unread messages
+      info: { weight: 1, color: R.colors.semantic.info, label: '•' }         // generic
+    };
+
+    function collectBadges() {
+      const badges = {};
+      
+      // Messages: check G.state.messages or Notify queue
+      const unreadMsg = (G.state.messages && G.state.messages.filter(m => !m.read).length) || 0;
+      if (unreadMsg > 0) badges.party = { type: 'message', count: unreadMsg };
+      
+      // Events: check G.state.worldEvents or active events
+      const activeEvents = (G.state.worldEvents && G.state.worldEvents.filter(e => e.active).length) || 0;
+      if (activeEvents > 0) badges.travelMap = { type: 'event', count: activeEvents };
+      
+      // Quest updates: check G.state.quests for new/completed
+      const questUpdates = (G.state.quests && G.state.quests.filter(q => q.new || q.completed).length) || 0;
+      if (questUpdates > 0) badges.ashram = { type: 'info', count: questUpdates };
+      
+      // Cultivation/Shop updates (placeholder for future)
+      
+      return badges;
+    }
+
+    function computeBadgeForItem(itemIndex) {
+      const item = navItems[itemIndex];
+      const badges = collectBadges();
+      const itemBadge = badges[item.scene];
+      if (!itemBadge) return null;
+      
+      // Return badge config with count capped at 99
+      return {
+        count: Math.min(99, itemBadge.count),
+        color: badgePriority[itemBadge.type].color,
+        label: badgePriority[itemBadge.type].label
+      };
+    }
+
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
@@ -340,6 +454,15 @@
       }
       gScene(item.scene, true);
     };
+
+    // Toggle label mode (per D-01)
+    const toggleLabelMode = function() {
+      currentLabelMode = currentLabelMode === 'icon' ? 'icon+label' : 'icon';
+      if (!G.state.ui) G.state.ui = {};
+      G.state.ui.fluidNavLabelMode = currentLabelMode;
+      SaveSystem.queueWrite(); // persist
+      R.stoneHit(G.W / 2, G.H - 30); // visual feedback
+    };
     
     return {
       toggle: function() {
@@ -347,6 +470,10 @@
         spring.targetRotation = expanded ? 45 : 0;
         spring.stagger = navItems.map((_, i) => ({ progress: 0, delay: i * 100 }));
       },
+      
+      toggleLabelMode: toggleLabelMode,
+      
+      getLabelMode: function() { return currentLabelMode; },
       update: function(dt) {
         spring.rotation += (spring.targetRotation - spring.rotation) * Math.min(1, dt * 10);
         spring.stagger.forEach((s, i) => {
@@ -356,6 +483,63 @@
             s.progress = Math.max(0, s.progress - dt * 1000 / 300);
           }
         });
+        // Clean up expired press timers
+        for (const [key, timer] of pressTimers) {
+          if (timer.expires < Date.now()) {
+            pressTimers.delete(key);
+          }
+        }
+        // Long-press detection for label mode toggle (per D-01)
+        if (!expanded && Input.isLongPressing && Input.isLongPressing()) {
+          const pos = Input.getLongPressPos();
+          if (pos) {
+            const layout = collapsedLayout();
+            if (pos.y >= layout.pillY && pos.y <= layout.pillY + layout.pillH &&
+                pos.x >= layout.rowX && pos.x < layout.rowX + layout.itemW * 4) {
+              const index = Math.floor((pos.x - layout.rowX) / layout.itemW);
+              if (index >= 0 && index < 4) {
+                toggleLabelMode();
+                // Clear long-press state to avoid repeated toggles
+                Input._longPressActive = false;
+              }
+            }
+          }
+        }
+        // Active indicator spring (per D-02)
+        const newActiveIndex = navItems.findIndex(item => item.scene === G.state.scene);
+        if (newActiveIndex >= 0 && newActiveIndex !== activeIndex) {
+          activeIndex = newActiveIndex;
+          indicatorSpring._springFn.target = activeIndex;
+        }
+        if (R.reducedMotion && R.reducedMotion()) {
+          indicatorSpring.value = indicatorSpring._springFn.target;
+        } else {
+          R.spring.step(indicatorSpring, dt);
+        }
+
+        // ====================================================================
+        // Swipe hint logic (per D-03)
+        // ====================================================================
+        // Detect scene change and trigger hint for new scene
+        if (G.state.scene !== currentScene) {
+          currentScene = G.state.scene;
+          if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+          // Defer to next frame to let scene settle
+          setTimeout(showHint, 100);
+        }
+
+        // Animate hint fade in/out
+        if (hintVisible) {
+          hintAnimProgress = Math.min(1, hintAnimProgress + dt * 1000 / 300); // 300ms fade in
+        } else if (hintAnimProgress > 0) {
+          hintAnimProgress = Math.max(0, hintAnimProgress - dt * 1000 / 300); // 300ms fade out
+        }
+
+        // Check for swipe to dismiss hint
+        const swipe = Input.getSwipe();
+        if (swipe && hintVisible) {
+          hideHint();
+        }
       },
       render: function(ctx) {
         if (!expanded) {
@@ -375,9 +559,38 @@
             const ix = layout.rowX + layout.itemW * i + layout.itemW / 2;
             const active = G.state.scene === item.scene;
             const col = active ? R.colors.gold : R.colors.textDim;
-            R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
-            R.textCenter(ctx, item.text, ix, y + 40, col, R.fonts.xs);
+            if (currentLabelMode === 'icon+label') {
+              // Icon at y + 18, label at y + 40 (12px font)
+              R.textCenter(ctx, item.icon, ix, y + 18, col, R.fonts.lg);
+              R.textCenter(ctx, item.text, ix, y + 40, col, R.fonts.sm);
+            } else {
+              // Icon only at y + 28 (centered vertically)
+              R.textCenter(ctx, item.icon, ix, y + 28, col, R.fonts.lg);
+            }
+            
+            // Draw badge if present (per D-04)
+            const badge = computeBadgeForItem(i);
+            if (badge) {
+              const badgeX = layout.rowX + layout.itemW * i + layout.itemW - 10;
+              const badgeY = layout.pillY + 6;
+              const badgeR = 8;
+              ctx.fillStyle = badge.color;
+              ctx.beginPath();
+              ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = '10px "Geist", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const countText = badge.count >= 99 ? '99+' : badge.count.toString();
+              ctx.fillText(countText, badgeX, badgeY + 1);
+            }
           });
+          // Animated active indicator (per D-02): 4px gold bar at bottom of pill
+          const indicatorX = layout.rowX + indicatorSpring.value * layout.itemW;
+          const indicatorY = y + pillH - 4;
+          ctx.fillStyle = R.colors.gold;
+          ctx.fillRect(indicatorX, indicatorY, layout.itemW, 4);
           const hx = layout.hamburgerX, hy = layout.hamburgerY;
           const lineW = layout.hamburgerW;
           ctx.strokeStyle = R.colors.gold;
@@ -408,8 +621,54 @@
           });
           ctx.globalAlpha = 1;
         }
+
+        // ====================================================================
+        // Swipe hint overlay (per D-03)
+        // ====================================================================
+        if (hintVisible || hintAnimProgress > 0) {
+          const alpha = hintAnimProgress * (R.reducedMotion && R.reducedMotion() ? 1 : 1);
+          if (alpha <= 0) return;
+          
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          
+          // Determine hint position based on scene (left or right edge)
+          const isLeftEdge = ['travelMap', 'party'].includes(currentScene);
+          const hintX = isLeftEdge ? 16 : G.W - 16 - 120; // right-aligned for right-edge scenes
+          const hintY = G.H / 2 - 24;
+          const hintW = 120;
+          const hintH = 48;
+          
+          // Background pill
+          R.roundRect(ctx, hintX, hintY, hintW, hintH, 24, R.colors.semantic.surfaceGlass);
+          ctx.strokeStyle = 'rgba(232,160,48,0.3)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(hintX + 0.5, hintY + 0.5, hintW - 1, hintH - 1);
+          
+          // Arrow indicator
+          const arrowX = isLeftEdge ? hintX + 20 : hintX + hintW - 20;
+          const arrowY = hintY + hintH / 2;
+          ctx.fillStyle = R.colors.gold;
+          ctx.font = R.fonts.lg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isLeftEdge ? '\u2190' : '\u2192', arrowX, arrowY);
+          
+          // Text
+          const textX = isLeftEdge ? arrowX + 20 : arrowX - 60;
+          ctx.font = R.fonts.sm;
+          ctx.fillStyle = R.colors.textDim;
+          ctx.textAlign = isLeftEdge ? 'left' : 'right';
+          ctx.fillText('Swipe to', textX, arrowY - 10);
+          ctx.fillText('navigate', textX, arrowY + 10);
+          
+          ctx.restore();
+        }
       },
       handleTap: function(x, y) {
+        // Dismiss swipe hint on any tap (per D-03)
+        if (hintVisible) { hideHint(); return true; }
+        
         if (!expanded) {
           const layout = collapsedLayout();
           const inPillY = y >= layout.pillY && y <= layout.pillY + layout.pillH;
@@ -424,6 +683,22 @@
           }
           if (inPillY && x >= layout.rowX && x < layout.rowX + layout.itemW * 4) {
             const index = Math.floor((x - layout.rowX) / layout.itemW);
+            
+            // Check if tap is on badge area (top-right of item) (per D-04)
+            const badge = computeBadgeForItem(index);
+            if (badge) {
+              const badgeX = layout.rowX + layout.itemW * index + layout.itemW - 10;
+              const badgeY = layout.pillY + 6;
+              const badgeR = 12; // slightly larger hit area
+              const dx = x - badgeX;
+              const dy = y - badgeY;
+              if (dx * dx + dy * dy <= badgeR * badgeR) {
+                // Badge tapped - navigate to source scene
+                activateItem(navItems[index]);
+                return true;
+              }
+            }
+            
             activateItem(navItems[index]);
             return true;
           }

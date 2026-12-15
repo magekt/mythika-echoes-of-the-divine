@@ -7,6 +7,55 @@ const alchemyScene = Scene.create({
     staticDraws: []
   },
 
+  // Helper: Map reqAshram to tier (1-4)
+  getRecipeTier: function(recipe) {
+    const req = recipe.reqAshram || 1;
+    if (req >= 4) return 4; // Masterwork
+    if (req >= 3) return 3; // Advanced
+    if (req >= 2) return 2; // Improved
+    return 1; // Basic
+  },
+
+  // Helper: Render tier badge at top-right of card
+  renderTierBadge: function(ctx, x, y, tier) {
+    const labels = ['', 'Basic', 'Improved', 'Advanced', 'Masterwork'];
+    const colors = [
+      null,
+      R.colors.textMuted,   // Tier 1: Gray
+      R.colors.success,     // Tier 2: Green
+      R.colors.info,        // Tier 3: Blue
+      R.colors.gold         // Tier 4: Gold
+    ];
+    
+    const label = labels[tier] || labels[1];
+    const color = colors[tier] || colors[1];
+    const paddingX = R.spacing.xs; // 4px
+    const paddingY = R.spacing.xs / 2; // 2px
+    const radius = R.radius.s; // 5px
+    const font = R.fonts.xs; // 10px
+
+    // Measure text
+    ctx.font = font;
+    const textWidth = ctx.measureText(label).width;
+    const badgeW = textWidth + paddingX * 2;
+    const badgeH = 14; // Fixed height for consistency
+
+    // Position at top-right with 8px margin
+    const badgeX = x - badgeW - 8;
+    const badgeY = y + 8;
+
+    // Draw badge background
+    ctx.fillStyle = color;
+    R.roundRect(ctx, badgeX, badgeY, badgeW, badgeH, radius, color);
+
+    // Draw label
+    ctx.fillStyle = R.colors.textPrimary;
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
+  },
+
   enter: function() {
     this.data.buttons = [];
     this.data.scrollY = 0;
@@ -87,9 +136,14 @@ const alchemyScene = Scene.create({
           const bx = this.x, by = this.y, bw = this.w, bh = this.h;
           const col = this._canCraft ? R.colors.btnGold : R.colors.surface;
           R.roundRect(ctx, bx, by, bw, bh, R.radius.m, col);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+          
+          // Tier badge (top-right)
+          const tier = alchemyScene.getRecipeTier(this._recipe);
+          alchemyScene.renderTierBadge(ctx, bx + bw, by, tier);
+          
           R.textCenter(ctx, this._recipe.name, bx + bw / 2, by + 28, this._canCraft ? R.colors.gold : R.colors.textDim, R.fonts.md);
           R.textCenter(ctx, this._recipe.desc, bx + bw / 2, by + bh - 12, R.colors.textDim, R.fonts.sm);
           // Crafting cost badge
@@ -164,11 +218,11 @@ const alchemyScene = Scene.create({
     ctx.fillStyle = R.colors.panel;
     R.roundRect(ctx, 10, 50, G.W - 20, 28, 6, ctx.fillStyle);
     let hx = 20;
-    for (const [hid, herb] of Object.entries(HERB_GROWTH)) {
-      const count = AlchemySystem.getHerbCount(hid);
-      R.text(ctx, herb.name + ': ' + count, hx, 68, R.colors.text, R.fonts.sm);
-      hx += 90;
-    }
+      for (const [hid, herb] of Object.entries(HERB_GROWTH)) {
+        const count = AlchemySystem.getHerbCount(hid);
+        R.text(ctx, herb.name + ': ' + count, hx, 68, R.colors.textPrimary, R.fonts.sm);
+        hx += 90;
+      }
 
     const top = this.getContentTop();
     Scene.clipContent(ctx, this);

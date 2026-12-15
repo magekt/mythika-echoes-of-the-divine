@@ -167,7 +167,7 @@ const tournamentScene = Scene.create({
 
     if (this.data.log.length > 0) {
       for (const msg of this.data.log.slice(-5)) {
-        SD.push({ text: [msg, 22, y + 2, R.colors.text, R.fonts.sm] });
+        SD.push({ text: [msg, 22, y + 2, R.colors.textPrimary, R.fonts.sm] });
         y += 18;
       }
       y += 12;
@@ -249,30 +249,30 @@ const tournamentScene = Scene.create({
 
   render: function(ctx) {
     Scene.drawHeader(ctx, 62, 'Tournament', 22);
-    R.textCenter(ctx, this.data.state === 'fighting' || this.data.state === 'result' ? 'Round ' + this.data.round : 'Test your might!', G.W / 2, 46, R.colors.text, R.fonts.sm);
+    R.textCenter(ctx, this.data.state === 'fighting' || this.data.state === 'result' ? 'Round ' + this.data.round : 'Test your might!', G.W / 2, 46, R.colors.textPrimary, R.fonts.sm);
 
     if (this.data.state === 'fighting' || this.data.state === 'result') {
       R.drawHero(ctx, G.state.player ? G.state.player.id : 'arjuna', 80, 82, 26);
-      R.textCenter(ctx, G.state.player ? G.state.player.name : 'You', 80, 142, R.colors.text, R.fonts.sm);
+      R.textCenter(ctx, G.state.player ? G.state.player.name : 'You', 80, 142, R.colors.textPrimary, R.fonts.sm);
       // Ghost trail: white segment eases toward current HP so damage drains
       // visibly (same pattern as combatScene bars).
       const pHPct = G.state.player ? Math.max(0, this.data.playerHP / G.state.player.maxHp) : 1;
       if (typeof this.data._ghostPHP !== 'number' || pHPct > this.data._ghostPHP) this.data._ghostPHP = pHPct;
       this.data._ghostPHP += (pHPct - this.data._ghostPHP) * Math.min(1, G.dt * 6);
-      R.roundRect(ctx, 40, 148, 80, 6, 3, 'rgba(200,48,48,0.2)');
-      if (this.data._ghostPHP > 0) R.roundRect(ctx, 40, 148, 80 * this.data._ghostPHP, 6, 3, R.colors.white);
+      R.roundRect(ctx, 40, 148, 80, 6, 3, R.colors.semantic.hpBarBackground);
+      if (this.data._ghostPHP > 0) R.roundRect(ctx, 40, 148, 80 * this.data._ghostPHP, 6, 3, R.colors.textPrimary);
       R.roundRect(ctx, 40, 148, 80 * pHPct, 6, 3, R.colors.hp);
-      R.textCenter(ctx, Math.floor(this.data.playerHP) + '/' + (G.state.player ? G.state.player.maxHp : 100), 80, 162, R.colors.white, R.fonts.xs);
+      R.textCenter(ctx, Math.floor(this.data.playerHP) + '/' + (G.state.player ? G.state.player.maxHp : 100), 80, 162, R.colors.textPrimary, R.fonts.xs);
 
       R.drawEnemy(ctx, 'rakshasa', 320, 82, 26);
       R.textCenter(ctx, this.data.opponent ? this.data.opponent.name : '?', 320, 142, R.colors.red, R.fonts.sm);
       const eHPct = this.data.opponent ? Math.max(0, this.data.enemyHP / this.data.opponent.maxHp) : 1;
       if (typeof this.data._ghostEHP !== 'number' || eHPct > this.data._ghostEHP) this.data._ghostEHP = eHPct;
       this.data._ghostEHP += (eHPct - this.data._ghostEHP) * Math.min(1, G.dt * 6);
-      R.roundRect(ctx, 280, 148, 80, 6, 3, 'rgba(200,48,48,0.2)');
-      if (this.data._ghostEHP > 0) R.roundRect(ctx, 280, 148, 80 * this.data._ghostEHP, 6, 3, R.colors.white);
+      R.roundRect(ctx, 280, 148, 80, 6, 3, R.colors.semantic.hpBarBackground);
+      if (this.data._ghostEHP > 0) R.roundRect(ctx, 280, 148, 80 * this.data._ghostEHP, 6, 3, R.colors.textPrimary);
       R.roundRect(ctx, 280, 148, 80 * eHPct, 6, 3, R.colors.hp);
-      R.textCenter(ctx, Math.floor(this.data.enemyHP) + '/' + (this.data.opponent ? this.data.opponent.maxHp : 100), 320, 162, R.colors.white, R.fonts.xs);
+      R.textCenter(ctx, Math.floor(this.data.enemyHP) + '/' + (this.data.opponent ? this.data.opponent.maxHp : 100), 320, 162, R.colors.textPrimary, R.fonts.xs);
     } else {
       R.textCenter(ctx, 'Wins: ' + (G.state.tournamentWins || 0), G.W / 2, 88, R.colors.accent, R.fonts.md);
       R.textCenter(ctx, 'Conquer all challengers!', G.W / 2, 106, R.colors.textSecondary, R.fonts.sm);

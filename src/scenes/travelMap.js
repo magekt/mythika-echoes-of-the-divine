@@ -33,7 +33,9 @@ const travelMapScene = Scene.create({
     _gridCanvas: null,
     _gridCanvasKey: null,
     _bgAlpha: 0,
-    _regionBgKeys: []
+    _regionBgKeys: [],
+    zonePanel: null,
+    panelAnim: null
   },
 
   enter: function() {
@@ -43,6 +45,23 @@ const travelMapScene = Scene.create({
     this.buildButtons();
     this.checkLandmarkDiscoveries();
     this.data._bgAlpha = 0;
+    // Pulse animations for landmark/event discovery indicators (Task 1)
+    this.data.pulseTime = 0;
+    this.data.pulseSprings = (typeof R !== 'undefined' && R.spring) ? {
+      landmark: R.spring({ stiffness: 100, damping: 10, target: 1 }),
+      event: R.spring({ stiffness: 100, damping: 10, target: 1 })
+    } : { landmark: { value: 1, velocity: 0 }, event: { value: 1, velocity: 0 } };
+    // Minimap configuration (Task 2)
+    this.data.minimap = {
+      x: 260, y: 20, w: 120, h: 80, zoneSize: 3,
+      realmBounds: {}
+    };
+    // Calculate realm bounds from zone positions for minimap scaling
+    this.calculateMinimapBounds();
+    // Selected zone highlight animation (Task 3)
+    this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1 }) : { value: 1, velocity: 0 };
+    // Zone info panel animation (Task 1 - Plan 02)
+    this.data.panelAnim = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 400, damping: 35, target: 0 }) : { value: 0, velocity: 0 };
     // Register background slots for all map regions
     this.data._regionBgKeys = [];
     for (const entry of MapLayout.ENTRIES) {
@@ -52,6 +71,11 @@ const travelMapScene = Scene.create({
         R.Backgrounds.registerSlot(key);
         this.data._regionBgKeys.push({ zoneId: entry.zoneId, key: key });
       }
+    }
+    // Onboarding integration
+    if (G.state.onboarding && !G.state.onboarding.travelMapIntroSeen) {
+      OnboardingSystem.currentScene = 'travelMap';
+      TourSystem.start('travelMapIntro');
     }
   },
 
@@ -82,6 +106,8 @@ const travelMapScene = Scene.create({
     this.data._cachedMetrics = null;
     this.data._cachedRects = null;
     this.data._descCache = null;
+    this.data.zonePanel = null;
+    // Don't reset panelAnim here - it persists for animations
   },
 
   buildButtons: function() {
@@ -336,6 +362,11 @@ const travelMapScene = Scene.create({
 
   handleTap: function(tap) {
     if (!tap || !this.isInMapArea(tap.x, tap.y)) return false;
+    // First check if tap is on existing zone panel
+    if (this.data.zonePanel && this.data.zonePanel.contains && this.data.zonePanel.contains(tap.x, tap.y)) {
+      if (this.data.zonePanel.click) this.data.zonePanel.click(tap.x, tap.y);
+      return true;
+    }
     const eventId = this.hitTestEvent(tap.x, tap.y);
     if (eventId) {
       this.data.selectedEvent = eventId;
@@ -354,15 +385,270 @@ const travelMapScene = Scene.create({
       return true;
     }
     const zoneId = this.hitTestZone(tap.x, tap.y);
-    this.selectZone(zoneId);
+    if (zoneId) {
+      // Check if zone is locked
+      const status = MapHelpers.getStatus(zoneId);
+      const locked = status === MapLayout.ZONE_STATE.LOCKED;
+      if (!locked) {
+        this.selectZone(zoneId);
+        // Trigger selection animation (Task 3)
+        if (this.data.selectSpring) {
+          this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.02 }) : { value: 1.02, velocity: 0 };
+        }
+        // Open zone info panel (Plan 02 - Task 1)
+        this.openZonePanel(zoneId);
+      }
+    } else if (this.data.zonePanel) {
+      // Tap outside any zone - close panel
+      this.closeZonePanel();
+    }
     this.data.selectedEvent = null;
     return true;
+  },
+
+  // Zone info panel methods (Plan 02 - Task 1)
+  openZonePanel: function(zoneId) {
+    const zone = ZONES[zoneId];
+    if (!zone) return;
+
+    const events = (typeof WorldEvents !== 'undefined' && WorldEvents.getForZone) ? WorldEvents.getForZone(zoneId) : [];
+    const landmarks = (typeof Landmarks !== 'undefined' && Landmarks.getAll) ? Landmarks.getAll(zoneId) : [];
+    const discoveredIds = (typeof Landmarks !== 'undefined' && Landmarks.getDiscovered) ? Landmarks.getDiscovered(zoneId) : [];
+    const encounters = zone.encounters || [];
+
+    // Calculate completion percentage
+    const totalLandmarks = landmarks.length;
+    const completedLandmarks = landmarks.filter(l => discoveredIds.indexOf(l.id) !== -1).length;
+    const completedEncounters = 0; // Encounter completion tracked separately
+    const totalItems = totalLandmarks + encounters.length;
+    const completedItems = completedLandmarks + completedEncounters;
+    const completion = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 100;
+
+    // Position panel at bottom
+    const panelY = G.H - 220;
+    const panelW = G.W - 40;
+    const panelH = 200;
+    const panelX = 20;
+
+    // Create panel first so children can reference its bounds
+    this.data.zonePanel = UI.Panel(panelX, panelY, panelW, panelH, null, null, 'elevated');
+    this.data.zonePanel.onClose = () => this.closeZonePanel();
+
+    // Build panel children as components with render functions
+    // Following UI.Dialog pattern: children have render functions that position relative to panel
+    const children = [];
+
+    let ty = panelY + R.spacing.m; // Start below panel top with margin
+
+    // Title: zone name — realm
+    children.push({
+      render: function(ctx) {
+        R.textCenter(ctx, zone.name + ' \u2014 ' + zone.realm, panelX + panelW / 2, ty, R.colors.gold, R.fonts.lg);
+      }
+    });
+    ty += R.spacing.l;
+
+    // Description
+    children.push({
+      render: function(ctx) {
+        R.textCenter(ctx, zone.desc || 'A region waiting to be explored.', panelX + panelW / 2, ty, R.colors.textSecondary, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Divider
+    children.push({
+      render: function(ctx) {
+        ctx.strokeStyle = R.colors.borderHairline;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(panelX + R.spacing.m, ty);
+        ctx.lineTo(panelX + panelW - R.spacing.m, ty);
+        ctx.stroke();
+      }
+    });
+    ty += R.spacing.s;
+
+    // Landmarks header
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Landmarks', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Landmark items
+    for (const lm of landmarks) {
+      const discovered = discoveredIds.indexOf(lm.id) !== -1;
+      const yPos = ty;
+      children.push({
+        render: function(ctx) {
+          const prefix = discovered ? '\u2713 ' : '\u2717 ';
+          const color = discovered ? R.colors.success : R.colors.textMuted;
+          R.text(ctx, prefix + lm.name, panelX + R.spacing.m * 2, yPos, color, R.fonts.xs);
+        }
+      });
+      ty += R.spacing.s;
+    }
+
+    // Encounters header
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Encounters', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.m;
+
+    // Encounter items
+    for (const enc of encounters) {
+      const yPos = ty;
+      children.push({
+        render: function(ctx) {
+          R.text(ctx, '\u2717 ' + enc, panelX + R.spacing.m * 2, yPos, R.colors.textMuted, R.fonts.xs);
+        }
+      });
+      ty += R.spacing.s;
+    }
+
+    // Completion
+    children.push({
+      render: function(ctx) {
+        R.text(ctx, 'Completion: ' + completion + '%', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+      }
+    });
+    ty += R.spacing.l;
+
+    // Active events if any
+    if (events.length > 0) {
+      // Divider
+      children.push({
+        render: function(ctx) {
+          ctx.strokeStyle = R.colors.borderHairline;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(panelX + R.spacing.m, ty);
+          ctx.lineTo(panelX + panelW - R.spacing.m, ty);
+          ctx.stroke();
+        }
+      });
+      ty += R.spacing.s;
+
+      // Active Events header
+      children.push({
+        render: function(ctx) {
+          R.text(ctx, 'Active Events', panelX + R.spacing.m, ty, R.colors.gold, R.fonts.sm);
+        }
+      });
+      ty += R.spacing.m;
+
+      for (const evt of events) {
+        const eventY = ty;
+        // Event label + description
+        children.push({
+          render: function(ctx) {
+            R.text(ctx, evt.label + ' \u2014 ' + (evt.desc || ''), panelX + R.spacing.m * 2, eventY, R.colors.textPrimary, R.fonts.xs);
+          }
+        });
+        ty += R.spacing.s;
+
+        // Event time
+        children.push({
+          render: function(ctx) {
+            R.text(ctx, 'Time: ' + (typeof this.formatRemainingTime === 'function' ? this.formatRemainingTime(evt.remainingTime) : ''), panelX + R.spacing.m * 2, ty, R.colors.textSecondary, R.fonts.xs);
+          }.bind(this)
+        });
+        ty += R.spacing.s;
+
+        // Resolve button
+        const btnW = 100;
+        const btnH = 32;
+        const btnX = panelX + panelW - R.spacing.m - btnW;
+        const btnY = eventY - 4;
+        const resolveBtn = UI.Button(btnX, btnY, btnW, btnH, 'Resolve', null, null, null, 8);
+        resolveBtn.onClick = () => this.resolveEvent(evt.id, zoneId);
+        children.push(resolveBtn);
+
+        ty += R.spacing.m;
+      }
+    }
+
+    // Add children to panel
+    for (const child of children) {
+      this.data.zonePanel.addChild(child);
+    }
+
+    // Animate in
+    if (this.data.panelAnim) {
+      this.data.panelAnim = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 400, damping: 35, target: 1 }) : { value: 1, velocity: 0 };
+    }
+  },
+
+  closeZonePanel: function() {
+    this.data.zonePanel = null;
+    this.data.selectedZone = null;
+    if (this.data.selectSpring) {
+      this.data.selectSpring = (typeof R !== 'undefined' && R.spring) ? R.spring({ stiffness: 300, damping: 30, target: 1.0 }) : { value: 1.0, velocity: 0 };
+    }
+  },
+
+  // Event resolution flow (Plan 02 - Task 2)
+  resolveEvent: function(eventId, zoneId) {
+    if (typeof WorldEvents !== 'undefined' && WorldEvents.resolve) {
+      const result = WorldEvents.resolve(eventId);
+      if (result) {
+        const parts = [];
+        if (result.gold) parts.push(result.gold + ' gold');
+        if (result.xp) parts.push(result.xp + ' XP');
+        if (result.items && result.items.length) {
+          parts.push(result.items.map(i => i.qty + 'x ' + i.id).join(', '));
+        }
+        if (typeof UI !== 'undefined' && UI.Feedback && UI.Feedback.Toast) {
+          UI.Feedback.Toast('Resolved! ' + parts.join(', '), { color: R.colors.gold, icon: '\u2713' });
+        } else if (typeof Notify !== 'undefined' && Notify.show) {
+          Notify.show('Resolved! ' + parts.join(', '), 3, R.colors.gold);
+        }
+      }
+    }
+    this.closeZonePanel();
   },
 
   update: function(dt) {
     if (UI.Modal.active) {
       UI.Modal.handleInput();
       return;
+    }
+    // Handle onboarding tour
+    if (TourSystem.isActive() && TourSystem.active === 'travelMapIntro') {
+      const tap = Input.peekTap();
+      if (tap) {
+        Input.getTap();
+        TourSystem.advance();
+        if (!TourSystem.isActive() && G.state.onboarding) {
+          G.state.onboarding.travelMapIntroSeen = true;
+          OnboardingSystem.advance('travelMap');
+        }
+      }
+      UI.updateButtons(this.data.buttons, dt);
+      return;
+    }
+
+    // Update pulse animations for landmark/event indicators (Task 1)
+    this.data.pulseTime += dt;
+    if (this.data.pulseSprings && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.pulseSprings.landmark = R.spring.step(this.data.pulseSprings.landmark, dt);
+      this.data.pulseSprings.event = R.spring.step(this.data.pulseSprings.event, dt);
+    }
+    // Update selected zone highlight spring (Task 3)
+    if (this.data.selectSpring && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.selectSpring = R.spring.step(this.data.selectSpring, dt);
+    }
+    // Update zone info panel animation (Task 1 - Plan 02)
+    if (this.data.panelAnim && typeof R !== 'undefined' && R.spring && R.spring.step) {
+      this.data.panelAnim = R.spring.step(this.data.panelAnim, dt);
+    }
+    // Update zone panel if open
+    if (this.data.zonePanel && this.data.zonePanel.update) {
+      this.data.zonePanel.update(dt);
     }
 
     UI.updateButtons(this.data.buttons, dt);
@@ -442,11 +728,32 @@ const travelMapScene = Scene.create({
     }
     this.renderHeader(ctx);
     this.renderMap(ctx);
+    // Render minimap in top-right (Task 2)
+    this.renderMinimap(ctx);
+    // Render zone info panel (Plan 02 - Task 1)
+    if (this.data.zonePanel) {
+      ctx.save();
+      // Apply entrance animation
+      const panelAlpha = this.data.panelAnim ? this.data.panelAnim.value : 1;
+      const panelOffset = this.data.panelAnim ? (1 - this.data.panelAnim.value) * 20 : 0;
+      ctx.globalAlpha = panelAlpha;
+      ctx.translate(0, panelOffset);
+      this.data.zonePanel.render(ctx);
+      ctx.restore();
+    }
+    // Render realm progress section at bottom of map (when no detail panel is open)
+    if (!this.data.selectedEvent && !this.data.selectedLandmark && !this.data.selectedZone && !this.data.zonePanel) {
+      this.renderRealmProgress(ctx);
+    }
     if (this.data.selectedEvent) this.renderEventDetail(ctx);
     else if (this.data.selectedLandmark) this.renderLandmarkDetail(ctx);
-    else if (this.data.selectedZone) this.renderDetailPanel(ctx);
+    else if (this.data.selectedZone && !this.data.zonePanel) this.renderDetailPanel(ctx);
     for (const button of this.data.buttons) {
       if (button.visible !== false) button.render(ctx);
+    }
+    // Render onboarding tour callout
+    if (typeof TourSystem !== 'undefined' && TourSystem.isActive() && TourSystem.active === 'travelMapIntro') {
+      TourSystem.render(ctx);
     }
   },
 
@@ -531,6 +838,90 @@ const travelMapScene = Scene.create({
     ctx.restore();
   },
 
+  // Calculate minimap bounds for scaling zone positions (Task 2)
+  calculateMinimapBounds: function() {
+    const entries = MapLayout.ENTRIES;
+    if (!entries.length) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const entry of entries) {
+      minX = Math.min(minX, entry.x);
+      minY = Math.min(minY, entry.y);
+      maxX = Math.max(maxX, entry.x + entry.w);
+      maxY = Math.max(maxY, entry.y + entry.h);
+    }
+    this.data.minimap.realmBounds = { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+  },
+
+  // Render minimap in top-right corner (Task 2)
+  renderMinimap: function(ctx) {
+    const mm = this.data.minimap;
+    if (!mm || !mm.realmBounds || !mm.realmBounds.width) return;
+    const bounds = mm.realmBounds;
+    
+    // Minimap background (with fallback for test env)
+    if (typeof R !== 'undefined' && R.strokeRoundRect) {
+      R.strokeRoundRect(ctx, mm.x, mm.y, mm.w, mm.h, 4, R.colors.surfaceElevated, R.colors.borderHairline);
+    } else {
+      // Fallback: simple rounded rect with stroke
+      const r = 4;
+      ctx.fillStyle = (typeof R !== 'undefined' && R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+      R.roundRect(ctx, mm.x, mm.y, mm.w, mm.h, r, ctx.fillStyle);
+      ctx.strokeStyle = (typeof R !== 'undefined' && R.colors && R.colors.borderHairline) ? R.colors.borderHairline : 'rgba(232,160,48,0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(mm.x + 0.5, mm.y + 0.5, mm.w - 1, mm.h - 1);
+    }
+    
+    // Draw zones grouped by realm
+    const realms = ['manushya', 'sadhaka', 'yogi', 'siddha', 'mukta'];
+    
+    for (const realm of realms) {
+      const realmEntries = MapLayout.ENTRIES.filter(e => e.realm === realm);
+      if (!realmEntries.length) continue;
+      
+      // Draw realm separator line (subtle)
+      const firstY = realmEntries[0].y;
+      const ly = mm.y + 2 + (firstY - bounds.minY) / bounds.height * (mm.h - 4);
+      if (realm !== 'manushya') {
+        ctx.strokeStyle = R.colors.accentMuted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mm.x + 2, Math.floor(ly));
+        ctx.lineTo(mm.x + mm.w - 2, Math.floor(ly));
+        ctx.stroke();
+      }
+      
+      // Draw zones in this realm
+      for (const entry of realmEntries) {
+        const mx = mm.x + 2 + (entry.x - bounds.minX) / bounds.width * (mm.w - 4);
+        const my = mm.y + 2 + (entry.y - bounds.minY) / bounds.height * (mm.h - 4);
+        const mw = Math.max(1, entry.w / bounds.width * (mm.w - 4));
+        const mh = Math.max(1, entry.h / bounds.height * (mm.h - 4));
+        ctx.fillStyle = (typeof R !== 'undefined' && R.colors && R.colors.textMuted) ? R.colors.textMuted : '#6a7088';
+        ctx.fillRect(Math.floor(mx), Math.floor(my), Math.floor(mw), Math.floor(mh));
+      }
+    }
+    
+    // Draw current viewport rectangle (gold stroke)
+    const viewport = this.getMapViewport();
+    const metrics = this.getMapMetrics();
+    const scale = metrics.scale;
+    
+    // Visible area in logical coordinates
+    const viewLeft = (-this.data.mapX) / scale;
+    const viewTop = (viewport.y - metrics.viewport.y - this.data.mapY) / scale;
+    const viewRight = viewLeft + viewport.w / scale;
+    const viewBottom = viewTop + (viewport.h - 8) / scale; // account for detail panel
+    
+    const vx = mm.x + 2 + (viewLeft - bounds.minX) / bounds.width * (mm.w - 4);
+    const vy = mm.y + 2 + (viewTop - bounds.minY) / bounds.height * (mm.h - 4);
+    const vw = Math.max(2, (viewRight - viewLeft) / bounds.width * (mm.w - 4));
+    const vh = Math.max(2, (viewBottom - viewTop) / bounds.height * (mm.h - 4));
+    
+    ctx.strokeStyle = R.colors.gold;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(Math.floor(vx), Math.floor(vy), Math.floor(vw), Math.floor(vh));
+  },
+
   renderRegion: function(ctx, entry) {
     const rect = this.getRegionRect(entry);
     const status = MapHelpers.getStatus(entry.zoneId);
@@ -538,14 +929,31 @@ const travelMapScene = Scene.create({
     const statusColor = MapHelpers.getStatusColor(status);
     const selected = this.data.selectedZone === entry.zoneId;
     const locked = status === MapLayout.ZONE_STATE.LOCKED;
+    
+    // Get zone data for requirements and progress
+    const zone = (typeof ZONES !== 'undefined') ? ZONES[entry.zoneId] : null;
+    const worldState = G.state.worldState || {};
+    const zoneProgress = zone ? this.calculateZoneProgress(zone, worldState) : { current: 0, total: 0, percentage: 0 };
+    const requirementText = locked && zone ? this.getZoneRequirementText(zone, ZONES) : '';
 
+    // Selected zone highlight with scale animation (Task 3)
+    const selectScale = (selected && this.data.selectSpring) ? this.data.selectSpring.value : 1;
+    const cx = rect.x + rect.w / 2;
+    const cy = rect.y + rect.h / 2;
+    
     ctx.save();
+    if (selected && selectScale !== 1) {
+      ctx.translate(cx, cy);
+      ctx.scale(selectScale, selectScale);
+      ctx.translate(-cx, -cy);
+    }
     if (locked) ctx.globalAlpha = 0.58;
     R.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, R.radius.l, entry.color);
     ctx.fillStyle = locked ? R.colors.overlayMedium : R.colors.overlayMuted;
     R.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, R.radius.l, ctx.fillStyle);
-    ctx.strokeStyle = selected ? R.colors.goldLight : statusColor;
-    ctx.lineWidth = selected ? 3 : 2;
+    // Gold stroke (R.colors.focus) for selected zone (Task 3)
+    ctx.strokeStyle = selected ? (R.colors.focus || R.colors.gold) : statusColor;
+    ctx.lineWidth = selected ? 2 : 2;
     ctx.strokeRect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2);
 
     const icon = locked ? '\u25c7' : (status === MapLayout.ZONE_STATE.COMPLETED ? '\u2713' : '\u25cf');
@@ -553,16 +961,75 @@ const travelMapScene = Scene.create({
     ctx.font = R.fonts.sm;
     ctx.fillStyle = entry.textColor || R.colors.textPrimary;
     ctx.fillText(icon + ' ' + entry.name, rect.x + 10, rect.y + 19);
+    
+    // Pulsing landmark/event discovery indicators (Task 1)
+    if (!locked && !R.reducedMotion()) {
+      const reduced = false;
+      // Check for undiscovered landmarks
+      const landmarks = Landmarks.getAll(entry.zoneId);
+      const discoveredIds = Landmarks.getDiscovered(entry.zoneId);
+      const hasUndiscoveredLandmarks = landmarks.some(l => discoveredIds.indexOf(l.id) === -1);
+      // Check for active events
+      const events = MapHelpers.getWorldEvents(entry.zoneId);
+      const hasActiveEvents = events.length > 0;
+      
+      let indicatorX = rect.x + 10 + ctx.measureText(icon + ' ' + entry.name).width + 8;
+      const indicatorY = rect.y + 19;
+      
+       if (hasUndiscoveredLandmarks) {
+         // Pulsing gold dot (🔶)
+         const springVal = this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1;
+         ctx.save();
+         ctx.translate(indicatorX, indicatorY - 7);
+         ctx.scale(springVal, springVal);
+         ctx.font = R.fonts.md;
+         ctx.fillStyle = R.colors.gold;
+         ctx.fillText('\uD83D\uD38E', 0, 0); // 🔶 (large orange diamond)
+         ctx.restore();
+         indicatorX += 18 * (this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1);
+       }
+       
+       if (hasActiveEvents) {
+         // Pulsing scroll icon (📜)
+         const springVal = this.data.pulseSprings ? this.data.pulseSprings.event.value : 1;
+         ctx.save();
+         ctx.translate(indicatorX, indicatorY - 7);
+         ctx.scale(springVal, springVal);
+         ctx.font = R.fonts.md;
+         ctx.fillStyle = R.colors.gold;
+         ctx.fillText('\uD83D\uDCDC', 0, 0); // 📜 (scroll)
+         ctx.restore();
+       }
+    }
+    
+    let textY = rect.y + 36;
+    
+    // Lock indicator and requirement text for locked zones
+    if (locked && requirementText) {
+      ctx.font = R.fonts.xs;
+      ctx.fillStyle = R.colors.gold;
+      ctx.fillText('\uD83D\uDD12', rect.x + 10, textY); // Lock icon 🔒
+      ctx.fillStyle = R.colors.textMuted;
+      ctx.fillText(requirementText, rect.x + 26, textY);
+      textY += 16;
+    }
+    
+    // Status text
     ctx.font = R.fonts.xs;
     ctx.fillStyle = locked ? R.colors.textSecondary : statusColor;
     ctx.fillText(locked ? 'LOCKED' : status.toUpperCase() + '  ' + completion + '%', rect.x + 10, rect.y + rect.h - 10);
 
-    if (!locked) {
-      const barX = rect.x + 10;
-      const barY = rect.y + rect.h - 6;
-      const barW = rect.w - 20;
-      R.roundRect(ctx, barX, barY, barW, 3, R.colors.overlayDark);
-      if (completion > 0) R.roundRect(ctx, barX, barY, barW * completion / 100, 3, statusColor);
+    // Progress bar for ALL zones (4px height, gold fill, surfaceElevated background)
+    const barX = rect.x + 10;
+    const barY = rect.y + rect.h - 6;
+    const barW = rect.w - 20;
+    const barH = (R.spacing && R.spacing.xs) ? R.spacing.xs : 4; // 4px
+    const barR = 2; // small radius for progress bar
+    const bgColor = (R.colors && R.colors.surfaceElevated) ? R.colors.surfaceElevated : '#222240';
+    const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    R.roundRect(ctx, barX, barY, barW, barH, barR, bgColor);
+    if (zoneProgress.percentage > 0) {
+      R.roundRect(ctx, barX, barY, Math.floor(barW * zoneProgress.percentage / 100), barH, barR, fillColor);
     }
 
     this.renderLandmarkIndicators(ctx, entry, rect, locked);
@@ -810,7 +1277,7 @@ const travelMapScene = Scene.create({
       const btnH = 36;
 
       R.roundRect(ctx, btnX, btnY, btnW, btnH, R.radius.m, R.colors.goldDark);
-      ctx.fillStyle = R.colors.white;
+      ctx.fillStyle = R.colors.textPrimary;
       ctx.font = R.fonts.sm;
       ctx.textAlign = 'center';
       ctx.fillText(evt.resolveLabel || 'Resolve', btnX + btnW / 2, btnY + 22);
@@ -889,6 +1356,182 @@ const travelMapScene = Scene.create({
       ctx.fillStyle = R.colors.textSecondary;
       ctx.font = R.fonts.xs;
       ctx.fillText('Influence: ' + Math.floor(region.value || 0) + '  \u2022  ' + control.toUpperCase(), x + 18, y + 171);
+    }
+  },
+
+  // Helper: Get zone requirement text for locked zones
+  getZoneRequirementText: function(zone, allZones) {
+    if (!zone) return '';
+    const prereqs = [];
+    
+    // Zone prerequisite
+    if (zone.reqZone && allZones) {
+      const reqZone = allZones[zone.reqZone];
+      if (reqZone) {
+        prereqs.push('Complete ' + reqZone.name);
+      } else {
+        prereqs.push('Complete ' + zone.reqZone);
+      }
+    }
+    
+    // Level prerequisite
+    if (zone.reqLevel && zone.reqLevel > 1) {
+      prereqs.push('Reach Level ' + zone.reqLevel);
+    }
+    
+    return prereqs.join(', ');
+  },
+
+  // Helper: Calculate zone progress based on landmarks and encounters
+  calculateZoneProgress: function(zone, worldState) {
+    if (!zone) return { current: 0, total: 0, percentage: 100 };
+    
+    // Get landmarks for this zone from ZONE_LANDMARKS (real data structure)
+    const landmarkIds = (typeof ZONE_LANDMARKS !== 'undefined') ? (ZONE_LANDMARKS[zone.id] || []) : (zone.landmarks || []);
+    
+    // Get encounters for this zone - try WorldEvents or zone.encounters
+    let encounterIds = zone.encounters || [];
+    if (encounterIds.length === 0 && typeof WorldEvents !== 'undefined' && WorldEvents.getForZone) {
+      const events = WorldEvents.getForZone(zone.id);
+      encounterIds = events.map(function(e) { return e.id; });
+    }
+    
+    const total = landmarkIds.length + encounterIds.length;
+    
+    if (total === 0) return { current: 0, total: 0, percentage: 100 };
+    
+    const discoveredLandmarks = (worldState && worldState.discoveredLandmarks) || [];
+    const encounterHistory = (worldState && worldState.encounterHistory) || [];
+    
+    // Count discovered landmarks in this zone
+    let current = 0;
+    for (const landmarkId of landmarkIds) {
+      if (discoveredLandmarks.indexOf(landmarkId) !== -1) current++;
+    }
+    
+    // Count cleared encounters in this zone
+    for (const encounterId of encounterIds) {
+      const cleared = encounterHistory.some(function(h) {
+        return h.zone === zone.id && h.encounter === encounterId && h.result === 'victory';
+      });
+      if (cleared) current++;
+    }
+    
+    const percentage = Math.min(100, Math.max(0, Math.floor((current / total) * 100)));
+    return { current, total, percentage };
+  },
+
+  // Helper: Calculate realm progress
+  calculateRealmProgress: function(realmName, zones, worldState) {
+    if (!zones) return { completed: 0, total: 0, percentage: 0, remaining: 0 };
+    
+    // Filter zones in this realm
+    const realmZones = [];
+    for (const zoneId of Object.keys(zones)) {
+      if (zones[zoneId].realm === realmName) realmZones.push(zones[zoneId]);
+    }
+    
+    if (realmZones.length === 0) return { completed: 0, total: 0, percentage: 0, remaining: 0 };
+    
+    let completed = 0;
+    for (const zone of realmZones) {
+      const progress = this.calculateZoneProgress(zone, worldState);
+      if (progress.percentage >= 100) completed++;
+    }
+    
+    const total = realmZones.length;
+    const percentage = Math.floor((completed / total) * 100);
+    const remaining = total - completed;
+    
+    return { completed, total, percentage, remaining, realmName };
+  },
+
+  // Render realm progress section at bottom of map
+  renderRealmProgress: function(ctx) {
+    const worldState = G.state.worldState || {};
+    const zones = (typeof ZONES !== 'undefined') ? ZONES : {};
+    
+    // Determine current realm from player's highest completed zone or current zone
+    let currentRealm = 'manushya';
+    const realmOrder = ['manushya', 'sadhaka', 'yogi', 'siddha', 'mukta'];
+    let highestCompletedIndex = 0;
+    
+    for (const zoneId of Object.keys(zones)) {
+      const zone = zones[zoneId];
+      const progress = this.calculateZoneProgress(zone, worldState);
+      if (progress.percentage >= 100) {
+        const realmIdx = realmOrder.indexOf(zone.realm);
+        if (realmIdx > highestCompletedIndex) {
+          highestCompletedIndex = realmIdx;
+          currentRealm = zone.realm;
+        }
+      }
+    }
+    
+    // Also check current zone
+    if (G.state.currentZone && zones[G.state.currentZone]) {
+      const currentZoneRealm = zones[G.state.currentZone].realm;
+      const realmIdx = realmOrder.indexOf(currentZoneRealm);
+      if (realmIdx > highestCompletedIndex) {
+        currentRealm = currentZoneRealm;
+      }
+    }
+    
+    const realmProgress = this.calculateRealmProgress(currentRealm, zones, worldState);
+    const totalRealms = realmOrder.length;
+    const currentRealmIndex = realmOrder.indexOf(currentRealm) + 1;
+    
+    // Position at bottom of map
+    const margin = 16;
+    const panelW = G.W - margin * 2;
+    const panelH = 72;
+    const panelX = margin;
+    const panelY = G.H - panelH - margin;
+    
+    // Double-bezel panel (with fallback for test environments)
+    if (R.doubleBezel) {
+      R.doubleBezel(ctx, panelX, panelY, panelW, panelH, {
+        fill: (R.colors && R.colors.semantic && R.colors.semantic.surface) ? R.colors.semantic.surface : '#1a1a30',
+        border: (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030'
+      });
+    } else {
+      // Fallback: simple rounded rect with border
+      const panelR = R.radius ? R.radius.l : 10;
+      const panelFill = (R.colors && R.colors.semantic && R.colors.semantic.surface) ? R.colors.semantic.surface : '#1a1a30';
+      const panelBorder = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, panelR, panelFill);
+      ctx.strokeStyle = panelBorder;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
+    }
+    
+    // Title
+    ctx.textAlign = 'center';
+    ctx.font = R.fonts.lg;
+    ctx.fillStyle = R.colors.textPrimary;
+    ctx.fillText('Realm ' + currentRealmIndex + '/' + totalRealms + ' \u2014 ' + realmProgress.percentage + '% complete', G.W / 2, panelY + 24);
+    
+    // Requirement text
+    ctx.font = R.fonts.sm;
+    ctx.fillStyle = R.colors.textMuted;
+    if (realmProgress.remaining > 0) {
+      ctx.fillText('Complete ' + realmProgress.remaining + ' more zone' + (realmProgress.remaining > 1 ? 's' : '') + ' in ' + currentRealm, G.W / 2, panelY + 44);
+    } else {
+      ctx.fillText('Realm ' + currentRealm + ' complete', G.W / 2, panelY + 44);
+    }
+    
+    // Progress bar (16px height = 4x zone bar)
+    const barX = panelX + 16;
+    const barY = panelY + 52;
+    const barW = panelW - 32;
+    const barH = 16;
+    const radius = 4;
+    const bgColor = (R.colors && R.colors.semantic && R.colors.semantic.surfaceElevated) ? R.colors.semantic.surfaceElevated : '#222240';
+    const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
+    
+    R.roundRect(ctx, barX, barY, barW, barH, radius, bgColor);
+    if (realmProgress.percentage > 0) {
+      R.roundRect(ctx, barX, barY, Math.floor(barW * realmProgress.percentage / 100), barH, radius, fillColor);
     }
   }
 });

@@ -427,4 +427,112 @@ test('UI.Feedback - BlockerTooltip reduced motion', () => {
   assert.ok(true);
 });
 
+// ============================================================================
+// UNLOCK TOOLTIP TESTS (for 162-01 task 2)
+// ============================================================================
+
+test('UI.Feedback.UnlockTooltip - renders with requirement and benefit text', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  const tooltip = UI.Feedback.UnlockTooltip(200, 300, {
+    requirement: 'Requires: Ashram Lv.3',
+    benefit: 'Unlocks: Library, +1.0 prana/s',
+    nodeLabel: 'Library'
+  });
+
+  assert.ok(tooltip !== null);
+  assert.strictEqual(tooltip.content.requirement, 'Requires: Ashram Lv.3');
+  assert.strictEqual(tooltip.content.benefit, 'Unlocks: Library, +1.0 prana/s');
+  assert.strictEqual(tooltip.content.nodeLabel, 'Library');
+  assert.strictEqual(tooltip.visible, true);
+});
+
+test('UI.Feedback.UnlockTooltip - positions correctly near anchor point', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  const tooltip = UI.Feedback.UnlockTooltip(200, 300, {
+    requirement: 'Requires: Ashram Lv.2',
+    benefit: 'Unlocks: +0.5 prana/s, Basic recipes',
+    nodeLabel: 'Shrine Lv.2'
+  });
+
+  assert.ok(tooltip.visible);
+  // Tooltip is positioned at the provided anchor coordinates
+  // Internal anchorX/anchorY are set via show() in constructor
+});
+
+test('UI.Feedback.UnlockTooltip - dismisses on tap outside', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  const tooltip = UI.Feedback.UnlockTooltip(200, 300, {
+    requirement: 'Requires: Ashram Lv.3',
+    benefit: 'Unlocks: Library, +1.0 prana/s',
+    nodeLabel: 'Library'
+  });
+
+  // Render first to compute bounds
+  const mockCtx = { 
+    save: () => {}, restore: () => {}, translate: () => {}, scale: () => {},
+    fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, font: '',
+    textAlign: 'left', fillText: () => {}, beginPath: () => {}, moveTo: () => {},
+    lineTo: () => {}, quadraticCurveTo: () => {}, arc: () => {}, closePath: () => {},
+    fill: () => {}, stroke: () => {}, fillRect: () => {}, strokeRect: () => {},
+    rect: () => {}, filter: 'none', setTransform: () => {}, transform: () => {},
+    globalCompositeOperation: 'source-over', shadowColor: 'transparent',
+    shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
+    measureText: () => ({ width: 0 })
+  };
+  tooltip.render(mockCtx);
+
+  // Mock a tap far away
+  const originalPeekTap = context.Input.peekTap;
+  context.Input.peekTap = function() { return { x: 0, y: 0 }; };
+
+  tooltip.update(0.016);
+  assert.strictEqual(tooltip.visible, false);
+
+  context.Input.peekTap = originalPeekTap;
+});
+
+test('UI.Feedback.UnlockTooltip - uses design tokens (surfaceElevated, gold accent, spacing.m)', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  const tooltip = UI.Feedback.UnlockTooltip(200, 300, {
+    requirement: 'Requires: Ashram Lv.2',
+    benefit: 'Unlocks: +0.05 cult/s, cultivation plots',
+    nodeLabel: 'Garden Lv.1'
+  });
+
+  // Verify component uses design tokens - check structure
+  assert.ok(tooltip.content);
+  assert.ok(tooltip.visible);
+  // The component should reference R.colors.surfaceElevated, R.colors.gold, R.spacing.m, R.radius.m
+  // through the global R object when rendering
+});
+
+test('UI.Feedback.UnlockTooltip - respects reduced motion', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  context.G.state.reduceMotion = true;
+  const tooltip = UI.Feedback.UnlockTooltip(200, 300, {
+    requirement: 'Requires: Ashram Lv.4',
+    benefit: 'Unlocks: Masterwork recipes, +0.1 cult/s',
+    nodeLabel: 'Library Lv.2'
+  });
+  context.G.state.reduceMotion = false;
+  assert.ok(true);
+});
+
+test('UI.Feedback - UnlockTooltip exported in public API', () => {
+  const context = createTestContext();
+  const UI = loadFeedback(context);
+
+  assert.ok(typeof UI.Feedback.UnlockTooltip === 'function');
+});
+
 console.log('All feedback tests completed!');

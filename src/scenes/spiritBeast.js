@@ -67,12 +67,12 @@ const spiritBeastScene = Scene.create({
         btn.render = function(ctx) {
           const bx = this.x, by = this.y, bw = this.w, bh = this.h;
           R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
           if (!this._active) ctx.globalAlpha = 0.7;
           const beastData = SPIRIT_BEASTS[this._beast.id];
-          R.text(ctx, (this._active ? '\u2605 ' : '') + this._beast.name, bx + 14, by + 16, this._active ? R.colors.gold : R.colors.text, R.fonts.md);
+          R.text(ctx, (this._active ? '\u2605 ' : '') + this._beast.name, bx + 14, by + 16, this._active ? R.colors.gold : R.colors.textPrimary, R.fonts.md);
           R.text(ctx, 'Tier ' + this._beast.tier + ' Lv.' + this._beast.level + ' | ' + (beastData ? beastData.skill : '?'), bx + 14, by + 30, R.colors.textDim, R.fonts.sm);
           // Stats row
           const bonus = getBeastBonus(beast);
@@ -405,7 +405,7 @@ const spiritBeastScene = Scene.create({
   render: function(ctx) {
     Scene.drawHeader(ctx, 76, 'Spirit Beasts', 22);
     R.textCenter(ctx, 'Active: ' + (G.state.activeBeast ? ((SPIRIT_BEASTS[G.state.activeBeast] || {}).name || G.state.activeBeast) : 'None'), G.W / 2, 46, R.colors.gold, R.fonts.sm);
-    R.textCenter(ctx, 'Prana: ' + Math.floor(G.state.prana || 0) + ' | Fish: ' + (G.state.fishCaught || 0), G.W / 2, 64, R.colors.text, R.fonts.sm);
+    R.textCenter(ctx, 'Prana: ' + Math.floor(G.state.prana || 0) + ' | Fish: ' + (G.state.fishCaught || 0), G.W / 2, 64, R.colors.textPrimary, R.fonts.sm);
 
     const top = this.getContentTop();
     Scene.clipContent(ctx, this);

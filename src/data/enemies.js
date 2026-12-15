@@ -20,11 +20,11 @@ const ENEMY_ABILITIES = {
 };
 
 const ENEMIES = {
-  bandit:      { name: 'Bandit',          hp: 74,  str: 12, agi: 5,  mag: 2,  def: 4,  ailment: 'none',    xp: 15,  gold: 12,  minLvl: 1, abilities: ['bite'] },
+  bandit:      { name: 'Bandit',          hp: 30,  str: 10, agi: 5,  mag: 2,  def: 4,  ailment: 'none',    xp: 15,  gold: 12,  minLvl: 1, abilities: ['bite'] },
   wolf:        { name: 'Wolf',            hp: 40,  str: 11, agi: 7,  mag: 1,  def: 4,  ailment: 'none',    xp: 15,  gold: 10,  minLvl: 2, abilities: ['bite', 'howl'] },
-  giantSpider: { name: 'Giant Spider',    hp: 40,  str: 10, agi: 6,  mag: 4,  def: 5,  ailment: 'visha',   xp: 15,  gold: 12,  minLvl: 4, abilities: ['poisonBite', 'webSpray'] },
-  rakshasa:    { name: 'Rakshasa',        hp: 70,  str: 14, agi: 8,  mag: 7,  def: 7,  ailment: 'none',    xp: 80,  gold: 10, minLvl: 6, abilities: ['crush', 'lifeDrain'] },
-  wildBoar:    { name: 'Wild Boar',       hp: 65,  str: 13, agi: 4,  mag: 1,  def: 6,  ailment: 'none',    xp: 15,  gold: 10,  minLvl: 2, abilities: ['bite', 'crush'] },
+  giantSpider: { name: 'Giant Spider',    hp: 45,  str: 10, agi: 6,  mag: 4,  def: 5,  ailment: 'visha',   xp: 15,  gold: 12,  minLvl: 4, abilities: ['poisonBite', 'webSpray'] },
+  rakshasa:    { name: 'Rakshasa',        hp: 55,  str: 12, agi: 8,  mag: 7,  def: 7,  ailment: 'none',    xp: 80,  gold: 10, minLvl: 6, abilities: ['crush', 'lifeDrain'] },
+  wildBoar:    { name: 'Wild Boar',       hp: 50,  str: 11, agi: 4,  mag: 1,  def: 6,  ailment: 'none',    xp: 15,  gold: 10,  minLvl: 2, abilities: ['bite', 'crush'] },
   snake:       { name: 'Cobra',           hp: 35,  str: 8,  agi: 8,  mag: 3,  def: 3,  ailment: 'visha',   xp: 15,  gold: 10,  minLvl: 3, abilities: ['poisonBite', 'venomSpit'] },
   wraith:      { name: 'Wraith',          hp: 45,  str: 6,  agi: 9,  mag: 12, def: 5,  ailment: 'shila',   xp: 35,  gold: 8,  minLvl: 5, abilities: ['shadowBolt', 'soulSiphon'] },
   darkElf:     { name: 'Dark Elf',        hp: 65,  str: 11, agi: 14, mag: 10, def: 6,  ailment: 'visha',   xp: 50,  gold: 12, minLvl: 8, abilities: ['poisonBite', 'shadowBolt'] },
@@ -73,20 +73,56 @@ const ZONE_ENEMIES = {
   tapobhumi:  ['tapasvi', 'rudra', 'brahmarishi', 'mahadeva', 'pralaya', 'seraphim']
 };
 
-function createEnemyState(id, level, zoneTier) {
+const ZONE_TIER_MULTIPLIERS = {
+  aryavarta: 1.0,
+  dandaka: 1.3,
+  meru: 1.6,
+  patala: 2.0,
+  svarga: 2.5,
+  tapobhumi: 3.0
+};
+
+const FIRST_BATTLE_OVERRIDE = { hp: 30, str: 10, maxHp: 30 };
+
+function createEnemyState(id, level, zoneTier, isFirstBattle) {
   const e = ENEMIES[id];
   const zoneMult = zoneTier || 1;
+  // First battle override: HP 30, str 10 regardless of zone/formula
+  if (isFirstBattle) {
+    return {
+      id: id, name: e.name,
+      hp: FIRST_BATTLE_OVERRIDE.hp,
+      maxHp: FIRST_BATTLE_OVERRIDE.maxHp,
+      mp: Math.floor((e.mag || 1) * 1 * 0.4),
+      maxMp: Math.floor((e.mag || 1) * 1 * 0.4),
+      str: FIRST_BATTLE_OVERRIDE.str,
+      agi: Math.floor(e.agi * 1),
+      mag: Math.floor(e.mag * 1),
+      def: Math.floor(e.def * 1),
+      level: level,
+      ailments: {},
+      ailment: e.ailment,
+      abilities: e.abilities || [],
+      patterns: ENEMY_PATTERNS[id] ? ENEMY_PATTERNS[id].slice() : null,
+      patternIndex: 0,
+      xp: Math.floor(e.xp * 1),
+      gold: Math.floor(e.gold * 1)
+    };
+  }
   // Never scale enemies DOWN below their base stats — a level-1 player
   // fighting a minLvl-6 Rakshasa must not find it weaker than a Bandit.
   const levelScale = 1 + Math.max(0, level - e.minLvl) * 0.18;
+  // Apply zone tier multiplier: baseHP * zoneTier, baseStr * (zoneTier * 0.8)
+  const hpScale = levelScale * zoneMult;
+  const strScale = levelScale * (zoneMult * 0.8 + 0.2); // 1.25x for zone 1.3, etc.
   const scale = levelScale * zoneMult;
   return {
     id: id, name: e.name,
-    hp: Math.floor(e.hp * scale),
-    maxHp: Math.floor(e.hp * scale),
+    hp: Math.floor(e.hp * hpScale),
+    maxHp: Math.floor(e.hp * hpScale),
     mp: Math.floor((e.mag || 1) * scale * 0.4),
     maxMp: Math.floor((e.mag || 1) * scale * 0.4),
-    str: Math.floor(e.str * scale),
+    str: Math.floor(e.str * strScale),
     agi: Math.floor(e.agi * scale),
     mag: Math.floor(e.mag * scale),
     def: Math.floor(e.def * scale),

@@ -19,14 +19,15 @@
   // counter after each group's scripts have loaded and run. The overlay
   // DOM is updated directly via property changes — no event listeners needed.
   window.__mythikaLoadTracker = (function() {
-    var TOTAL = 110; // 16 engine + 21 data + 31 systems + 14 ui + 27 scenes + 1 boot
+    var TOTAL = 114; // 18 engine + 21 data + 32 systems + 15 ui + 24 critical scenes + 3 lazy scenes + 1 boot
     var GROUPS = [
-      { name: 'engine',  cumDone: 16 },
-      { name: 'data',    cumDone: 37 },
-      { name: 'systems', cumDone: 68 },
-      { name: 'ui',      cumDone: 82 },
+      { name: 'engine',  cumDone: 18 },
+      { name: 'data',    cumDone: 38 },
+      { name: 'systems', cumDone: 70 },
+      { name: 'ui',      cumDone: 85 },
       { name: 'scenes',  cumDone: 109 },
-      { name: 'boot',    cumDone: 110 }
+      { name: 'lazy-scenes', cumDone: 112 },
+      { name: 'boot',    cumDone: 113 }
     ];
     var currentGroup = 0;
     var barEl = null;
@@ -111,12 +112,17 @@
   <div class="load-progress"><div class="load-progress-bar"></div></div>
   <div class="load-progress-label">Loading engine 0%</div>
   <div id="status-bar"></div>
+  <div id="lazy-load-indicator" class="lazy-load-indicator" style="display:none;">
+    <div class="lazy-spinner"></div>
+    <span class="lazy-load-text">Loading scene...</span>
+  </div>
 </div>
 
 <script>__mythikaProbeGroup('engine','start')</script>
 <script src="src/engine/viewport.js"></script>
 <script src="src/engine/tinyraycaster.js"></script>
 <script src="src/engine/raycaster.js"></script>
+<script src="src/engine/errorReporter.js"></script>
 <script src="src/engine/game.js"></script>
 <script src="src/engine/lifecycle.js"></script>
 <script src="src/engine/scene.js"></script>
@@ -127,6 +133,7 @@
 <script src="src/engine/deprecation.js"></script>
 <script src="src/engine/input.js"></script>
 <script src="src/engine/audio.js"></script>
+<script src="src/ui/design-tokens.js"></script>
 <script src="src/engine/renderer.js"></script>
 <script src="src/engine/backgrounds.js"></script>
 <script>__mythikaProbeGroup('engine','end'); __mythikaProbeGroup('data','start'); __mythikaLoadTracker.step(1)</script>
@@ -167,6 +174,7 @@
 <script src="src/systems/landmarks.js"></script>
 <script src="src/systems/bond.js"></script>
 <script src="src/systems/save.js"></script>
+<script src="src/systems/onboarding.js"></script>
 <script src="src/systems/farm.js"></script>
 <script src="src/systems/quest.js"></script>
 <script src="src/systems/achievements.js"></script>
@@ -186,6 +194,7 @@
   <script>__mythikaProbeGroup('systems','end'); __mythikaProbeGroup('ui','start'); __mythikaLoadTracker.step(3)</script>
 <script src="src/ui/component.js"></script>
 <script src="src/ui/button.js"></script>
+<script src="src/ui/fab.js"></script>
 <script src="src/ui/panel.js"></script>
 <script src="src/ui/progressBar.js"></script>
 <script src="src/ui/text.js"></script>
@@ -195,6 +204,7 @@
 <script src="src/ui/card.js"></script>
 <script src="src/ui/heroSurface.js"></script>
 <script src="src/ui/feedback.js"></script>
+<script src="src/ui/hud.js"></script>
 <script>__mythikaProbeGroup('ui','end'); __mythikaProbeGroup('scenes','start'); __mythikaLoadTracker.step(4)</script>
 <script src="src/scenes/title.js"></script>
 <script src="src/scenes/characterCreate.js"></script>
@@ -202,7 +212,6 @@
 <script src="src/scenes/map_helpers.js"></script>
 <script src="src/scenes/travelMap.js"></script>
 <script src="src/scenes/zoneExploration.js"></script>
-<script src="src/scenes/combatScene.js"></script>
 <script src="src/scenes/party.js"></script>
 <script src="src/scenes/cultivationScene.js"></script>
 <script src="src/scenes/alchemyScene.js"></script>
@@ -211,7 +220,6 @@
 <script src="src/scenes/forge.js"></script>
 <script src="src/scenes/tournament.js"></script>
 <script src="src/scenes/trials.js"></script>
-<script src="src/scenes/bazaar.js"></script>
 <script src="src/scenes/farm.js"></script>
 <script src="src/scenes/fishing.js"></script>
 <script src="src/scenes/settings.js"></script>
@@ -222,7 +230,10 @@
 <script src="src/scenes/welcome.js"></script>
 <script src="src/scenes/journeyScene.js"></script>
 <script src="src/scenes/encounterScene.js"></script>
-<script>__mythikaProbeGroup('scenes','end'); __mythikaProbeGroup('boot','start'); __mythikaLoadTracker.step(5)</script>
+<script>__mythikaProbeGroup('scenes','end'); __mythikaProbeGroup('lazy-scenes','start'); __mythikaLoadTracker.step(5)</script>
+<!-- Lazy scenes loaded via dynamic import in main.js -->
+<!-- bazaar.js, saveLoad.js, combatScene.js -->
+<script>__mythikaProbeGroup('lazy-scenes','end'); __mythikaProbeGroup('boot','start'); __mythikaLoadTracker.step(6)</script>
 <script src="src/main.js"></script>
 <script>__mythikaProbeGroup('boot','end'); __mythikaLoadTracker.step(6)</script>
 <script>

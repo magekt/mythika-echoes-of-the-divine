@@ -15,8 +15,8 @@ UI.ProgressBar = function(x, y, w, h, color, bgColor) {
     },
 
     render: function(ctx) {
-      const r = 4; // 4px radius for 8px height bar
-      // Background track with borderHairline
+      const r = R.radius.s;
+      // Background track
       R.roundRect(ctx, this.x, this.y, this.w, this.h, r, this.bgColor);
       
       // Subtle border
@@ -35,7 +35,7 @@ UI.ProgressBar = function(x, y, w, h, color, bgColor) {
       ctx.closePath();
       ctx.stroke();
       
-      // Fill with solid gold color (no gradient per design spec)
+      // Fill with solid color
       const pct = this.maxValue > 0 ? Math.max(0, Math.min(1, this.value / this.maxValue)) : 0;
       if (pct > 0) {
         const fillW = (this.w - 2) * pct;
@@ -44,20 +44,20 @@ UI.ProgressBar = function(x, y, w, h, color, bgColor) {
       
       if (this.showText) {
         const t = this.text || Math.floor(this.value) + '/' + Math.floor(this.maxValue);
-        R.textCenter(ctx, t, this.x + this.w / 2, this.y + this.h / 2 + 4, this.textColor, R.fonts.sm);
+        R.textCenter(ctx, t, this.x + this.w / 2, this.y + this.h / 2 + R.spacing.xs, this.textColor, R.fonts.md);
       }
     }
   };
 };
 
 UI.HPBar = function(x, y, w) {
-  return UI.ProgressBar(x, y, w, 10, R.colors.hp);
+  return UI.ProgressBar(x, y, w, 8, R.colors.hp);
 };
 
 UI.MPBar = function(x, y, w) {
-  return UI.ProgressBar(x, y, w, 10, R.colors.mp);
+  return UI.ProgressBar(x, y, w, 8, R.colors.mp);
 };
 
 UI.XPBar = function(x, y, w) {
-  return UI.ProgressBar(x, y, w, 10, R.colors.exp);
+  return UI.ProgressBar(x, y, w, 8, R.colors.exp);
 };

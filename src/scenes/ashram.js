@@ -6,7 +6,55 @@ const ashramScene = Scene.create({
     popup: null,
     scrollY: 0,
     contentHeight: 0,
-    _bgAlpha: 0
+    _bgAlpha: 0,
+    // Progression tree data
+    progressionNodes: [],
+    progressionLines: [],
+    selectedNode: null,
+    treeVisible: true,
+    unlockTooltip: null,
+    rateTooltip: null
+  },
+
+  // Helper: Compute rate breakdown for tooltip
+  getRateBreakdown: function() {
+    const cultTotal = CultivationSystem.getCultivationPerSecond();
+    const pranaTotal = CultivationSystem.getPranaPerSecond();
+    
+    // Base rates (ashram level 1)
+    const cultBase = 0.05;
+    const pranaBase = 0.5;
+    
+    // Building bonuses (ashram level - 1) * per level
+    const ashramLv = G.state.ashramLevel || 1;
+    const cultBuildings = Math.max(0, (ashramLv - 1) * 0.05);
+    const pranaBuildings = Math.max(0, (ashramLv - 1) * 0.5);
+    
+    // Accessory bonuses
+    const hero = (G.state.party || [])[0];
+    const accMag = hero && hero.accessoryEquipped && hero.accessoryEquipped.mag ? hero.accessoryEquipped.mag : 0;
+    const cultBonuses = accMag * 0.5;
+    const pranaBonuses = accMag * 0.3;
+    
+    // Spirit beast bonuses
+    const activeBeast = (G.state.spiritBeasts || []).find(b => b.id === G.state.activeBeast);
+    const beastCult = activeBeast ? activeBeast.level * 0.1 : 0;
+    const beastPrana = activeBeast ? activeBeast.level * 0.05 : 0;
+    
+    return {
+      cultivation: {
+        total: cultTotal,
+        base: cultBase,
+        buildings: cultBuildings,
+        bonuses: cultBonuses + beastCult
+      },
+      prana: {
+        total: pranaTotal,
+        base: pranaBase,
+        buildings: pranaBuildings,
+        bonuses: pranaBonuses + beastPrana
+      }
+    };
   },
 
   enter: function(options) {
@@ -19,6 +67,243 @@ const ashramScene = Scene.create({
     R.Backgrounds.registerSlot('ashram');
     this.buildMenu(!!(options && options.restoreScroll));
     SaveSystem.startAutoSave();
+    // Initialize progression tree
+    this.initProgressionTree();
+    // Onboarding integration
+    if (G.state.onboarding && !G.state.onboarding.ashramIntroSeen) {
+      OnboardingSystem.currentScene = 'ashram';
+      OnboardingSystem.currentHintIndex = 0;
+      TourSystem.start('ashramIntro');
+    }
+  },
+
+  // Progression tree initialization
+  initProgressionTree: function() {
+    const ashramLv = G.state.ashramLevel || 1;
+    const nodes = [];
+    const lines = [];
+    const radius = 20;
+    const centerX = G.W / 2;
+    const tierY = [120, 230, 340, 450];
+    const tierSpacing = 80;
+
+    // Tier 0: Ashram Level 1 (base) — always completed
+    nodes.push({
+      id: 'ashram1',
+      label: 'Ashram Lv.1',
+      tier: 0,
+      x: centerX,
+      y: tierY[0],
+      radius: radius,
+      state: 'completed',
+      requirements: '',
+      unlocks: 'Base cultivation +0.05/s, prana +0.5/s',
+      buildingType: 'ashram'
+    });
+
+    // Tier 1: Unlocked at Ashram Lv.2
+    const tier1Unlocked = ashramLv >= 2;
+    const tier1Y = tierY[1];
+    const tier1Count = 3;
+    const tier1StartX = centerX - (tier1Count - 1) * tierSpacing / 2;
+    
+    // Shrine Lv.2
+    nodes.push({
+      id: 'shrine2',
+      label: 'Shrine Lv.2',
+      tier: 1,
+      x: tier1StartX,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: +0.5 prana/s, Basic recipes',
+      buildingType: 'shrine'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'shrine2' });
+
+    // Garden Lv.1
+    nodes.push({
+      id: 'garden1',
+      label: 'Garden Lv.1',
+      tier: 1,
+      x: tier1StartX + tierSpacing,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: +0.05 cult/s, cultivation plots',
+      buildingType: 'garden'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'garden1' });
+
+    // Workshop Lv.1
+    nodes.push({
+      id: 'workshop1',
+      label: 'Workshop Lv.1',
+      tier: 1,
+      x: tier1StartX + tierSpacing * 2,
+      y: tier1Y,
+      radius: radius,
+      state: tier1Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.2',
+      unlocks: 'Unlocks: Forge recipes, equipment crafting',
+      buildingType: 'workshop'
+    });
+    lines.push({ fromNodeId: 'ashram1', toNodeId: 'workshop1' });
+
+    // Tier 2: Unlocked at Ashram Lv.3
+    const tier2Unlocked = ashramLv >= 3;
+    const tier2Y = tierY[2];
+    const tier2Count = 3;
+    const tier2StartX = centerX - (tier2Count - 1) * tierSpacing / 2;
+
+    // Library Lv.1
+    nodes.push({
+      id: 'library1',
+      label: 'Library Lv.1',
+      tier: 2,
+      x: tier2StartX,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: Alchemy recipes, knowledge',
+      buildingType: 'library'
+    });
+    lines.push({ fromNodeId: 'shrine2', toNodeId: 'library1' });
+
+    // Meditation Hall Lv.1
+    nodes.push({
+      id: 'meditation1',
+      label: 'Meditation Hall',
+      tier: 2,
+      x: tier2StartX + tierSpacing,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: +1.0 prana/s, breakthrough bonus',
+      buildingType: 'meditation'
+    });
+    lines.push({ fromNodeId: 'garden1', toNodeId: 'meditation1' });
+
+    // Shrine Lv.3
+    nodes.push({
+      id: 'shrine3',
+      label: 'Shrine Lv.3',
+      tier: 2,
+      x: tier2StartX + tierSpacing * 2,
+      y: tier2Y,
+      radius: radius,
+      state: tier2Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.3',
+      unlocks: 'Unlocks: Advanced recipes, +1.0 prana/s',
+      buildingType: 'shrine'
+    });
+    lines.push({ fromNodeId: 'workshop1', toNodeId: 'shrine3' });
+
+    // Tier 3: Unlocked at Ashram Lv.4+
+    const tier3Unlocked = ashramLv >= 4;
+    const tier3Y = tierY[3];
+    const tier3Count = 2;
+    const tier3StartX = centerX - (tier3Count - 1) * tierSpacing / 2;
+
+    // Advanced Library
+    nodes.push({
+      id: 'library2',
+      label: 'Library Lv.2',
+      tier: 3,
+      x: tier3StartX,
+      y: tier3Y,
+      radius: radius,
+      state: tier3Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.4',
+      unlocks: 'Unlocks: Masterwork recipes, +0.1 cult/s',
+      buildingType: 'library'
+    });
+    lines.push({ fromNodeId: 'library1', toNodeId: 'library2' });
+
+    // Advanced Meditation
+    nodes.push({
+      id: 'meditation2',
+      label: 'Meditation Hall Lv.2',
+      tier: 3,
+      x: tier3StartX + tierSpacing,
+      y: tier3Y,
+      radius: radius,
+      state: tier3Unlocked ? 'available' : 'locked',
+      requirements: 'Requires: Ashram Lv.4',
+      unlocks: 'Unlocks: +2.0 prana/s, auto-cultivate',
+      buildingType: 'meditation'
+    });
+    lines.push({ fromNodeId: 'meditation1', toNodeId: 'meditation2' });
+
+    this.data.progressionNodes = nodes;
+    this.data.progressionLines = lines;
+    this.data.selectedNode = null;
+    this.data.treeVisible = true;
+  },
+
+  // Render the progression tree
+  renderProgressionTree: function(ctx) {
+    if (!this.data.treeVisible) return;
+
+    const nodes = this.data.progressionNodes;
+    const lines = this.data.progressionLines;
+    const rm = R.reducedMotion ? R.reducedMotion() : false;
+    const frame = G.frameCount || 0;
+
+    // Draw connecting lines
+    ctx.strokeStyle = R.colors.borderHairline;
+    ctx.lineWidth = 2;
+    for (const line of lines) {
+      const from = nodes.find(n => n.id === line.fromNodeId);
+      const to = nodes.find(n => n.id === line.toNodeId);
+      if (from && to) {
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y + from.radius);
+        ctx.lineTo(to.x, to.y - to.radius);
+        ctx.stroke();
+      }
+    }
+
+    // Draw nodes
+    for (const node of nodes) {
+      const pulse = !rm && node.state === 'available' && (Math.sin(frame * 0.1) * 0.5 + 0.5) > 0.5;
+      let borderColor;
+      let borderWidth = 3;
+
+      switch (node.state) {
+        case 'completed':
+          borderColor = R.colors.gold;
+          break;
+        case 'available':
+          borderColor = pulse ? R.colors.gold : R.colors.goldLight;
+          break;
+        case 'locked':
+        default:
+          borderColor = R.colors.textMuted;
+          break;
+      }
+
+      // Node circle background
+      ctx.fillStyle = R.colors.surface;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Node border
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = borderWidth;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Node label
+      const labelColor = node.state === 'locked' ? R.colors.textMuted : R.colors.textPrimary;
+      R.textCenter(ctx, node.label, node.x, node.y + 4, labelColor, R.fonts.xs);
+    }
   },
 
   leave: function() {
@@ -27,6 +312,8 @@ const ashramScene = Scene.create({
     this.data.buttons = [];
     this.data.navButtons = [];
     this.data.popup = null;
+    this.data.unlockTooltip = null;
+    this.data.rateTooltip = null;
   },
 
   navBarHeight: 44,
@@ -62,9 +349,9 @@ const ashramScene = Scene.create({
       btn._text = item.text;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-        ctx.fillStyle = 'rgba(26,32,64,0.95)';
+        ctx.fillStyle = R.colors.semantic.surfaceGlass;
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(138,138,160,0.15)';
+        ctx.strokeStyle = R.colors.semantic.borderHairline;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by);
@@ -176,7 +463,7 @@ const ashramScene = Scene.create({
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
         R.roundRect(ctx, bx, by, bw, bh, 6, this._canUpgrade ? R.colors.btnGold : R.colors.btn);
         const label = 'Upgrade Ashram Lv.' + this._lv + ' \u2192 ' + (this._lv + 1) + '  (' + this._nextGold + 'g + ' + this._nextDF + ' DF)';
-        R.textCenter(ctx, label, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.white : R.colors.textDim, R.fonts.sm);
+        R.textCenter(ctx, label, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, R.fonts.sm);
         R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 26, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
       };
       btn.onClick = function() {
@@ -232,7 +519,7 @@ const ashramScene = Scene.create({
         btn._accent = section.color;
         btn.render = function(ctx) {
           R.roundRect(ctx, this.x, this.y, this.w, this.h, 8, R.colors.surface);
-          ctx.strokeStyle = 'rgba(232,160,48,0.08)';
+          ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
           R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 34, this._accent, R.fonts.xl);
@@ -267,6 +554,20 @@ const ashramScene = Scene.create({
       this.data.popup.handleInput();
       return;
     }
+    // Handle onboarding tour
+    if (TourSystem.isActive() && TourSystem.active === 'ashramIntro') {
+      const tap = Input.peekTap();
+      if (tap) {
+        Input.getTap();
+        TourSystem.advance();
+        if (!TourSystem.isActive() && G.state.onboarding) {
+          G.state.onboarding.ashramIntroSeen = true;
+          OnboardingSystem.advance('ashram');
+        }
+      }
+      UI.updateButtons(this.data.buttons, dt);
+      return;
+    }
     Scene.scrollInput(this);
     const swipe = Input.getSwipe();
     if (swipe === 'left' || swipe === 'right') {
@@ -286,8 +587,74 @@ const ashramScene = Scene.create({
     if (tap && this._fluidNav && this._fluidNav.handleTap(tap.x, tap.y)) {
       Input.getTap();
     }
+    // Handle progression tree tap
+    const progTap = Input.peekTap();
+    if (progTap && this.data.treeVisible) {
+      const node = this.hitTestProgressionNode(progTap.x, progTap.y);
+      if (node) {
+        Input.getTap();
+        if (node.state === 'locked') {
+          this.data.selectedNode = node;
+          // Show unlock tooltip
+          this.data.unlockTooltip = UI.Feedback.UnlockTooltip(node.x, node.y, {
+            requirement: node.requirements,
+            benefit: node.unlocks,
+            nodeLabel: node.label
+          });
+        } else {
+          this.data.selectedNode = null;
+          this.data.unlockTooltip = null;
+        }
+      } else if (this.data.selectedNode) {
+        // Tap outside node - clear selection and tooltip
+        this.data.selectedNode = null;
+        this.data.unlockTooltip = null;
+      }
+    }
+    // Update unlock tooltip (handles tap-outside dismissal)
+    if (this.data.unlockTooltip) {
+      this.data.unlockTooltip.update(G.dt || 0.016);
+      if (!this.data.unlockTooltip.visible) {
+        this.data.unlockTooltip = null;
+        this.data.selectedNode = null;
+      }
+    }
+
+    // Update rate tooltip (handles tap-outside dismissal)
+    if (this.data.rateTooltip) {
+      this.data.rateTooltip.update(G.dt || 0.016);
+      if (!this.data.rateTooltip.visible) {
+        this.data.rateTooltip = null;
+      }
+    }
+
+    // Handle tap on rate panel
+    const rateTap = Input.peekTap();
+    if (rateTap && this.data.ratePanelBounds) {
+      const b = this.data.ratePanelBounds;
+      if (rateTap.x >= b.x && rateTap.x <= b.x + b.w && rateTap.y >= b.y && rateTap.y <= b.y + b.h) {
+        Input.getTap();
+        const breakdown = this.getRateBreakdown();
+        const centerX = b.x + b.w / 2;
+        const centerY = b.y + b.h / 2;
+        this.data.rateTooltip = UI.Feedback.RateBreakdownTooltip(centerX, centerY, breakdown);
+      }
+    }
+
     UI.handleButtons(this.data.buttons, -this.data.scrollY);
     UI.Modal.handleInput();
+  },
+
+  // Hit test for progression tree nodes
+  hitTestProgressionNode: function(x, y) {
+    for (const node of this.data.progressionNodes) {
+      const dx = x - node.x;
+      const dy = y - node.y;
+      if (dx * dx + dy * dy <= node.radius * node.radius) {
+        return node;
+      }
+    }
+    return null;
   },
 
   render: function(ctx) {
@@ -309,7 +676,7 @@ const ashramScene = Scene.create({
     // zone 236 (when active). Scrollable content starts below at getContentTop().
     {
       const cx = G.W/2;
-      R.roundRect(ctx, cx - 80, 24, 160, 24, 12, 'rgba(232,160,48,0.12)');
+      R.roundRect(ctx, cx - 80, 24, 160, 24, 12, R.colors.semantic.borderHairline);
       R.textCenter(ctx, 'Lv.' + (G.state.ashramLevel || 1), cx, 40, R.colors.gold, R.fonts.sm);
       R.textCenter(ctx, 'Ashram', cx, 72, R.colors.textPrimary, R.fonts.displaySm);
       R.textCenter(ctx, 'Sanctuary • Cultivate • Forge', cx, 92, R.colors.textSecondary, R.fonts.sm);
@@ -329,16 +696,16 @@ const ashramScene = Scene.create({
       R.textCenter(ctx, 'Realm: ' + realm.name + ' (Stage ' + G.state.realmStage + '/' + realm.stages + ')', content.x + content.w/2, content.y + 30, R.colors.textSecondary, R.fonts.sm);
 
       // HP bar
-      R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, 'rgba(200,48,48,0.15)');
+      R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, R.colors.semantic.hpBarBackground);
       ctx.fillStyle = p.hp > 0 ? R.colors.hp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 44, Math.max(0, (content.w - 24) * hpPct / 100), 8, 4, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.hp) + '/' + p.maxHp, content.x + content.w/2, content.y + 58, R.colors.white, R.fonts.sm);
+      R.textCenter(ctx, Math.floor(p.hp) + '/' + p.maxHp, content.x + content.w/2, content.y + 58, R.colors.textPrimary, R.fonts.sm);
 
       // MP bar
-      R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, 'rgba(48,128,200,0.15)');
+      R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, R.colors.semantic.damageBarBackground);
       ctx.fillStyle = mpPct > 0 ? R.colors.mp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 64, Math.max(0, (content.w - 24) * mpPct / 100), 6, 3, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.white, R.fonts.sm);
+      R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
     }
 
     // Single-line resources row, clear of every panel
@@ -355,7 +722,7 @@ const ashramScene = Scene.create({
     if (G.state.journeys && G.state.journeys.active) {
       const aj = JOURNEYS[G.state.journeys.active];
       if (aj && !JourneySystem.isCompleted(G.state.journeys.active)) {
-        R.roundRect(ctx, G.W/2 - 100, 248, 200, 28, 8, 'rgba(200,160,48,0.08)');
+        R.roundRect(ctx, G.W/2 - 100, 248, 200, 28, 8, R.colors.semantic.goldMuted);
         ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -365,13 +732,50 @@ const ashramScene = Scene.create({
         ctx.lineTo(xj + wj, yj + hj - rj);
         ctx.quadraticCurveTo(xj + wj, yj + hj, xj + wj - rj, yj + hj);
         ctx.lineTo(xj + rj, yj + hj);
-        ctx.quadraticCurveTo(xj, yj + hj, xj, yj + hj - rj);
-        ctx.lineTo(xj, yj + rj);
+        ctx.quadraticCurveTo(xj, yj + hj, xj, yj + rj);
+        ctx.lineTo(xj, yj);
         ctx.quadraticCurveTo(xj, yj, xj + rj, yj);
         ctx.closePath(); ctx.stroke();
         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 258, R.colors.gold, R.fonts.sm);
         R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 270, R.colors.textDim, R.fonts.xs);
       }
+    }
+
+    // Rate display panel (y≈280, below journey info)
+    {
+      const panelX = 14;
+      const panelY = 280;
+      const panelW = G.W - 28;
+      const panelH = 44;
+      
+      // Panel background
+      R.roundRect(ctx, panelX, panelY, panelW, panelH, R.radius.m, R.colors.semantic.surface);
+      ctx.strokeStyle = R.colors.semantic.borderHairline;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(panelX + 0.5, panelY + 0.5, panelW - 1, panelH - 1);
+      
+      // Get current rates
+      const cultRate = CultivationSystem.getCultivationPerSecond();
+      const pranaRate = CultivationSystem.getPranaPerSecond();
+      
+      // Left: Cultivation rate (gold)
+      R.text(ctx, 'Cultivation: +' + cultRate.toFixed(2) + '/hr', panelX + 16, panelY + panelH / 2 + 4, R.colors.gold, R.fonts.sm);
+      
+      // Right: Prana rate (blue)
+      const pranaText = 'Prana: +' + pranaRate.toFixed(1) + '/hr';
+      const pranaTextWidth = ctx.measureText(pranaText).width;
+      R.text(ctx, pranaText, panelX + panelW - pranaTextWidth - 16, panelY + panelH / 2 + 4, R.colors.info, R.fonts.sm);
+      
+      // Store panel bounds for tap detection
+      this.data.ratePanelBounds = { x: panelX, y: panelY, w: panelW, h: panelH };
+    }
+
+    // Render progression tree in fixed coordinate space (not scrolled)
+    this.renderProgressionTree(ctx);
+
+    // Render unlock tooltip if visible
+    if (this.data.unlockTooltip && this.data.unlockTooltip.visible) {
+      this.data.unlockTooltip.render(ctx);
     }
 
     const top = this.getContentTop();
@@ -398,5 +802,9 @@ const ashramScene = Scene.create({
 
     UI.Modal.render(ctx);
     if (this.data.popup) this.data.popup.render(ctx);
+    // Render onboarding tour callout
+    if (typeof TourSystem !== 'undefined' && TourSystem.isActive() && TourSystem.active === 'ashramIntro') {
+      TourSystem.render(ctx);
+    }
   }
 });

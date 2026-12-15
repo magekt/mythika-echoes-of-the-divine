@@ -1,5 +1,95 @@
 # Milestones
 
+## v23.0 Final QA & Ship (Shipped: 2026-12-15)
+
+**Phases completed:** 1 phases, 3 plans, 6 tasks
+
+**Key accomplishments:**
+
+- **v23.0 Final QA & Ship:** Full browser matrix verification (3 profiles: desktop, phone, phone-land), 26-scene boot test with zero console errors, ?probe FPS ≥30fps p95 on phone, &selftest input chain self-test, Service Worker v12 precache verified (119 assets cached, offline functional), console clean (zero errors across all profiles), version bump to v23.0 with CHANGELOG.md and git tag v23.0
+- **All 7 V23QA requirements validated** across 3 browser profiles (desktop, phone, phone-land)
+- **Zero console errors** across all 26 scenes × 3 browser profiles
+- **Service Worker v12 precache verified:** 119 assets cached, offline mode functional
+- **Version bump to v23.0** with CHANGELOG.md spanning v5.0–v23.0 and git tag v23.0 pushed to origin
+
+---
+
+
+## v22.0 UI Polish & Frontend Refinement (Shipped: 2026-12-15)
+
+**Phases completed:** 30 phases, 66 plans, 58 tasks
+
+**Key accomplishments:**
+
+- None
+- HeroSurface gradient/image variants using Indian color palette; PLAN frontmatter corrected to UI-02/03/04 scope
+- Phase:
+- One-liner:
+- Verification
+- One-liner:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- 1. validateSave() - Enhanced Validation
+- Phase:
+- Phase:
+- One-liner:
+- Phase:
+- 1. [Rule 2 - Missing Critical Functionality] Added missing precache entries for v22.0+ files
+- Phase:
+- Files
+- Phase:
+- One-liner:
+- Phase:
+- Task 2 (Manual Verification)
+- Phase:
+- 1. [Rule 1 - Bug] getProgress() missing percent when onboarding undefined
+- One-liner:
+- File:
+- One-liner:
+- Zone info panel at bottom with spring entrance animation, showing zone details (landmarks ✓/✗, encounters ✓/✗, completion %) and active events with Resolve buttons that call WorldEvents.resolve() and show reward toasts
+- src/scenes/welcome.js
+- Modified:
+- Status: Complete
+- 1. [Rule 2 - Missing Critical Functionality] Added Economy system to test context
+- One-liner:
+- File:
+- One-liner:
+- buildHeroButtons() enhanced:
+- One-liner:
+- One-liner:
+- 1. [Rule 1 - Bug] R.perf initialization load-order issue in test environment
+- Bundle audit script with gzip size analysis, duplicate detection, unused export reporting, and CI-ready exit codes — JS 352KB gzipped, Total 354KB gzipped, both under budget
+- One-liner:
+- 1. [Rule 2 - Missing Critical Functionality] Added missing radius tokens to fallbacks
+- One-liner:
+- 1. [Rule 2 - Missing Critical Functionality] Emoji font replacement strategy
+- One-liner:
+- ErrorReporter
+- Recovery
+
+---
+
+## v22.0 v22.0 (Shipped: 2026-12-09)
+
+**Phases completed:** 6 phases, 6 plans, 0 tasks
+
+**Key accomplishments:**
+
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+- Phase:
+
+---
+
 ## v17.5 Deferred Evidence Walkthroughs (Shipped: 2026-12-01)
 
 **Phases completed:** 4 phases, 4 plans, 0 tasks

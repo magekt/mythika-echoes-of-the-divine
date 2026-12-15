@@ -59,7 +59,7 @@ const fishingScene = Scene.create({
         }
         const displayName = tier.name.split(' ')[0];
         const costStr = isUnlocked ? (isSelected ? 'Selected' : tier.desc) : tier.cost + 'g/' + tier.fishReq + ' fish';
-        R.textCenter(ctx, displayName, bx+bw/2, by+13, isSelected ? R.colors.white : (isUnlocked ? R.colors.text : R.colors.textDim), R.fonts.sm);
+        R.textCenter(ctx, displayName, bx+bw/2, by+13, isSelected ? R.colors.textPrimary : (isUnlocked ? R.colors.textPrimary : R.colors.textDim), R.fonts.sm);
         R.textCenter(ctx, costStr, bx+bw/2, by+24, isUnlocked ? R.colors.textDim : R.colors.red, R.fonts.xs);
       };
       btn.onClick = function() {
@@ -208,7 +208,7 @@ const fishingScene = Scene.create({
 
   render: function(ctx) {
     Scene.drawHeader(ctx, 72, 'Fishing', 24);
-    R.textCenter(ctx, 'Fish Caught: ' + (G.state.fishCaught || 0) + '  |  Gold: ' + (G.state.gold || 0) + 'g', G.W / 2, 50, R.colors.text, R.fonts.sm);
+    R.textCenter(ctx, 'Fish Caught: ' + (G.state.fishCaught || 0) + '  |  Gold: ' + (G.state.gold || 0) + 'g', G.W / 2, 50, R.colors.textPrimary, R.fonts.sm);
 
     R.roundRect(ctx, 60, 100, 280, 130, 8, R.colors.panel);
     ctx.strokeStyle = R.colors.borderHairline;
@@ -223,8 +223,10 @@ const fishingScene = Scene.create({
     } else if (this.data.state === 'catching') {
       const timeLeft = this.data.catchWindow;
       if (this.data.isRareFish) {
-        ctx.fillStyle = 'rgba(232,200,128,0.1)';
+        ctx.fillStyle = R.colors.gold;
+        ctx.globalAlpha = 0.1;
         R.roundRect(ctx, 50, 280, 300, 20, 4, ctx.fillStyle);
+        ctx.globalAlpha = 1;
         R.textCenter(ctx, '★ RARE FISH! ★', G.W / 2, 294, R.colors.goldLight, R.fonts.md);
       } else {
         R.textCenter(ctx, 'Time: ' + timeLeft.toFixed(1) + 's', G.W / 2, 288, R.colors.gold, R.fonts.sm);

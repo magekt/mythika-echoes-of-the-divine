@@ -1,10 +1,10 @@
-// Mythika service worker v11
+// Mythika service worker v12
 // Assets: cache-first (instant loads). Files missing from the precache list
 // are fetched from network, cached at runtime on success, and NEVER reject
 // (a rejected FetchEvent promise surfaces as net::ERR_FAILED and can leave
 // the game half-booted with dead buttons).
 // index.html: network-first so deploys land immediately.
-const CACHE = 'mythika-v11';
+const CACHE = 'mythika-v12';
 
 const ASSETS = [
 'src/engine/viewport.js',
@@ -22,6 +22,8 @@ const ASSETS = [
   'src/engine/tinyraycaster.js',
   'src/engine/raycaster.js',
   'src/engine/backgrounds.js',
+  'src/engine/errorReporter.js',
+  'src/engine/recovery.js',
   'src/data/heroes.js',
   'src/data/enemies.js',
   'src/data/zones.js',
@@ -47,6 +49,7 @@ const ASSETS = [
   'src/systems/alchemy.js',
   'src/systems/bond.js',
   'src/systems/save.js',
+  'src/systems/onboarding.js',
   'src/systems/world_state.js',
   'src/systems/influence.js',
   'src/systems/landmarks.js',
@@ -77,6 +80,7 @@ const ASSETS = [
   'src/scenes/encounterScene.js',
   'src/ui/component.js',
   'src/ui/button.js',
+  'src/ui/fab.js',
   'src/ui/panel.js',
   'src/ui/progressBar.js',
   'src/ui/text.js',
@@ -86,6 +90,10 @@ const ASSETS = [
   'src/ui/card.js',
   'src/ui/heroSurface.js',
   'src/ui/feedback.js',
+  'src/ui/hud.js',
+  'src/ui/design-tokens.js',
+  'src/ui/errorBoundary.js',
+  'src/ui/loadingOverlay.js',
   'src/scenes/title.js',
   'src/scenes/characterCreate.js',
   'src/scenes/ashram.js',
@@ -104,6 +112,7 @@ const ASSETS = [
   'src/scenes/bazaar.js',
   'src/scenes/farm.js',
   'src/scenes/fishing.js',
+  'src/scenes/saveLoad.js',
   'src/scenes/settings.js',
   'src/scenes/questLog.js',
   'src/scenes/equipment.js',
@@ -112,6 +121,7 @@ const ASSETS = [
   'src/scenes/welcome.js',
   'src/scenes/journeyScene.js',
   'src/main.js',
+  'tools/bundle-audit.js',
   'styles/game.css',
   'manifest.json',
   'icon-192.png',
