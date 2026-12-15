@@ -340,6 +340,29 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
+---
+
+## Shipped Milestone v23.0 — Final QA & Ship
+
+**Goal (achieved):** Full browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean — final QA and ship preparation for v23.0 release.
+
+**Delivered (Phase 170 — 3 plans, 3 tasks):**
+- **Phase 170 — v23.0 Final QA & Ship:** Browser matrix (3 profiles), 26-scene boot test, ?probe FPS, &selftest, SW precache, console clean, v23.0 version bump
+
+**Verified:**
+- Browser matrix: 3/3 profiles clean (desktop, phone, phone-land)
+- 26-scene boot test: All scenes load with zero console errors
+- ?probe FPS: ≥30fps p95 on phone profile
+- &selftest: Input chain self-test passes
+- SW precache: All assets precached, offline mode functional
+- Console clean: Zero errors across all profiles
+- UI invariants: All checks pass
+- Bundle size: JS 352KB gzipped, Total 354KB gzipped (both under budget)
+
+**Date:** 2026-12-15
+
+---
+
 ## Shipped Milestone v17.0 — 3D Gameplay Systems
 
 **Goal:** Integrate 3D gameplay systems on top of the raycasting foundation — line-of-sight visibility, stealth & detection, tactical positioning & cover, enemy AI with 3D awareness, enhanced zone maps, and full integration — while preserving the vanilla JavaScript, Canvas 2D, localStorage architecture.
