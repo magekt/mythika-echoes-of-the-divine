@@ -332,6 +332,27 @@ const designTokens = {
   },
 
   /**
+   * Accessibility tokens — WCAG AA compliance helpers
+   * 
+   * @namespace accessibility
+   * @property {string} focusColor - Focus ring color (WCAG AA vs surface)
+   * @property {number} touchTargetMin - Minimum touch target size (48px)
+   * @property {Object} contrastRatio - Contrast ratio helpers
+   * @property {number} contrastRatio.normal - Normal text minimum ratio (4.5)
+   * @property {number} contrastRatio.large - Large text minimum ratio (3)
+   * @property {number} contrastRatio.largeTextThreshold - Font size threshold for large text (18px)
+   */
+  accessibility: {
+    focusColor: 'rgba(232,160,48,0.6)',
+    touchTargetMin: 48,
+    contrastRatio: {
+      normal: 4.5,
+      large: 3,
+      largeTextThreshold: 18
+    }
+  },
+
+  /**
    * Fluid typography scale — scales base font size based on viewport width
    * Uses CSS clamp() equivalent logic for smooth interpolation between breakpoints
    * 
