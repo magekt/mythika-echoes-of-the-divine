@@ -615,31 +615,6 @@ def run_layout(chrome, outdir, budget_ms):
     return 0
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--budget", type=int, default=6000,
-                    help="virtual time budget per profile (ms)")
-    ap.add_argument("--outdir", default=None)
-    ap.add_argument("--fps", type=int, default=0, metavar="MIN",
-                    help="also run a real-time 12s probe and require >= MIN fps")
-    ap.add_argument("--layout", action="store_true",
-                    help="run the Phase 30 layout sweep (JSON report, "
-                         "nonzero exit on violations outside allowlist)")
-    ap.add_argument("--walkthrough", action="store_true",
-                    help="run the Phase 107 walkthrough sweep (page serving + "
-                         "Canvas coordinate injection, nonzero exit on boot failure)")
-    ap.add_argument("--console-check", action="store_true",
-                    help="run browser matrix with console monitoring (nonzero exit on console errors)")
-    args = ap.parse_args()
-
-    chrome = find_chrome()
-    if not chrome:
-        print("FAIL: no Chrome/Chromium/Edge binary found")
-        return 1
-
-    outdir = args.outdir or os.path.join(ROOT, "tools", "shots")
-    os.makedirs(outdir, exist_ok=True)
-
 def parse_console_from_stderr(err):
     """Parse console output from Chrome stderr.
     
@@ -774,6 +749,31 @@ def run_console(chrome, outdir, budget_ms):
     print("RESULT: all %d profiles passed console check" % len(PROFILES))
     return 0
 
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--budget", type=int, default=6000,
+                    help="virtual time budget per profile (ms)")
+    ap.add_argument("--outdir", default=None)
+    ap.add_argument("--fps", type=int, default=0, metavar="MIN",
+                    help="also run a real-time 12s probe and require >= MIN fps")
+    ap.add_argument("--layout", action="store_true",
+                    help="run the Phase 30 layout sweep (JSON report, "
+                         "nonzero exit on violations outside allowlist)")
+    ap.add_argument("--walkthrough", action="store_true",
+                    help="run the Phase 107 walkthrough sweep (page serving + "
+                         "Canvas coordinate injection, nonzero exit on boot failure)")
+    ap.add_argument("--console-check", action="store_true",
+                    help="run browser matrix with console monitoring (nonzero exit on console errors)")
+    args = ap.parse_args()
+
+    chrome = find_chrome()
+    if not chrome:
+        print("FAIL: no Chrome/Chromium/Edge binary found")
+        return 1
+
+    outdir = args.outdir or os.path.join(ROOT, "tools", "shots")
+    os.makedirs(outdir, exist_ok=True)
 
     if args.layout:
         return run_layout(chrome, outdir, args.budget)
