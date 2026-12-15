@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { captureConsole, assertClean } = require('./consoleMonitor.js');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -374,77 +375,48 @@ function loadSceneFile(context, filePath, filename) {
   return null;
 }
 
-// Capture console errors/warnings
-const capturedErrors = [];
-const capturedWarns = [];
-const originalError = console.error;
-const originalWarn = console.warn;
-
-function installConsoleCapture() {
-  console.error = (...args) => {
-    capturedErrors.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
-    originalError.apply(console, args);
-  };
-  console.warn = (...args) => {
-    capturedWarns.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
-    originalWarn.apply(console, args);
-  };
-}
-
-function uninstallConsoleCapture() {
-  console.error = originalError;
-  console.warn = originalWarn;
-}
-
-function clearCaptured() {
-  capturedErrors.length = 0;
-  capturedWarns.length = 0;
-}
-
-function getCaptured() {
-  return { errors: [...capturedErrors], warns: [...capturedWarns] };
-}
-
-// Audit a single scene
-function auditScene(context, scene) {
+// Audit a single scene using consoleMonitor for error capture
+async function auditScene(context, scene) {
   if (!scene) {
     return { scene: 'unknown', passed: false, errors: ['Scene object is null/undefined'], warnings: [] };
   }
 
   const sceneName = scene.name || 'unnamed';
-  clearCaptured();
-  installConsoleCapture();
+  const ctx = createMockCanvasContext();
+
+  context.G.currentScene = scene;
+  context.G.state.scene = sceneName;
 
   try {
-    const ctx = createMockCanvasContext();
+    const result = await captureConsole(async () => {
+      if (scene.enter) scene.enter();
+      if (scene.update) scene.update(0);
+      if (scene.render) scene.render(ctx);
+      if (scene.leave) scene.leave();
+    });
 
-    context.G.currentScene = scene;
-    context.G.state.scene = sceneName;
-
-    if (scene.enter) scene.enter();
-    if (scene.update) scene.update(0);
-    if (scene.render) scene.render(ctx);
-    if (scene.leave) scene.leave();
-
-    uninstallConsoleCapture();
-    const { errors, warns } = getCaptured();
-
-    const passed = errors.length === 0;
-    return { scene: sceneName, passed, errors, warnings: warns };
+    const passed = result.errors.length === 0;
+    return { 
+      scene: sceneName, 
+      passed, 
+      errors: result.errors, 
+      warnings: result.warnings,
+      flagged: result.flagged,
+    };
   } catch (err) {
-    uninstallConsoleCapture();
-    const { errors, warns } = getCaptured();
+    // Errors are captured by captureConsole before re-throwing
     return {
       scene: sceneName,
       passed: false,
-      errors: [...errors, err.message, err.stack].filter(Boolean),
-      warnings: warns,
+      errors: [err.message, err.stack].filter(Boolean),
+      warnings: [],
+      flagged: [],
     };
   }
 }
 
 // Audit all scene files
-function auditAllScenes(context) {
+async function auditAllScenes() {
   const scenesDir = path.join(ROOT, 'src/scenes');
   const sceneFiles = fs.readdirSync(scenesDir)
     .filter(f => f.endsWith('.js') && f !== 'codemap.md' && f !== 'map_helpers.js')
@@ -456,7 +428,7 @@ function auditAllScenes(context) {
     // Create a fresh context for each scene to avoid cross-contamination
     const sceneContext = createAuditContext();
     const scene = loadSceneFile(sceneContext, path.join(scenesDir, sceneFile), sceneFile);
-    const result = auditScene(sceneContext, scene);
+    const result = await auditScene(sceneContext, scene);
     results.push(result);
   }
 
@@ -464,7 +436,7 @@ function auditAllScenes(context) {
 }
 
 // Main entry point
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const helpFlag = args.includes('--help') || args.includes('-h');
   const sceneFlag = args.find(arg => arg.startsWith('--scene='));
@@ -508,7 +480,7 @@ Exit codes:
     }
     
     const scene = loadSceneFile(sceneContext, scenePath, sceneFile);
-    const result = auditScene(sceneContext, scene);
+    const result = await auditScene(sceneContext, scene);
     results = [result];
     
     console.log(`  Scene: ${result.scene}`);
@@ -520,9 +492,12 @@ Exit codes:
     if (result.warnings.length) {
       console.log(`  Warnings: ${result.warnings.join('; ')}`);
     }
+    if (result.flagged && result.flagged.length) {
+      console.log(`  Flagged: ${result.flagged.join('; ')}`);
+    }
   } else {
     console.log('[SceneAudit] Auditing all scenes...');
-    results = auditAllScenes(null); // context created inside
+    results = await auditAllScenes();
     
     let passedCount = 0;
     let failedCount = 0;
@@ -542,6 +517,11 @@ Exit codes:
           console.log(`    WARN: ${warn}`);
         }
       }
+      if (result.flagged && result.flagged.length) {
+        for (const flag of result.flagged) {
+          console.log(`    FLAGGED: ${flag}`);
+        }
+      }
     }
     
     console.log(`\n[SceneAudit] Summary: ${passedCount} passed, ${failedCount} failed out of ${results.length} scenes`);
@@ -556,5 +536,8 @@ module.exports = { auditScene, auditAllScenes, createAuditContext, loadSceneFile
 
 // Run if executed directly
 if (require.main === module) {
-  main();
+  main().catch(err => {
+    console.error('[SceneAudit] Fatal error:', err);
+    process.exit(1);
+  });
 }
