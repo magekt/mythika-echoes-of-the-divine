@@ -18,7 +18,7 @@
 - [x] **Phase 189: Verification** — VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean
 - [x] **Phase 190: Fix Lazy-Scene Subsystem** — Gap closure: combat/bazaar unreachable (BLOCKER) — done 2026-12-17
 - [x] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift — done 2026-12-17
-- [ ] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts)
+- [x] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts) — done 2026-12-17
 - [ ] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap
 
 ## Phase Details
@@ -113,7 +113,8 @@
 **Success Criteria** (what must be TRUE):
   1. src/*/codemap.md counts match disk (systems 32, ui 16, scenes 27; total 115)
   2. index.html load-tracker constants reflect actual file counts
-**Plans**: TBD
+**Plans**: 1 plan
+- [x] 192-01: Refresh inventory + load-tracker
 
 ### Phase 193: Regenerate Verification Artifacts + Re-Audit
 **Goal**: Close the formal verification-artifact gap and re-audit the milestone
@@ -139,7 +140,7 @@
 | 189 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 190 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 191 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
-| 192 | v26.0 | 0/0 | ○ Not started | - |
+| 192 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 193 | v26.0 | 0/0 | ○ Not started | - |
 
 ## Requirement Traceability
