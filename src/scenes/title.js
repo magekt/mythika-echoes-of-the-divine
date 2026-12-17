@@ -75,14 +75,13 @@ const titleScene = Scene.create({
         if (p.y < -10) { p.y = G.H + 10; p.x = Math.random() * G.W; }
       }
     }
-    // Handle onboarding hint
-    const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
-    if (hint) {
-      const tap = Input.getTap();
-      if (tap) {
-        OnboardingSystem.advance('title');
-        if (!G.state.onboarding.characterCreationSeen) {
-          G.state.onboarding.characterCreationSeen = true;
+    // Handle onboarding hint - only show after character creation
+    if (G.state.onboarding.characterCreationSeen) {
+      const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
+      if (hint) {
+        const tap = Input.getTap();
+        if (tap) {
+          OnboardingSystem.advance('title');
         }
       }
     }

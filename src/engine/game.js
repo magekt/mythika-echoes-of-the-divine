@@ -445,12 +445,16 @@ function fitGame() {
 if (typeof window !== 'undefined') window.fitGame = fitGame;
 
 function gInit() {  G.canvas = document.getElementById('game-canvas');
+  if (window.console) console.log('[Mythika] gInit: starting');
   fitGame();
   // Canvas backing flows through fitGame → initDprBacking (per-refit DPR),
   // while ALL game code keeps using logical G.W/G.H coordinates.
   initSceneManager();
+  if (window.console) console.log('[Mythika] gInit: SceneManager initialized');
   initInput();
+  if (window.console) console.log('[Mythika] gInit: Input initialized');
   initAudio();
+  if (window.console) console.log('[Mythika] gInit: Audio initialized');
   if (typeof Audio !== 'undefined' && Audio.loadPrefs) Audio.loadPrefs();
   if (typeof ZoneArt !== 'undefined') ZoneArt.registerAll();
   // Initialize QuickSaveFAB after UI systems are loaded

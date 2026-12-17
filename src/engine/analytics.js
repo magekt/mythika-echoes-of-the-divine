@@ -132,18 +132,22 @@ const Analytics = (function() {
 
   // --- Flush via beacon ---
 
+  // --- Flush via beacon ---
   function flush() {
     if (!enabled || !session || session.events.length === 0) return;
 
-    const payload = JSON.stringify({
-      session: session,
-      timestamp: Date.now()
-    });
-
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(BEACON_URL, payload);
-    } else {
-      fetch(BEACON_URL, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+    try {
+      // Store locally only - never send over network to avoid
+      // ERR_NETWORK_CHANGED errors on local dev servers
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      data.events = data.events || [];
+      data.events.push({
+        session: session,
+        timestamp: Date.now()
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // Silently ignore - analytics should never block boot
     }
 
     session.events = [];
@@ -152,31 +156,36 @@ const Analytics = (function() {
   // --- Public API ---
 
   function init() {
-    // Check opt-in from Settings (stored in localStorage via SaveSystem pattern)
-    // Default: enabled (opt-out)
-    const raw = localStorage.getItem('mythika_settings') || '{}';
     try {
-      const settings = JSON.parse(raw);
-      enabled = settings.analytics !== false; // default enabled
+      // Check opt-in from Settings (stored in localStorage via SaveSystem pattern)
+      // Default: enabled (opt-out)
+      const raw = localStorage.getItem('mythika_settings') || '{}';
+      try {
+        const settings = JSON.parse(raw);
+        enabled = settings.analytics !== false; // default enabled
+      } catch (e) {
+        enabled = true;
+      }
+
+      // Wire ErrorReporter to analytics
+      if (typeof ErrorReporter !== 'undefined') {
+        ErrorReporter.setAnalyticsEnabled(enabled);
+      }
+
+      if (!enabled) return;
+
+      startSession();
+      recordVisit();
+      initWebVitals();
+
+      // End session on pagehide/unload
+      if (typeof window !== 'undefined') {
+        window.addEventListener('pagehide', endSession);
+        window.addEventListener('online', flush);
+      }
     } catch (e) {
-      enabled = true;
-    }
-
-    // Wire ErrorReporter to analytics
-    if (typeof ErrorReporter !== 'undefined') {
-      ErrorReporter.setAnalyticsEnabled(enabled);
-    }
-
-    if (!enabled) return;
-
-    startSession();
-    recordVisit();
-    initWebVitals();
-
-    // End session on pagehide/unload
-    if (typeof window !== 'undefined') {
-      window.addEventListener('pagehide', endSession);
-      window.addEventListener('online', flush);
+      // Analytics initialization should never block boot
+      enabled = false;
     }
   }
 
