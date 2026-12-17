@@ -15,6 +15,20 @@ const Analytics = (function() {
 
   // --- Session tracking ---
 
+  function persist() {
+    if (!enabled || !session) return;
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    data.sessions = data.sessions || [];
+    data.sessions.push({
+      start: session.start,
+      end: session.end,
+      duration: session.duration,
+      scenes: session.scenes.slice(),
+      events: session.events.slice()
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
   function startSession() {
     const now = Date.now();
     session = {

@@ -6,7 +6,7 @@
 // the game half-booted with dead buttons).
 // index.html: network-first so deploys land immediately.
 // Background sync: flushes save writes and analytics events on reconnect.
-const CACHE = 'mythika-v24';
+const CACHE = 'mythika-v25';
 
 const ASSETS = [
 'src/engine/viewport.js',
