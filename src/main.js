@@ -194,7 +194,8 @@
     if (typeof gInit === 'function') gInit();
     // Fluid typography: auto-scale fonts based on viewport size after G.W/G.H are set.
     if (typeof R !== 'undefined' && R.applyFluidFontScale) R.applyFluidFontScale();
-    if (bootProbe) console.log('[Mythika] boot-phase gInit=' + (performance.now() - bootStarted).toFixed(1) + 'ms');
+    // Initialize analytics (PWA Foundation v24.0)
+    if (typeof Analytics !== 'undefined') Analytics.init();
     Input._ready = true;
     if (window.console && G.state) console.log('[Mythika] booted scene=' + G.state.scene);
     // Belt-and-braces: the CSS boot splash is normally removed by the first
