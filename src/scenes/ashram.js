@@ -273,22 +273,39 @@ const ashramScene = Scene.create({
       const pulse = !rm && node.state === 'available' && (Math.sin(frame * 0.1) * 0.5 + 0.5) > 0.5;
       let borderColor;
       let borderWidth = 3;
+      let fillColor = R.colors.surface;
+      let glow = false;
 
       switch (node.state) {
         case 'completed':
           borderColor = R.colors.gold;
+          borderWidth = 3;
+          fillColor = 'rgba(232,160,48,0.15)';
           break;
         case 'available':
           borderColor = pulse ? R.colors.gold : R.colors.goldLight;
+          borderWidth = pulse ? 4 : 3;
+          fillColor = 'rgba(232,160,48,0.08)';
+          glow = pulse;
           break;
         case 'locked':
         default:
           borderColor = R.colors.textMuted;
+          borderWidth = 2;
+          fillColor = 'rgba(26,26,48,0.4)';
           break;
       }
 
+      // Node glow for available state
+      if (glow) {
+        ctx.shadowColor = R.colors.gold;
+        ctx.shadowBlur = 8 + Math.sin(frame * 0.15) * 4;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+
       // Node circle background
-      ctx.fillStyle = R.colors.surface;
+      ctx.fillStyle = fillColor;
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
       ctx.fill();
@@ -299,10 +316,19 @@ const ashramScene = Scene.create({
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
       // Node label
       const labelColor = node.state === 'locked' ? R.colors.textMuted : R.colors.textPrimary;
       R.textCenter(ctx, node.label, node.x, node.y + 4, labelColor, R.fonts.xs);
+
+      // Unlock indicator dot for available nodes
+      if (node.state === 'available') {
+        ctx.fillStyle = R.colors.gold;
+        ctx.beginPath();
+        ctx.arc(node.x + node.radius - 6, node.y - node.radius + 6, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   },
 
@@ -517,12 +543,17 @@ const ashramScene = Scene.create({
         btn._item = item;
         btn._scene = item.scene;
         btn._accent = section.color;
+        btn._pressed = false;
         btn.render = function(ctx) {
-          R.roundRect(ctx, this.x, this.y, this.w, this.h, 8, R.colors.surface);
-          ctx.strokeStyle = R.colors.semantic.borderHairline;
-          ctx.lineWidth = 1;
+          const fill = this._pressed ? R.colors.semantic.surfaceElevated : R.colors.surface;
+          const border = this._pressed ? R.colors.semantic.borderFocus : R.colors.semantic.borderHairline;
+          R.roundRect(ctx, this.x, this.y, this.w, this.h, 8, fill);
+          ctx.strokeStyle = border;
+          ctx.lineWidth = this._pressed ? 2 : 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
-          R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 34, this._accent, R.fonts.xl);
+          const accentAlpha = this._pressed ? 1 : 0.85;
+          const accColor = this._accent === R.colors.textDim ? R.colors.textDim : this._accent;
+          R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 34, accColor, R.fonts.xl);
           R.textCenter(ctx, this._item.text, this.x + this.w / 2, this.y + this.h - 12, R.colors.textDim, R.fonts.sm);
           if (this._item.badge) {
             R.text(ctx, this._item.badge, this.x + this.w - 8, this.y + 12, R.colors.gold, R.fonts.xs, 'right');
@@ -535,6 +566,11 @@ const ashramScene = Scene.create({
           } else {
             gScene(this._scene, true);
           }
+        };
+        // Press feedback via input handling
+        const origContains = btn.contains;
+        btn.handlePress = function(x, y, active) {
+          this._pressed = active;
         };
         this.data.buttons.push(btn);
         idx++;
