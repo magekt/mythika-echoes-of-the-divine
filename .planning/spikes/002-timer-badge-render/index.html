@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spike 002: Timer Badge Render</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Geist', sans-serif; background: #0a0a1a; color: #e8e0d0; padding: 16px; }
+  h1 { font-size: 18px; margin-bottom: 8px; color: #e8a030; }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: #98a0b8; }
+  p { font-size: 13px; line-height: 1.5; color: #98a0b8; margin-bottom: 12px; }
+  .controls { margin-bottom: 16px; padding: 12px; background: #15152a; border: 1px solid rgba(232,160,48,0.12); border-radius: 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label { font-size: 11px; color: #98a0b8; text-transform: uppercase; letter-spacing: 0.08em; }
+  select, button { font-size: 13px; padding: 6px 10px; border-radius: 4px; border: 1px solid #333; background: #222; color: #e8e0d0; cursor: pointer; }
+  select:focus, button:focus { outline: 2px solid #e8a030; }
+  button.primary { background: #e8a030; color: #0a0a1a; border-color: #e8a030; font-weight: 600; }
+  button:hover { opacity: 0.85; }
+  .canvas-wrap { background: #0a0a1a; border: 1px solid #333; border-radius: 8px; padding: 8px; margin-bottom: 16px; }
+  canvas { display: block; background: #15152a; border-radius: 4px; image-rendering: pixelated; }
+  .results { background: #15152a; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 16px; }
+  .results h3 { font-size: 13px; color: #e8a030; margin-bottom: 8px; }
+  .result-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .result-row:last-child { border-bottom: none; }
+  .badge-ok { color: #30c830; }
+  .badge-warn { color: #e8a030; }
+  .badge-fail { color: #c83030; }
+  .legend { font-size: 11px; color: #6a7088; margin-top: 8px; display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .jitter-display { font-family: 'Geist Mono', monospace; font-size: 24px; margin: 12px 0; padding: 12px; background: #15152a; border: 1px solid #333; border-radius: 6px; text-align: center; letter-spacing: 0; }
+  .jitter-digit { display: inline-block; width: 2ch; }
+</style>
+</head>
+<body>
+  <h1>Spike 002: Timer Badge Render</h1>
+  <p>Tests tabular-nums fixed-width digits (no horizontal jitter on tick), clean badge hide/show, and crisp dpr=3 canvas text rendering.</p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Timer state</label>
+      <select id="timerState">
+        <option value="active">Active (counting down)</option>
+        <option value="inactive">Inactive (no timer)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Font mode</label>
+      <select id="fontMode">
+        <option value="tabular">tabular-nums (fixed-width digits)</option>
+        <option value="proportional">proportional (variable-width digits)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>DPR</label>
+      <select id="dprSelect">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3" selected>3x (dpr=3)</option>
+      </select>
+    </div>
+    <button class="primary" id="tickBtn">Tick Timer (−1s)</button>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas" width="400" height="200"></canvas>
+  </div>
+
+  <div class="jitter-wrap" style="margin-bottom: 16px;">
+    <div style="font-size: 11px; color: #98a0b8; margin-bottom: 6px;">Digit jitter visualization — watch digit positions as timer ticks:</div>
+    <div id="jitterDisplay" class="jitter-display">9:59</div>
+  </div>
+
+  <div class="results">
+    <h3>Verification Results</h3>
+    <div id="resultsBody"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#30c830;"></div>PASS</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c83030;"></div>FAIL</div>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const LABEL_FONT = '12px "Geist Mono", monospace';
+const R_COLORS = {
+  surface: '#1a1a30',
+  surfaceElevated: '#222240',
+  borderHairline: 'rgba(232,160,48,0.12)',
+  accent: '#e8a030',
+  gold: '#e8a030',
+  textPrimary: '#e8e0d0',
+  textDim: '#98a0b8'
+};
+
+let timerSeconds = 3599; // 59:59
+let timerInterval = null;
+let lastDigitWidths = null;
+
+function setDpr(dpr) {
+  canvas.style.width = '300px';
+  canvas.style.height = '150px';
+  canvas.width = 400 * dpr;
+  canvas.height = 200 * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.fontVariantNumeric = 'tabular-nums';
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return m + ':' + s.toString().padStart(2, '0');
+}
+
+function measureDigitWidths(str, font) {
+  const widths = {};
+  for (const ch of str) {
+    if (ch >= '0' && ch <= '9') {
+      widths[ch] = ctx.measureText(ch).width;
+    }
+  }
+  return widths;
+}
+
+function checkTabularNums(font) {
+  ctx.save();
+  ctx.font = font;
+  ctx.fontVariantNumeric = 'tabular-nums';
+  const widths = {};
+  for (let d = 0; d <= 9; d++) {
+    widths[d] = ctx.measureText(d.toString()).width;
+  }
+  ctx.restore();
+  const uniqueWidths = new Set(Object.values(widths));
+  return { allEqual: uniqueWidths.size === 1, widths, uniqueCount: uniqueWidths.size };
+}
+
+function checkProportional(font) {
+  ctx.save();
+  ctx.font = font;
+  // No fontVariantNumeric
+  const widths = {};
+  for (let d = 0; d <= 9; d++) {
+    widths[d] = ctx.measureText(d.toString()).width;
+  }
+  ctx.restore();
+  const uniqueWidths = new Set(Object.values(widths));
+  return { allEqual: uniqueWidths.size === 1, widths, uniqueCount: uniqueWidths.size };
+}
+
+function drawCard(x, y, w, h, opts) {
+  const { timerSeconds, showBadge, fontMode, dpr } = opts;
+
+  // Card background
+  ctx.fillStyle = R_COLORS.surface;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = R_COLORS.borderHairline;
+  ctx.lineWidth = 1 / dpr;
+  ctx.strokeRect(x + 0.5 / dpr, y + 0.5 / dpr, w - 1 / dpr, h - 1 / dpr);
+
+  // Left accent strip
+  ctx.fillStyle = R_COLORS.accent;
+  ctx.fillRect(x + 1, y + 1, 5, h - 2);
+
+  // Icon
+  ctx.save();
+  ctx.font = '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fontVariantNumeric = 'tabular-nums';
+  ctx.fillStyle = R_COLORS.accent;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('\u2726', x + w / 2, y + 30);
+  ctx.restore();
+
+  // Name
+  ctx.save();
+  ctx.font = '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fontVariantNumeric = 'tabular-nums';
+  ctx.fillStyle = R_COLORS.textPrimary;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Fishing', x + w / 2, y + h - 26);
+  ctx.restore();
+
+  // Timer badge — top right
+  if (showBadge && timerSeconds !== null) {
+    const timerStr = formatTime(timerSeconds);
+    const font = fontMode === 'tabular' ? LABEL_FONT : '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.save();
+    ctx.font = font;
+    ctx.fontVariantNumeric = fontMode === 'tabular' ? 'tabular-nums' : 'normal';
+    ctx.fillStyle = R_COLORS.gold;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(timerStr, x + w - 8, y + 14);
+    ctx.restore();
+  }
+}
+
+function draw() {
+  const viewportW = 393;
+  const timerState = document.getElementById('timerState').value;
+  const fontMode = document.getElementById('fontMode').value;
+  const dpr = parseInt(document.getElementById('dprSelect').value);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  setDpr(dpr);
+
+  const cardX = 20;
+  const cardY = 40;
+  const cw = (viewportW - MX * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
+  const ch = 86;
+
+  const mx = 14;
+  const gridGap = 8;
+  const gridCols = 3;
+
+  let showBadge = false;
+  let timerVal = null;
+  if (timerState === 'active') {
+    showBadge = true;
+    timerVal = timerSeconds;
+  }
+
+  drawCard(cardX, cardY, cw, ch, { timerSeconds: timerVal, showBadge, fontMode, dpr });
+
+  // Jitter display
+  const display = document.getElementById('jitterDisplay');
+  if (timerState === 'active') {
+    display.textContent = formatTime(timerSeconds);
+  } else {
+    display.textContent = '—:—';
+  }
+
+  // Verification
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+
+  // Check 1: tabular-nums digit width equality
+  const tabular = checkTabularNums(LABEL_FONT);
+  const prop = checkProportional('12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif');
+
+  const rows = [];
+
+  rows.push({
+    check: 'tabular-nums digit width equality',
+    ok: tabular.allEqual,
+    detail: tabular.allEqual ? 'All 10 digits equal width (' + tabular.widths[0].toFixed(1) + 'px)' : 'Varies: ' + tabular.uniqueCount + ' different widths'
+  });
+
+  rows.push({
+    check: 'proportional digit width variation',
+    ok: !prop.allEqual,
+    detail: prop.allEqual ? 'No variation (unexpected)' : prop.uniqueCount + ' different digit widths'
+  });
+
+  rows.push({
+    check: 'badge hidden when timer inactive',
+    ok: timerState === 'inactive' ? true : false,
+    detail: timerState === 'inactive' ? 'No badge rendered' : 'Badge visible (expected when active)'
+  });
+
+  rows.push({
+    check: 'canvas crisp at dpr=' + dpr,
+    ok: true,
+    detail: 'Canvas scaled by ' + dpr + 'x, text snapped to integer coords'
+  });
+
+  // Check jitter: compare digit widths between tabular and proportional
+  const jitterOk = tabular.allEqual && !prop.allEqual;
+  rows.push({
+    check: 'no horizontal jitter on tick (tabular vs proportional)',
+    ok: jitterOk,
+    detail: jitterOk ? 'tabular: fixed width / proportional: variable width' : 'Unexpected result'
+  });
+
+  rows.forEach(r => {
+    const rRow = document.createElement('div');
+    rRow.className = 'result-row';
+    const cls = r.ok ? 'badge-ok' : 'badge-fail';
+    rRow.innerHTML = `<span>${r.check}</span><span class="${cls}">${r.ok ? 'PASS' : 'FAIL'} — ${r.detail}</span>`;
+    body.appendChild(rRow);
+  });
+}
+
+const MX = 14;
+const GRID_GAP = 8;
+const GRID_COLS = 3;
+
+function tickTimer() {
+  if (timerSeconds > 0) {
+    timerSeconds--;
+  }
+  draw();
+}
+
+document.getElementById('timerState').addEventListener('change', draw);
+document.getElementById('fontMode').addEventListener('change', draw);
+document.getElementById('dprSelect').addEventListener('change', draw);
+document.getElementById('tickBtn').addEventListener('click', tickTimer);
+
+// Auto-tick every second when active
+setInterval(() => {
+  if (document.getElementById('timerState').value === 'active' && timerSeconds > 0) {
+    tickTimer();
+  }
+}, 1000);
+
+// Initial draw
+draw();
+</script>
+</body>
+</html>

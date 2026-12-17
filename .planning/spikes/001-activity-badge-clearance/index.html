@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spike 001: Activity Badge Clearance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Geist', sans-serif; background: #0a0a1a; color: #e8e0d0; padding: 16px; }
+  h1 { font-size: 18px; margin-bottom: 8px; color: #e8a030; }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: #98a0b8; }
+  p { font-size: 13px; line-height: 1.5; color: #98a0b8; margin-bottom: 12px; }
+  .controls { margin-bottom: 16px; padding: 12px; background: #15152a; border: 1px solid rgba(232,160,48,0.12); border-radius: 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label { font-size: 11px; color: #98a0b8; text-transform: uppercase; letter-spacing: 0.08em; }
+  select, button { font-size: 13px; padding: 6px 10px; border-radius: 4px; border: 1px solid #333; background: #222; color: #e8e0d0; cursor: pointer; }
+  select:focus, button:focus { outline: 2px solid #e8a030; }
+  button.primary { background: #e8a030; color: #0a0a1a; border-color: #e8a030; font-weight: 600; }
+  button:hover { opacity: 0.85; }
+  .canvas-wrap { background: #0a0a1a; border: 1px solid #333; border-radius: 8px; padding: 8px; margin-bottom: 16px; }
+  canvas { display: block; background: #15152a; border-radius: 4px; }
+  .results { background: #15152a; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 16px; }
+  .results h3 { font-size: 13px; color: #e8a030; margin-bottom: 8px; }
+  .result-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .result-row:last-child { border-bottom: none; }
+  .badge-ok { color: #30c830; }
+  .badge-warn { color: #e8a030; }
+  .badge-fail { color: #c83030; }
+  .legend { font-size: 11px; color: #6a7088; margin-top: 8px; display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+  <h1>Spike 001: Activity Badge Clearance</h1>
+  <p>Tests whether level/timer badges collide with icon, name label, progress bar, and progress label inside Activity tiles at 360px and 393px widths.</p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Viewport width</label>
+      <select id="widthSelect">
+        <option value="360">360px (narrow mobile)</option>
+        <option value="393">393px (standard phone)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Badge type</label>
+      <select id="badgeSelect">
+        <option value="none">None</option>
+        <option value="level99">Level badge: "Lv.99"</option>
+        <option value="timer9959">Timer badge: "99:59"</option>
+        <option value="check">Complete badge: "✓"</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Activity label</label>
+      <select id="labelSelect">
+        <option value="Journeys">Journeys (longest label)</option>
+        <option value="Alchemy">Alchemy</option>
+        <option value="Fishing">Fishing</option>
+      </select>
+    </div>
+    <button class="primary" id="measureBtn">Measure Clearance</button>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas" width="400" height="400"></canvas>
+  </div>
+
+  <div class="results">
+    <h3>Clearance Analysis</h3>
+    <div id="resultsBody"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#30c830;"></div>OK — no collision</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e8a030;"></div>Warning — tight</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c83030;"></div>Fail — overlapping</div>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Mirror ashram.js constants
+const G_W = 400; // logical width
+const MX = 14;
+const GRID_GAP = 8;
+const GRID_COLS = 3;
+const CARD_H = 86;
+const ICON_FONT = '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; // xl
+const NAME_FONT = '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; // sm
+const LABEL_FONT = '12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; // xs
+const R_COLORS = {
+  surface: '#1a1a30',
+  surfaceElevated: '#222240',
+  borderHairline: 'rgba(232,160,48,0.12)',
+  borderFocus: 'rgba(232,160,48,0.6)',
+  accent: '#e8a030',
+  accentMuted: 'rgba(232,160,48,0.25)',
+  gold: '#e8a030',
+  textPrimary: '#e8e0d0',
+  textDim: '#98a0b8',
+  panel: '#1a1a30'
+};
+
+function setDpr(dpr) {
+  canvas.style.width = (G_W * 0.9) + 'px';
+  canvas.style.height = '340px';
+  canvas.width = G_W * dpr;
+  canvas.height = 340 * dpr;
+  ctx.scale(dpr, dpr);
+}
+
+function roundRect(ctx, x, y, w, h, r, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function textCenter(ctx, str, x, y, color, font) {
+  ctx.save();
+  ctx.font = font;
+  ctx.fontVariantNumeric = 'tabular-nums';
+  ctx.fillStyle = color || R_COLORS.textPrimary;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(str, Math.floor(x), Math.floor(y));
+  ctx.restore();
+}
+
+function textRight(ctx, str, x, y, color, font) {
+  ctx.save();
+  ctx.font = font;
+  ctx.fontVariantNumeric = 'tabular-nums';
+  ctx.fillStyle = color || R_COLORS.textPrimary;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(str, Math.floor(x), Math.floor(y));
+  ctx.restore();
+}
+
+function measureText(str, font) {
+  ctx.save();
+  ctx.font = font;
+  ctx.fontVariantNumeric = 'tabular-nums';
+  const w = ctx.measureText(str).width;
+  ctx.restore();
+  return w;
+}
+
+function renderCard(x, y, w, h, opts) {
+  const { icon, label, accent, progress, badge, showBadge } = opts;
+
+  // Card background
+  roundRect(ctx, x, y, w, h, 8, R_COLORS.surface);
+  ctx.strokeStyle = R_COLORS.borderHairline;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+  // Left accent strip
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + 1, y + 1, 5, h - 2);
+
+  // Icon — top center
+  textCenter(ctx, icon, x + w / 2, y + 30, accent, ICON_FONT);
+
+  // Name — below icon
+  const nameFont = NAME_FONT;
+  const nameMaxW = w - 12;
+  let nameDraw = label;
+  if (measureText(label, nameFont) > nameMaxW) {
+    nameDraw = label.slice(0, -1) + '\u2026';
+    while (measureText(nameDraw, nameFont) > nameMaxW && nameDraw.length > 1) {
+      nameDraw = nameDraw.slice(0, -2) + '\u2026';
+    }
+  }
+  textCenter(ctx, nameDraw, x + w / 2, y + h - 26, R_COLORS.textPrimary, nameFont);
+
+  // Progress bar — bottom of card
+  if (progress !== null) {
+    const barY = y + h - 10;
+    const barH = 4;
+    const barW = w - 20;
+    const barX = x + 10;
+    roundRect(ctx, barX, barY, barW, barH, 2, R_COLORS.accentMuted);
+    const fillW = barW * progress;
+    if (fillW > 0) {
+      roundRect(ctx, barX, barY, fillW, barH, 2, accent);
+    }
+    // Progress label
+    const plabel = Math.round(progress * 100) + '%';
+    textCenter(ctx, plabel, x + w / 2, barY - 6, accent, LABEL_FONT);
+  }
+
+  // Badge — top right
+  if (showBadge && badge) {
+    textRight(ctx, badge, x + w - 8, y + 14, R_COLORS.gold, LABEL_FONT);
+  }
+}
+
+function checkClearance(viewportW, badge, badgeText, label) {
+  const cw = (viewportW - MX * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
+  const ch = CARD_H;
+
+  // Clearance zones (logical coords)
+  // Badge: right-aligned at x+cw-8, y+14, xs font (~10px tall)
+  const badgeX = cw - 8;
+  const badgeY = 14;
+  const badgeFont = LABEL_FONT;
+  const badgeW = badge ? measureText(badgeText, badgeFont) : 0;
+  const badgeH = 12; // xs font height approx
+
+  // Icon: centered at x+cw/2, y+30, xl font
+  const iconFont = ICON_FONT;
+  const iconW = measureText(icon, iconFont);
+  const iconH = 22;
+  const iconX = cw / 2 - iconW / 2;
+  const iconY = 30 - iconH / 2;
+
+  // Name: centered at x+cw/2, y+h-26, sm font
+  const nameFont = NAME_FONT;
+  const nameMaxW = cw - 12;
+  let nameDraw = label;
+  if (measureText(label, nameFont) > nameMaxW) {
+    nameDraw = label.slice(0, -1) + '\u2026';
+    while (measureText(nameDraw, nameFont) > nameMaxW && nameDraw.length > 1) {
+      nameDraw = nameDraw.slice(0, -2) + '\u2026';
+    }
+  }
+  const nameW = measureText(nameDraw, nameFont);
+  const nameX = cw / 2 - nameW / 2;
+  const nameY = ch - 26 - 7; // sm font approx 14px, baseline at y+h-26
+
+  // Progress bar: x+10, y+h-10, w-20 wide, 4px tall
+  const barY = ch - 10;
+  const barH = 4;
+  const barX = 10;
+  const barW = cw - 20;
+
+  // Progress label: centered at y+h-16
+  const plabelFont = LABEL_FONT;
+  const plabel = '100%';
+  const plabelW = measureText(plabel, plabelFont);
+
+  const results = [];
+
+  // Badge vs Icon: badge top-right vs icon top-center
+  const badgeRight = badgeX + badgeW;
+  const badgeLeft = badgeX - badgeW; // right-aligned, so text extends left
+  const iconRight = iconX + iconW;
+  const iconLeft = iconX;
+  const badgeBottom = badgeY + badgeH;
+  const iconTop = iconY;
+
+  if (badge) {
+    // Horizontal overlap check: badge extends left from right edge
+    const badgeOverlapsIconX = badgeLeft < iconRight && badgeRight > iconLeft;
+    // Vertical overlap: badge bottom vs icon top
+    const badgeOverlapsIconY = badgeBottom > iconTop - 2;
+    if (badgeOverlapsIconX && badgeOverlapsIconY) {
+      results.push({ check: 'Badge vs Icon', ok: false, detail: 'Badge overlaps icon area' });
+    } else {
+      results.push({ check: 'Badge vs Icon', ok: true, detail: 'Clear' });
+    }
+
+    // Badge vs Name: badge top-right vs name bottom-center
+    const badgeOverlapsNameX = badgeLeft < nameX + nameW && badgeRight > nameX;
+    const badgeOverlapsNameY = badgeBottom > nameY - 2 && badgeY < nameY + 14 + 2;
+    if (badgeOverlapsNameX && badgeOverlapsNameY) {
+      results.push({ check: 'Badge vs Name', ok: false, detail: 'Badge overlaps name label' });
+    } else {
+      results.push({ check: 'Badge vs Name', ok: true, detail: 'Clear' });
+    }
+
+    // Badge vs Progress bar (unlikely but check)
+    const badgeOverlapsBarY = badgeY < barY + barH && badgeBottom > barY;
+    const badgeOverlapsBarX = badgeLeft < barX + barW && badgeRight > barX;
+    if (badgeOverlapsBarX && badgeOverlapsBarY) {
+      results.push({ check: 'Badge vs Progress Bar', ok: false, detail: 'Badge overlaps progress bar' });
+    } else {
+      results.push({ check: 'Badge vs Progress Bar', ok: true, detail: 'Clear' });
+    }
+
+    // Badge vs Progress Label
+    const badgeOverlapsPlabelX = badgeLeft < cw / 2 + plabelW / 2 && badgeRight > cw / 2 - plabelW / 2;
+    const badgeOverlapsPlabelY = badgeBottom > ch - 16 - 6 && badgeY < ch - 16 + 6;
+    if (badgeOverlapsPlabelX && badgeOverlapsPlabelY) {
+      results.push({ check: 'Badge vs Progress Label', ok: false, detail: 'Badge overlaps progress label' });
+    } else {
+      results.push({ check: 'Badge vs Progress Label', ok: true, detail: 'Clear' });
+    }
+  } else {
+    results.push({ check: 'Badge', ok: true, detail: 'No badge configured' });
+  }
+
+  return { cw, results };
+}
+
+function draw() {
+  const viewportW = parseInt(document.getElementById('widthSelect').value);
+  const badgeType = document.getElementById('badgeSelect').value;
+  const labelType = document.getElementById('labelSelect').value;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  setDpr(window.devicePixelRatio || 3);
+
+  const dpr = window.devicePixelRatio || 3;
+  const scale = viewportW / G_W;
+
+  // Card position
+  const cardX = 20;
+  const cardY = 60;
+  const cw = (viewportW - MX * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
+  const ch = CARD_H;
+
+  let badge = null;
+  let badgeText = null;
+  if (badgeType === 'level99') { badge = true; badgeText = 'Lv.99'; }
+  else if (badgeType === 'timer9959') { badge = true; badgeText = '99:59'; }
+  else if (badgeType === 'check') { badge = true; badgeText = '✓'; }
+
+  const labelMap = { Journeys: 'Journeys', Alchemy: 'Alchemy', Fishing: 'Fishing' };
+  const label = labelMap[labelType];
+
+  const accent = R_COLORS.accent;
+  const progress = 0.65;
+
+  // Draw scaled card
+  ctx.save();
+  ctx.translate(cardX * dpr, cardY * dpr);
+  ctx.scale(dpr, dpr);
+  renderCard(0, 0, cw, ch, { icon: '\u2726', label, accent, progress, badge: badgeText, showBadge: badge });
+  ctx.restore();
+
+  // Analysis
+  const analysis = checkClearance(viewportW, badge, badgeText, label);
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'result-row';
+  row.innerHTML = `<span><strong>Viewport:</strong> ${viewportW}px</span><span><strong>Card width:</strong> ${analysis.cw.toFixed(1)}px</span>`;
+  body.appendChild(row);
+
+  analysis.results.forEach(r => {
+    const rRow = document.createElement('div');
+    rRow.className = 'result-row';
+    const cls = r.ok ? 'badge-ok' : 'badge-fail';
+    rRow.innerHTML = `<span>${r.check}</span><span class="${cls}">${r.ok ? 'OK' : 'FAIL'} — ${r.detail}</span>`;
+    body.appendChild(rRow);
+  });
+}
+
+document.getElementById('widthSelect').addEventListener('change', draw);
+document.getElementById('badgeSelect').addEventListener('change', draw);
+document.getElementById('labelSelect').addEventListener('change', draw);
+document.getElementById('measureBtn').addEventListener('click', draw);
+
+// Initial draw
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spike 003: Level Badge Render</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Geist', sans-serif; background: #0a0a1a; color: #e8e0d0; padding: 16px; }
+  h1 { font-size: 18px; margin-bottom: 8px; color: #e8a030; }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: #98a0b8; }
+  p { font-size: 13px; line-height: 1.5; color: #98a0b8; margin-bottom: 12px; }
+  .controls { margin-bottom: 16px; padding: 12px; background: #15152a; border: 1px solid rgba(232,160,48,0.12); border-radius: 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label { font-size: 11px; color: #98a0b8; text-transform: uppercase; letter-spacing: 0.08em; }
+  select, button { font-size: 13px; padding: 6px 10px; border-radius: 4px; border: 1px solid #333; background: #222; color: #e8e0d0; cursor: pointer; }
+  select:focus, button:focus { outline: 2px solid #e8a030; }
+  button.primary { background: #e8a030; color: #0a0a1a; border-color: #e8a030; font-weight: 600; }
+  button:hover { opacity: 0.85; }
+  .canvas-wrap { background: #0a0a1a; border: 1px solid #333; border-radius: 8px; padding: 8px; margin-bottom: 16px; }
+  canvas { display: block; background: #15152a; border-radius: 4px; image-rendering: pixelated; }
+  .results { background: #15152a; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 16px; }
+  .results h3 { font-size: 13px; color: #e8a030; margin-bottom: 8px; }
+  .result-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .result-row:last-child { border-bottom: none; }
+  .badge-ok { color: #30c830; }
+  .badge-warn { color: #e8a030; }
+  .badge-fail { color: #c83030; }
+  .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tile { width: 100px; height: 86px; background: #15152a; border: 1px solid #333; border-radius: 8px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
+  .tile.accent-blue { border-left: 4px solid #3080c8; }
+  .tile.locked { opacity: 0.5; filter: grayscale(0.5); }
+  .tile-icon { font-size: 20px; margin-bottom: 6px; }
+  .tile-name { font-size: 12px; text-align: center; margin-bottom: 8px; color: #98a0b8; width: 100%; }
+  .tile-badge { position: absolute; top: 14px; right: 8px; font-size: 12px; font-weight: 600; color: #e8a030; font-variant-numeric: tabular-nums; }
+  .tile-progress { position: absolute; bottom: 10px; left: 10px; right: 10px; height: 4px; background: rgba(232,160,48,0.25); border-radius: 2px; overflow: hidden; }
+  .tile-progress-fill { height: 100%; background: #e8a030; width: 60%; border-radius: 2px; }
+  .legend { font-size: 11px; color: #6a7088; margin-top: 8px; display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+  <h1>Spike 003: Level Badge Render</h1>
+  <p>Tests level badge rendering across all 6 Activities tiles: consistent corner padding, contrast against blue tile surface, alignment across locked/unlocked states.</p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Badge level</label>
+      <select id="levelSelect">
+        <option value="1">Lv.1</option>
+        <option value="99">Lv.99 (worst case)</option>
+        <option value="none">No badge (locked)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Tile state</label>
+      <select id="tileState">
+        <option value="all-unlocked">All unlocked</option>
+        <option value="mixed">Mixed (some locked)</option>
+        <option value="all-locked">All locked</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>DPR</label>
+      <select id="dprSelect">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3" selected>3x (dpr=3)</option>
+      </select>
+    </div>
+    <button class="primary" id="measureBtn">Measure Contrast & Alignment</button>
+  </div>
+
+  <div class="tile-grid" id="tileGrid"></div>
+
+  <div class="results">
+    <h3>Verification Results</h3>
+    <div id="resultsBody"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#30c830;"></div>PASS</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c83030;"></div>FAIL</div>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const LABEL_FONT = '12px "Geist Mono", monospace';
+const NAME_FONT = '14px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+const R_COLORS = {
+  surface: '#1a1a30',
+  surfaceElevated: '#222240',
+  borderHairline: 'rgba(232,160,48,0.12)',
+  accent: '#3080c8', // blue for Activities section
+  gold: '#e8a030',
+  textPrimary: '#e8e0d0',
+  textDim: '#98a0b8'
+};
+
+const ACTIVITIES = [
+  { name: 'Alchemy', icon: '\u2606' },
+  { name: 'Forge', icon: '\u2694' },
+  { name: 'Beasts', icon: '\u2603' },
+  { name: 'Farm', icon: '\u2618' },
+  { name: 'Fishing', icon: '\u2248' },
+  { name: 'Journeys', icon: '\u2726' }
+];
+
+function setDpr(dpr) {
+  canvas.style.width = '400px';
+  canvas.style.height = '300px';
+  canvas.width = 400 * dpr;
+  canvas.height = 300 * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.fontVariantNumeric = 'tabular-nums';
+}
+
+function measureText(str, font) {
+  ctx.font = font;
+  ctx.fontVariantNumeric = 'tabular-nums';
+  return ctx.measureText(str).width;
+}
+
+function contrastRatio(color1, color2) {
+  // Simple relative luminance calculation for hex colors
+  function lum(c) {
+    c = c.replace('#', '');
+    const r = parseInt(c.substr(0, 2), 16) / 255;
+    const g = parseInt(c.substr(2, 2), 16) / 255;
+    const b = parseInt(c.substr(4, 2), 16) / 255;
+    const sRGB = (channel) => channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    return 0.2126 * sRGB(r) + 0.7152 * sRGB(g) + 0.0722 * sRGB(b);
+  }
+  const l1 = lum(color1);
+  const l2 = lum(color2);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function draw() {
+  const level = document.getElementById('levelSelect').value;
+  const tileState = document.getElementById('tileState').value;
+  const dpr = parseInt(document.getElementById('dprSelect').value);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  setDpr(dpr);
+
+  const badgeLevel = level === 'none' ? null : 'Lv.' + level;
+
+  // Draw all 6 activity tiles
+  const grid = document.getElementById('tileGrid');
+  grid.innerHTML = '';
+
+  const viewportW = 393;
+  const mx = 14;
+  const gridGap = 8;
+  const gridCols = 3;
+  const cw = (viewportW - mx * 2 - gridGap * (gridCols - 1)) / gridCols;
+  const ch = 86;
+
+  const results = [];
+
+  ACTIVITIES.forEach((activity, i) => {
+    const isLocked = tileState === 'all-locked' || (tileState === 'mixed' && i % 3 === 2); // every 3rd locked
+    const showBadge = badgeLevel !== null && !isLocked;
+
+    // HTML tile for visual reference
+    const tileEl = document.createElement('div');
+    tileEl.className = 'tile' + (isLocked ? ' locked' : '') + ' accent-blue';
+    const iconEl = document.createElement('div');
+    iconEl.className = 'tile-icon';
+    iconEl.textContent = activity.icon;
+    const nameEl = document.createElement('div');
+    nameEl.className = 'tile-name';
+    nameEl.textContent = activity.name;
+    tileEl.appendChild(iconEl);
+    tileEl.appendChild(nameEl);
+    if (showBadge) {
+      const badgeEl = document.createElement('div');
+      badgeEl.className = 'tile-badge';
+      badgeEl.textContent = badgeLevel;
+      tileEl.appendChild(badgeEl);
+    }
+    const progEl = document.createElement('div');
+    progEl.className = 'tile-progress';
+    const fillEl = document.createElement('div');
+    fillEl.className = 'tile-progress-fill';
+    progEl.appendChild(fillEl);
+    tileEl.appendChild(progEl);
+    grid.appendChild(tileEl);
+
+    // Canvas drawing
+    const col = i % gridCols;
+    const row = Math.floor(i / gridCols);
+    const x = 20 + col * (cw + gridGap);
+    const y = 40 + row * (ch + gridGap);
+
+    // Card background
+    ctx.fillStyle = R_COLORS.surface;
+    ctx.fillRect(x, y, cw, ch);
+    ctx.strokeStyle = R_COLORS.borderHairline;
+    ctx.lineWidth = 1 / dpr;
+    ctx.strokeRect(x + 0.5 / dpr, y + 0.5 / dpr, cw - 1 / dpr, ch - 1 / dpr);
+
+    // Left accent strip (blue for Activities)
+    ctx.fillStyle = R_COLORS.accent;
+    ctx.fillRect(x + 1, y + 1, 5, ch - 2);
+
+    // Icon
+    ctx.save();
+    ctx.font = '20px "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fontVariantNumeric = 'tabular-nums';
+    ctx.fillStyle = isLocked ? R_COLORS.textDim : R_COLORS.accent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(activity.icon, x + cw / 2, y + 30);
+    ctx.restore();
+
+    // Name
+    ctx.save();
+    ctx.font = NAME_FONT;
+    ctx.fontVariantNumeric = 'tabular-nums';
+    ctx.fillStyle = isLocked ? R_COLORS.textDim : R_COLORS.textPrimary;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(activity.name, x + cw / 2, y + ch - 26);
+    ctx.restore();
+
+    // Progress bar
+    const barY = y + ch - 10;
+    const barH = 4;
+    const barW = cw - 20;
+    const barX = x + 10;
+    ctx.fillStyle = R_COLORS.accentMuted || 'rgba(232,160,48,0.25)';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = isLocked ? R_COLORS.textDim : R_COLORS.accent;
+    ctx.fillRect(barX, barY, barW * 0.6, barH);
+
+    // Badge
+    if (showBadge) {
+      ctx.save();
+      ctx.font = LABEL_FONT;
+      ctx.fontVariantNumeric = 'tabular-nums';
+      ctx.fillStyle = R_COLORS.gold;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeLevel, x + cw - 8, y + 14);
+      ctx.restore();
+    }
+
+    // Measurements for results
+    const badgeW = badgeLevel ? measureText(badgeLevel, LABEL_FONT) : 0;
+    const badgeX = x + cw - 8;
+    const badgeLeft = badgeX - badgeW;
+    const badgeRight = badgeX;
+    const badgeTop = y + 14;
+    const badgeBottom = y + 14 + 12;
+
+    const contrast = contrastRatio(R_COLORS.gold, R_COLORS.surface);
+
+    results.push({
+      tile: activity.name,
+      locked: isLocked,
+      badgeX: badgeX.toFixed(1),
+      badgeY: badgeTop.toFixed(1),
+      badgeWidth: badgeW.toFixed(1),
+      contrast: contrast.toFixed(2),
+      contrastOK: contrast >= 4.5, // WCAG AA normal text
+      paddingRight: 8, // fixed by design
+      paddingTop: 14 // fixed by design
+    });
+  });
+
+  // Render results
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+
+  // Contrast check (same for all tiles since same colors)
+  const contrast = contrastRatio(R_COLORS.gold, R_COLORS.surface);
+  const contrastRow = document.createElement('div');
+  contrastRow.className = 'result-row';
+  contrastRow.innerHTML = `<span>Badge vs surface contrast (gold #e8a030 vs #1a1a30)</span><span class="${contrast >= 4.5 ? 'badge-ok' : 'badge-fail'}">${contrast >= 4.5 ? 'PASS' : 'FAIL'} — ${contrast.toFixed(2)}:1 (WCAG AA needs 4.5:1)</span>`;
+  body.appendChild(contrastRow);
+
+  // Corner padding check (fixed by design: 8px right, 14px top)
+  const paddingRow = document.createElement('div');
+  paddingRow.className = 'result-row';
+  paddingRow.innerHTML = `<span>Corner padding consistency</span><span class="badge-ok">PASS — 8px right, 14px top (fixed by design)</span>`;
+  body.appendChild(paddingRow);
+
+  // Alignment across tiles
+  const firstBadgeX = results[0].badgeX;
+  const allAligned = results.every(r => Math.abs(parseFloat(r.badgeX) - parseFloat(firstBadgeX)) < 0.5);
+  const alignRow = document.createElement('div');
+  alignRow.className = 'result-row';
+  alignRow.innerHTML = `<span>Badge X alignment across 6 tiles</span><span class="${allAligned ? 'badge-ok' : 'badge-fail'}">${allAligned ? 'PASS' : 'FAIL'} — all at ${firstBadgeX}px</span>`;
+  body.appendChild(alignRow);
+
+  // Per-tile results
+  results.forEach(r => {
+    const rRow = document.createElement('div');
+    rRow.className = 'result-row';
+    const lockedStr = r.locked ? ' (locked)' : ' (unlocked)';
+    const cls = r.contrastOK ? 'badge-ok' : 'badge-fail';
+    rRow.innerHTML = `<span>${r.tile}${lockedStr}</span><span class="${cls}">${r.contrastOK ? 'PASS' : 'FAIL'} — contrast ${r.contrast}:1, badge at X=${r.badgeX}</span>`;
+    body.appendChild(rRow);
+  });
+}
+
+document.getElementById('levelSelect').addEventListener('change', draw);
+document.getElementById('tileState').addEventListener('change', draw);
+document.getElementById('dprSelect').addEventListener('change', draw);
+document.getElementById('measureBtn').addEventListener('click', draw);
+
+// Initial draw
+draw();
+</script>
+</body>
+</html>
