@@ -17,7 +17,7 @@
 - [x] **Phase 188: Script Order Verification** — ORG-05, SCRIPT-01–03: Preserve script order, no missing files, no circular deps
 - [x] **Phase 189: Verification** — VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean
 - [x] **Phase 190: Fix Lazy-Scene Subsystem** — Gap closure: combat/bazaar unreachable (BLOCKER) — done 2026-12-17
-- [ ] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift
+- [x] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift — done 2026-12-17
 - [ ] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts)
 - [ ] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap
 
@@ -102,7 +102,8 @@
   1. recovery.js, errorBoundary.js, loadingOverlay.js are loaded via index.html in dependency order
   2. sw.js ASSETS matches index.html (includes src/engine/analytics.js; aligns orphan/lazy entries)
   3. No orphaned files remain; save_coherence tests pass; clean boot
-**Plans**: TBD
+**Plans**: 1 plan
+- [x] 191-01: Wire orphan files + sync sw.js
 
 ### Phase 192: Refresh Inventory + Load-Tracker Artifacts
 **Goal**: Correct stale codebase inventory artifacts and load-tracker constants
@@ -137,7 +138,7 @@
 | 188 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 189 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 190 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
-| 191 | v26.0 | 0/0 | ○ Not started | - |
+| 191 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 192 | v26.0 | 0/0 | ○ Not started | - |
 | 193 | v26.0 | 0/0 | ○ Not started | - |
 

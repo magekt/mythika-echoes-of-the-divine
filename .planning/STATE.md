@@ -4,13 +4,13 @@ milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
 status: in-progress
 last_updated: "2026-12-17T17:55:00.000Z"
-last_activity: 2026-12-17 — Phase 190 complete (lazy-scene reachability fix); gap closure 191–193 remaining
+last_activity: 2026-12-17 — Phase 191 complete (orphan files wired, sw.js synced, boot clean); gap closure 192–193 remaining
 progress:
   total_phases: 10
-  completed_phases: 7
-  total_plans: 7
-  completed_plans: 7
-  percent: 70
+  completed_phases: 8
+  total_plans: 8
+  completed_plans: 8
+  percent: 80
 ---
 
 # State: Mythika v26.0
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 190 (complete) — next: 191
-Plan: 190-01 complete
-Status: Gap closure in progress (191–193 remaining)
-Last activity: 2026-12-17 — Phase 190 fixed lazy-scene reachability (combat/bazaar/saveLoad); code review clean (no critical/high)
+Phase: 191 (complete) — next: 192
+Plan: 191-01 complete
+Status: Gap closure in progress (192–193 remaining)
+Last activity: 2026-12-17 — Phase 191 wired orphan error-recovery/loading files + synced sw.js ASSETS; boot clean 3/3; 0 orphans
 
 ## Performance Metrics
 
