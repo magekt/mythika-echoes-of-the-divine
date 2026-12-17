@@ -1,7 +1,7 @@
 # src/scenes/
 
 ## Responsibility
-30 scene implementations — each a self-contained screen with its own state, UI, and logic. Scenes follow a common pattern: `enter()` builds UI, `update(dt)` handles input/tick, `render(ctx)` draws, `leave()` cleans up.
+27 scene modules — 24 eager-loaded screens plus 3 lazy-loaded (bazaar, saveLoad, combatScene), including the shared `map_helpers.js` utility. Each scene is a self-contained screen with its own state, UI, and logic. Scenes follow a common pattern: `enter()` builds UI, `update(dt)` handles input/tick, `render(ctx)` draws, `leave()` cleans up.
 
 ## Design Patterns
 - **Scene Factory**: `Scene.create(def)` returns object with `name`, `enter`, `leave`, `update`, `render`, `data`

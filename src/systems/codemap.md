@@ -1,7 +1,7 @@
 # src/systems/
 
 ## Responsibility
-12 game logic systems — each encapsulates a distinct gameplay domain (combat, progression, cultivation, farm, save, zone rewards, journey, alchemy, economy, achievements, quests, duel). Systems are stateless operators on `G.state` and global data constants.
+32 game logic systems — each encapsulates a distinct gameplay domain (e.g., combat, progression, cultivation, farm, save, zone rewards, journey, alchemy, economy, achievements, quests, duel, and more). Systems are stateless operators on `G.state` and global data constants.
 
 ## Design Patterns
 - **Namespace Objects**: Each system is a `const SystemName = {}` with methods

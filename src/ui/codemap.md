@@ -1,7 +1,7 @@
 # src/ui/
 
 ## Responsibility
-7 reusable UI component modules — buttons, panels, lists, modals, progress bars, tab bars, text rendering. All components are immediate-mode (render every frame) with internal state for animation/interaction.
+16 reusable UI component modules — the base component, buttons, panels, cards, lists, modals, progress bars, tab bars, text rendering, feedback, HUD, hero surfaces, FABs, design tokens, error boundary, and loading overlay. All components are immediate-mode (render every frame) with internal state for animation/interaction.
 
 ## Design Patterns
 - **Factory Functions**: `UI.ComponentName(x, y, w, h, ...)` returns object with `render(ctx)`, `update(dt)`, `onClick`, `contains(px, py)`
