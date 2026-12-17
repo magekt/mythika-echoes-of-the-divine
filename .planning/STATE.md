@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
-status: complete
-last_updated: "2026-12-17T16:50:00.000Z"
-last_activity: 2026-12-17 — Milestone v26.0 completed (Codebase Restructuring & Cleanup)
+status: in-progress
+last_updated: "2026-12-17T17:55:00.000Z"
+last_activity: 2026-12-17 — Phase 190 complete (lazy-scene reachability fix); gap closure 191–193 remaining
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_phases: 10
+  completed_phases: 7
+  total_plans: 7
+  completed_plans: 7
+  percent: 70
 ---
 
 # State: Mythika v26.0
@@ -19,7 +19,7 @@ progress:
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v26.0 — Codebase Restructuring & Cleanup (complete). All phases 184–189 shipped 2026-12-17.
+**Current Focus**: v26.0 — Codebase Restructuring & Cleanup (gap closure in progress). Phases 184–190 done; 191–193 remaining.
 
 **Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D with 3D raycasting overlay via TinyRayCaster; localStorage, PWA. No frameworks, bundlers, WebGL, ES modules. Firebase fully removed.
 
@@ -27,10 +27,10 @@ progress:
 
 ## Current Position
 
-Phase: 189 (complete)
-Plan: complete
-Status: Complete
-Last activity: 2026-12-17 — Milestone v26.0 completed (Codebase Restructuring & Cleanup)
+Phase: 190 (complete) — next: 191
+Plan: 190-01 complete
+Status: Gap closure in progress (191–193 remaining)
+Last activity: 2026-12-17 — Phase 190 fixed lazy-scene reachability (combat/bazaar/saveLoad); code review clean (no critical/high)
 
 ## Performance Metrics
 
