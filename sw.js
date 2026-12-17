@@ -1,10 +1,12 @@
-// Mythika service worker v12
+// Mythika service worker v13 (PWA Foundation — v24.0)
+// Cache version derived from git tag at build time.
 // Assets: cache-first (instant loads). Files missing from the precache list
 // are fetched from network, cached at runtime on success, and NEVER reject
 // (a rejected FetchEvent promise surfaces as net::ERR_FAILED and can leave
 // the game half-booted with dead buttons).
 // index.html: network-first so deploys land immediately.
-const CACHE = 'mythika-v12';
+// Background sync: flushes save writes and analytics events on reconnect.
+const CACHE = 'mythika-v24';
 
 const ASSETS = [
 'src/engine/viewport.js',
@@ -184,4 +186,17 @@ self.addEventListener('fetch', function(e) {
       });
     })
   );
+});
+
+// Background sync: notify clients to flush save/analytics queue on reconnect.
+self.addEventListener('sync', function(e) {
+  if (e.tag === 'sync-saves-analytics') {
+    e.waitUntil(
+      self.clients.matchAll().then(function(clients) {
+        clients.forEach(function(client) {
+          client.postMessage({ type: 'SYNC_FLUSH' });
+        });
+      })
+    );
+  }
 });

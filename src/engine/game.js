@@ -260,6 +260,9 @@ function createDefaultGameState() {
       onboardingComplete: false,
       dismissedHints: {}
     },
+    // v24.0 Platform & Deployment — PWA Foundation
+    _syncQueue: [],
+    _analytics: { events: [], lastFlush: 0 },
   }
 }
 
@@ -1179,4 +1182,30 @@ document.addEventListener('pagehide', function() {
   G.cleanupEventListeners();
   if (typeof Audio !== 'undefined' && Audio.cleanup) Audio.cleanup();
   if (typeof SaveSystem !== 'undefined' && SaveSystem.stopAutoSave) SaveSystem.stopAutoSave();
+  G.flushAnalytics();
+});
+
+// Analytics queue — v24.0 PWA Foundation
+G.flushAnalytics = function() {
+  if (!G.state || !G.state._analytics || G.state._analytics.events.length === 0) return;
+  if (!navigator.onLine) return;
+  var events = G.state._analytics.events.splice(0);
+  var payload = JSON.stringify({ events: events, ts: Date.now() });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/analytics', payload);
+  } else {
+    fetch('/api/analytics', { method: 'POST', body: payload, keepalive: true }).catch(function() {});
+  }
+  G.state._analytics.lastFlush = Date.now();
+};
+
+G.enqueueAnalytics = function(eventType, data) {
+  if (!G.state || !G.state._analytics) return;
+  G.state._analytics.events.push({ t: eventType, d: data || {}, ts: Date.now() });
+  if (G.state._analytics.events.length >= 50 && navigator.onLine) G.flushAnalytics();
+};
+
+// Flush analytics queue when back online
+window.addEventListener('online', function() {
+  if (typeof G !== 'undefined' && G.flushAnalytics) G.flushAnalytics();
 });

@@ -162,7 +162,7 @@ SaveSystem.hydrate = function(state) {
   return true;
 };
 
-SaveSystem.SAVE_VERSION = 23;
+SaveSystem.SAVE_VERSION = 24;
 
 SaveSystem.migrate = function() {
   // Version-aware migration chain (SAV-04)
@@ -292,6 +292,8 @@ SaveSystem.migrate = function() {
         }
         // Migration progress tracking
         if (!Array.isArray(G.state._migrationLog)) G.state._migrationLog = [];
+        // v24.0 PWA Foundation: sync queue for offline save/analytics flush
+        if (!Array.isArray(G.state._syncQueue)) G.state._syncQueue = [];
         if (typeof BondSystem !== 'undefined' && BondSystem && typeof BondSystem.normalize === 'function') {
           G.state.affinity = BondSystem.normalize(G.state.affinity);
         } else {

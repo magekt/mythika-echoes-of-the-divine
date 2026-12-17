@@ -245,5 +245,15 @@
   }
 </script>
 <script>__mythikaProbeScriptResources();</script>
+<script>
+// Register Service Worker for PWA — v24.0 Platform & Deployment
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function(reg) {
+    console.log('[Mythika] SW registered:', reg.scope);
+  }).catch(function(err) {
+    console.warn('[Mythika] SW registration failed:', err);
+  });
+}
+</script>
 </body>
 </html>
