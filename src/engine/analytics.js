@@ -195,7 +195,7 @@ const Analytics = (function() {
     try {
       const settings = JSON.parse(raw);
       settings.analytics = enabled;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      localStorage.setItem('mythika_settings', JSON.stringify(settings));
     } catch (e) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics: enabled }));
     }

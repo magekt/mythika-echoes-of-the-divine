@@ -128,9 +128,9 @@ const titleScene = Scene.create({
     // Title is pre-game — HUD (gold/level) belongs to in-game scenes only
     // (ashram, exploration, etc.). Removed to prevent overlap with wordmark.
 
-    // Render onboarding hint
+    // Render onboarding hint — only after character creation
     const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
-    if (hint) {
+    if (hint && G.state.party && G.state.party.length > 0) {
       ctx.save();
       ctx.globalAlpha = 0.9;
       R.roundRect(ctx, G.W / 2 - 150, G.H / 2 + 50, 300, 60, 8, R.colors.semantic.overlay);
