@@ -6,7 +6,7 @@
 - ✅ **v23.0 Final QA & Ship** — Phase 170 (shipped 2026-12-15) — [archive](milestones/v23.0-ROADMAP.md)
 - ✅ **v24.0 Platform & Deployment** — Phases 171–174 (shipped 2026-12-17) — [archive](milestones/v24.0-ROADMAP.md)
 - ✅ **v25.0 Bug Fixes** — Phases 181–183 (shipped 2026-12-17) — [archive](milestones/v25.0-ROADMAP.md)
-- ✅ **v26.0 Codebase Restructuring & Cleanup** — Phases 184–189 (shipped 2026-12-17)
+- 🚧 **v26.0 Codebase Restructuring & Cleanup** — Phases 184–193 (184–189 shipped 2026-12-17; 190–193 gap closure in progress)
 
 ## Phases
 
@@ -16,6 +16,10 @@
 - [x] **Phase 187: Code Cleanup** — ORG-04, CLEAN-01–05: Remove duplicate code, orphaned files, empty files, temporary code
 - [x] **Phase 188: Script Order Verification** — ORG-05, SCRIPT-01–03: Preserve script order, no missing files, no circular deps
 - [x] **Phase 189: Verification** — VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean
+- [ ] **Phase 190: Fix Lazy-Scene Subsystem** — Gap closure: combat/bazaar unreachable (BLOCKER)
+- [ ] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift
+- [ ] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts)
+- [ ] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap
 
 ## Phase Details
 
@@ -77,6 +81,50 @@
 **Plans**: 1 plan
 - [x] 189-01: Verification
 
+### Phase 190: Fix Lazy-Scene Subsystem
+**Goal**: Make combat and bazaar reachable by fixing the dead lazy-scene loading path
+**Depends on**: Phase 189
+**Requirements**: Gap closure (audit flow gap; corroborates VERIFY-01)
+**Gap Closure**: Closes audit BLOCKER — combat/bazaar unreachable + 3 corroborating test failures
+**Success Criteria** (what must be TRUE):
+  1. `gScene('combatScene')` loads the lazy scene instead of redirecting to ashram
+  2. `Navigation.go()` handles lazy scenes (or delegates to the working gScene lazy path)
+  3. The 3 failing tests pass (combatScene boot-registered, scene exists, SCENE_TABLE route); combat + bazaar reachable; no regressions
+**Plans**: TBD
+
+### Phase 191: Resolve Orphan Files + Sync Asset Cache
+**Goal**: Wire the 3 runtime-orphan files into index.html and sync sw.js ASSETS with index.html
+**Depends on**: Phase 190
+**Requirements**: CLEAN-02
+**Gap Closure**: Closes CLEAN-02 (3 runtime orphans) + sw.js drift (analytics.js missing)
+**Success Criteria** (what must be TRUE):
+  1. recovery.js, errorBoundary.js, loadingOverlay.js are loaded via index.html in dependency order
+  2. sw.js ASSETS matches index.html (includes src/engine/analytics.js; aligns orphan/lazy entries)
+  3. No orphaned files remain; save_coherence tests pass; clean boot
+**Plans**: TBD
+
+### Phase 192: Refresh Inventory + Load-Tracker Artifacts
+**Goal**: Correct stale codebase inventory artifacts and load-tracker constants
+**Depends on**: Phase 191
+**Requirements**: ORG-01
+**Gap Closure**: Closes ORG-01 (stale codemap/inventory) + load-tracker drift
+**Success Criteria** (what must be TRUE):
+  1. src/*/codemap.md counts match disk (systems 32, ui 16, scenes 27; total 115)
+  2. index.html load-tracker constants reflect actual file counts
+**Plans**: TBD
+
+### Phase 193: Regenerate Verification Artifacts + Re-Audit
+**Goal**: Close the formal verification-artifact gap and re-audit the milestone
+**Depends on**: Phases 190–192
+**Requirements**: Gap closure (formal artifact gap — VERIFICATION.md missing for 184–189)
+**Gap Closure**: Closes formal audit gap (18 requirements orphaned for missing VERIFICATION.md)
+**Success Criteria** (what must be TRUE):
+  1. VERIFICATION.md exists for phases 184–189
+  2. `/gsd-audit-milestone` re-run → passed
+**Plans**: TBD
+
+> **Note (VERIFY-01 caveat):** Phase 190 fixes the 3 lazy-scene test failures (genuine bug signals). The remaining ~41 test failures are pre-existing product/test drift with **zero v26.0 code regressions** (`git diff 07a2ede..HEAD -- src/ tests/` is empty). They are out of scope for phases 190–193 and remain a Known Gap unless a dedicated test-hardening phase is added.
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -87,18 +135,22 @@
 | 187 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 188 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 189 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 190 | v26.0 | 0/0 | ○ Not started | - |
+| 191 | v26.0 | 0/0 | ○ Not started | - |
+| 192 | v26.0 | 0/0 | ○ Not started | - |
+| 193 | v26.0 | 0/0 | ○ Not started | - |
 
 ## Requirement Traceability
 
 | REQ-ID | Phase | Requirement |
 |--------|-------|-------------|
-| ORG-01 | 184 | Map all source files and their purposes (inventory of all .js files in src/) |
+| ORG-01 | 192 | Map all source files and their purposes (inventory of all .js files in src/) |
 | ORG-02 | 185 | Define folder structure: src/engine/, src/scenes/, src/systems/, src/ui/, src/data/ |
 | ORG-03 | 186 | Move all source files to their correct directories per new structure |
 | ORG-04 | 187 | Remove unnecessary/dead code (unused functions, dead variables, commented-out blocks) |
 | ORG-05 | 188 | Update index.html script references to match new file locations |
 | CLEAN-01 | 187 | Remove duplicate code (consolidate duplicate functionality) |
-| CLEAN-02 | 187 | Remove orphaned files (files not referenced by index.html or any other module) |
+| CLEAN-02 | 191 | Remove orphaned files (files not referenced by index.html or any other module) |
 | CLEAN-03 | 187 | Remove empty or near-empty files (files with minimal meaningful code) |
 | CLEAN-04 | 187 | Remove temporary/debug code (console.log statements, debugging artifacts) |
 | CLEAN-05 | 187 | Consolidate similar functionality across files |
@@ -109,4 +161,4 @@
 | VERIFY-02 | 189 | UI invariants pass (`check_ui_invariants.sh`) |
 | VERIFY-03 | 189 | Browser boot matrix passes (`verify_matrix.py --budget 6000`) |
 
-**Coverage:** 6 phases | 18 requirements mapped | All covered ✓
+**Coverage:** 10 phases | 18 requirements mapped | 16 covered, 2 pending gap closure (ORG-01→192, CLEAN-02→191)
