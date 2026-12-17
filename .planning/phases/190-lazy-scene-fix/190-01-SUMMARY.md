@@ -17,9 +17,10 @@ Fixed the dead lazy-scene path: `gScene()` and `Navigation.go()` no longer redir
 |-------|--------|---------|
 | game.js syntax | ✅ PASS | `node --check src/engine/game.js` |
 | navigation.js syntax | ✅ PASS | `node --check src/engine/navigation.js` |
-| Behavioral regression test | ✅ PASS | `tests/lazy_scene_navigation.test.js` 2/2 (lazy delegation + ashram fallback preserved) |
-| 3 updated structural tests | ✅ PASS | character_surface_browser_matrix, final_acceptance_browser_matrix, navigation_integration — 15/15 |
-| Full suite | ✅ PASS | 1133 pass / 41 fail (pre-existing) / 1 skip — baseline was 1128/44; net +5 pass, zero regressions |
+| Behavioral + pin tests | ✅ PASS | `tests/lazy_scene_navigation.test.js` 3/3 (lazy delegation, ashram fallback preserved, game.js mechanism pin) |
+| 3 updated structural tests | ✅ PASS | character_surface_browser_matrix, final_acceptance_browser_matrix, navigation_integration — parse LAZY_SCENES block |
+| Full suite | ✅ PASS | 1134 pass / 41 fail (pre-existing) / 1 skip — baseline was 1128/44; net +6 pass, zero regressions |
+| Code review | ✅ PASS | gsd-code-reviewer: correct + effective, no critical/high; M1/M2 addressed, L1–L3 deferred as documented tech debt |
 
 ## Tasks Completed
 

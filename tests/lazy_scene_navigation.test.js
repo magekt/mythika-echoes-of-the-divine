@@ -58,3 +58,19 @@ test('go() still hard-fails to ashram for a destination that is neither register
   assert.strictEqual(result, false, 'go() must fail for an unavailable (non-lazy, unregistered) scene');
   assert.ok(ctx.gSceneCalls.includes('ashram'), 'go() must fall back to ashram for a truly unavailable scene');
 });
+
+// M1 mitigation: pin the cross-script global mechanism the game.js lazy branch
+// depends on. game.js is NOT IIFE-wrapped and declares LAZY_SCENE_NAMES with a
+// top-level `var` (which becomes a window property that main.js reassigns).
+// A var→const/let refactor, or wrapping game.js in an IIFE, would silently stop
+// the lazy branch from seeing the populated set — re-breaking combat/bazaar with
+// no runtime test to catch it. This guard pins the mechanism at the source level.
+test('game.js declares LAZY_SCENE_NAMES as a top-level var bound to window (lazy-branch mechanism)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'engine', 'game.js'), 'utf8');
+  assert.match(src, /^var LAZY_SCENE_NAMES = window\.LAZY_SCENE_NAMES \|\| new Set\(\);/m,
+    'game.js must declare LAZY_SCENE_NAMES as a top-level var bound to window.LAZY_SCENE_NAMES (const/let or IIFE wrap would break the lazy branch)');
+  assert.match(src, /if \(LAZY_SCENE_NAMES\.has\(name\)\)/,
+    'gScene must branch on LAZY_SCENE_NAMES.has(name) to lazy-load scenes');
+  assert.match(src, /await window\.ensureSceneLoaded\(name\)/,
+    'gScene lazy branch must call window.ensureSceneLoaded');
+});

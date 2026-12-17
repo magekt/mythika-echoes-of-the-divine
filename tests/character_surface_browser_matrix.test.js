@@ -13,11 +13,12 @@ const viewports = [
 const inputs = ['touch drag/tap', 'mouse/wheel', 'keyboard activation'];
 const states = ['long hero/equipment names', 'empty equipment', 'ailment-active', 'defeated', 'max-density party'];
 assert.strictEqual((index.match(/src\/ui\/heroSurface\.js/g) || []).length, 1, 'hero surface is registered exactly once');
+const lazyBlock = mainSrc.match(/var LAZY_SCENES = \{([\s\S]*?)\};/);
+const lazyNames = new Set(lazyBlock ? [...lazyBlock[1].matchAll(/'([A-Za-z]+)':/g)].map(m => m[1]) : []);
 for (const file of scenes) {
   const base = file.replace(/\.js$/, '');
   const eager = index.includes('src/scenes/' + file);
-  const lazy = mainSrc.includes("'" + base + "':");
-  assert(eager || lazy, `${file} is available (boot-registered or lazy-loaded)`);
+  assert(eager || lazyNames.has(base), `${file} is available (boot-registered or lazy-loaded)`);
 }
 assert.deepStrictEqual(viewports.map(([size]) => size), ['400x720', '540x900', '720x400', '1024x768', '1440x900']);
 for (const input of inputs) assert(input.length > 0, `matrix includes ${input}`);
