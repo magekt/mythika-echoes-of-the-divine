@@ -858,7 +858,9 @@ R.elementBurstWriteIdx = 0;
 R.elementBurst = function(x, y, element, crit) {
   if (R.reducedMotion()) return;
   var el = R.colors.elements[element] || R.colors.elements.default;
-  var count = crit ? 10 : 6;
+  // Quality scaling: fewer particles on mobile/low quality
+  var ql = (R.perf && R.perf.qualityLevel) || 0;
+  var count = ql >= 1 ? (crit ? 5 : 3) : (crit ? 10 : 6);
   for (var i = 0; i < count; i++) {
     var wIdx = R.elementBurstWriteIdx;
     var angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
