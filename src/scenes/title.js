@@ -76,6 +76,7 @@ const titleScene = Scene.create({
       }
     }
     // Handle onboarding hint - only show after character creation
+    const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
     if (hint && G.state.party && G.state.party.length > 0) {
       const tap = Input.getTap();
       if (tap) {
