@@ -1,4 +1,4 @@
-// Mythika service worker v13 (PWA Foundation — v24.0)
+// Mythika service worker v14 (PWA Foundation — v24.0)
 // Cache version derived from git tag at build time.
 // Assets: cache-first (instant loads). Files missing from the precache list
 // are fetched from network, cached at runtime on success, and NEVER reject
@@ -6,7 +6,24 @@
 // the game half-booted with dead buttons).
 // index.html: network-first so deploys land immediately.
 // Background sync: flushes save writes and analytics events on reconnect.
+// NOTE: cache writes in the fetch handler are fire-and-forget (no
+// e.waitUntil()). During parallel script loads (~110 assets), calling
+// e.waitUntil() with caches.open()+c.put() for every successful fetch
+// extends too many concurrent fetch events and triggers
+// net::ERR_NETWORK_CHANGED in Chrome. All critical assets are precached
+// in install(), so runtime cache writes are non-critical.
 const CACHE = 'mythika-v25';
+
+// Lazily opened cache reference to avoid repeated caches.open() calls
+// during parallel asset loads (IndexedDB-backed Cache API chokes on
+// too many concurrent open/put transactions).
+var _cachePromise = null;
+function _getCache() {
+  if (!_cachePromise) {
+    _cachePromise = caches.open(CACHE);
+  }
+  return _cachePromise;
+}
 
 const ASSETS = [
 'src/engine/viewport.js',
@@ -182,11 +199,12 @@ self.addEventListener('fetch', function(e) {
       return fetch(e.request).then(function(res) {
         if (res && res.status === 200) {
           const copy = res.clone();
-          e.waitUntil(
-            caches.open(CACHE).then(function(c) {
-              return c.put(e.request, copy).catch(function() {});
-            })
-          );
+          // Fire-and-forget cache write — no e.waitUntil() so we don't
+          // hold open too many concurrent fetch events during parallel
+          // script loads (which triggers net::ERR_NETWORK_CHANGED).
+          _getCache().then(function(c) {
+            return c.put(e.request, copy).catch(function() {});
+          });
         }
         return res;
       }).catch(function() {
