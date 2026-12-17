@@ -1,5 +1,17 @@
 # Milestones
 
+## v25.0 Bug Fixes (Shipped: 2026-12-17)
+
+**Phases completed:** 3 phases, 3 plans, 3 tasks
+
+**Key accomplishments:**
+
+- **Phase 181 — PWA Fix:** Verified Service Worker registration (sw.js at repo root, registered at /sw.js scope) and bumped SW cache from mythika-v24 to mythika-v25
+- **Phase 182 — Mobile Optimization:** Fixed Tablet viewport 98% loading boot — defined the missing persist() function in analytics.js that startSession() calls, unblocking Analytics.init() and bootGame()
+- **Phase 183 — Analytics Fix:** Fixed ReferenceError: persist is not defined at analytics.js:28; wired ErrorReporter.setAnalyticsEnabled() to respect the analytics opt-in toggle (navigator.sendBeacon with fetch fallback)
+
+---
+
 ## v24.0 Platform & Deployment (Shipped: 2026-12-17)
 
 **Phases completed:** 4 phases, 4 plans, 4 tasks

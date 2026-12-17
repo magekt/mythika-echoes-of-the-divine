@@ -8,40 +8,85 @@
 - ✅ **v25.0 Bug Fixes** — Phases 181–183 (shipped 2026-12-17) — [archive](milestones/v25.0-ROADMAP.md)
 - ✅ **v26.0 Codebase Restructuring & Cleanup** — Phases 184–189 (shipped 2026-12-17)
 
-### Phase 171: PWA Foundation (Depends on: none)
-PWA-01–05: SW stale-while-revalidate, manifest version, sync queue, analytics queue, SW registration (completed 2026-12-17)
+## Phases
 
-### Phase 172: Mobile Optimization (Depends on: none)
-MOB-01–06: touch targets ≥48px, lazy load scenes, inline critical CSS, reduce particle count, simplify animation loops, reduced motion audit (completed 2026-12-17)
+- [x] **Phase 184: Codebase Inventory** — ORG-01: Map all source files and their purposes
+- [x] **Phase 185: Folder Structure Design** — ORG-02: Define folder structure for src/engine/, src/scenes/, src/systems/, src/ui/, src/data/
+- [x] **Phase 186: File Migration** — ORG-03: Move all source files to their correct directories
+- [x] **Phase 187: Code Cleanup** — ORG-04, CLEAN-01–05: Remove duplicate code, orphaned files, empty files, temporary code
+- [x] **Phase 188: Script Order Verification** — ORG-05, SCRIPT-01–03: Preserve script order, no missing files, no circular deps
+- [x] **Phase 189: Verification** — VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean
 
-### Phase 173: Deployment Pipeline (Depends on: none)
-DEP-01–04: CI workflow, auto-deploy to Pages, bundle audit budget, post-deploy smoke test (completed 2026-12-17)
+## Phase Details
 
-### Phase 174: Analytics (Depends on: none)
-ANL-01–06: session tracking, retention metrics, funnel tracking, Web Vitals, error beacon, opt-in toggle (completed 2026-12-17)
+### Phase 184: Codebase Inventory
+**Goal**: Map all source files and their purposes
+**Depends on**: Phase 170
+**Requirements**: ORG-01
+**Success Criteria** (what must be TRUE):
+  1. Every .js file in src/ is inventoried with its purpose
+**Plans**: 1 plan
+- [x] 184-01: Codebase inventory
 
-### Phase 184: Codebase Inventory (Depends on: 170)
-ORG-01: Map all source files and their purposes (completed 2026-12-17)
+### Phase 185: Folder Structure Design
+**Goal**: Define folder structure for src/engine/, src/scenes/, src/systems/, src/ui/, src/data/
+**Depends on**: Phase 184
+**Requirements**: ORG-02
+**Success Criteria** (what must be TRUE):
+  1. Target folder structure defined for all src/ subsystems
+**Plans**: 1 plan
+- [x] 185-01: Folder structure design
 
-### Phase 185: Folder Structure Design (Depends on: 184)
-ORG-02: Define folder structure for src/engine/, src/scenes/, src/systems/, src/ui/, src/data/ (completed 2026-12-17)
+### Phase 186: File Migration
+**Goal**: Move all source files to their correct directories per the new structure
+**Depends on**: Phase 185
+**Requirements**: ORG-03
+**Success Criteria** (what must be TRUE):
+  1. All source files live in their target directories
+  2. No file left behind in the old layout
+**Plans**: 1 plan
+- [x] 186-01: File migration
 
-### Phase 186: File Migration (Depends on: 185)
-ORG-03: Move all source files to their correct directories (completed 2026-12-17)
+### Phase 187: Code Cleanup
+**Goal**: Remove unnecessary/dead code across the codebase
+**Depends on**: Phase 186
+**Requirements**: ORG-04, CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05
+**Success Criteria** (what must be TRUE):
+  1. No duplicate code, orphaned files, empty files, or temporary/debug code remains
+**Plans**: 1 plan
+- [x] 187-01: Code cleanup
 
-### Phase 187: Code Cleanup (Depends on: 187)
-CLEAN-01–05: Remove duplicate code, orphaned files, empty files, temporary code (completed 2026-12-17)
+### Phase 188: Script Order Verification
+**Goal**: Verify script loading order integrity after migration
+**Depends on**: Phase 187
+**Requirements**: ORG-05, SCRIPT-01, SCRIPT-02, SCRIPT-03
+**Success Criteria** (what must be TRUE):
+  1. index.html preserves dependency-ordered script loading
+  2. No missing script files; no circular dependencies
+**Plans**: 1 plan
+- [x] 188-01: Script order verification
 
-### Phase 188: Script Order Verification (Depends on: 187)
-SCRIPT-01–03: Preserve script order, no missing files, no circular deps (completed 2026-12-17)
-
-### Phase 189: Verification (Depends on: 188)
-VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean (completed 2026-12-17)
+### Phase 189: Verification
+**Goal**: Final milestone verification
+**Depends on**: Phase 188
+**Requirements**: VERIFY-01, VERIFY-02, VERIFY-03
+**Success Criteria** (what must be TRUE):
+  1. All Node tests pass (`node --test tests/*.test.js`)
+  2. UI invariants pass (`check_ui_invariants.sh`)
+  3. Browser boot matrix passes (`verify_matrix.py --budget 6000`)
+**Plans**: 1 plan
+- [x] 189-01: Verification
 
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
+| 184 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 185 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 186 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 187 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 188 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
+| 189 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 
 ## Requirement Traceability
 

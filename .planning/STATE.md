@@ -13,13 +13,13 @@ progress:
   percent: 100
 ---
 
-# State: Mythika v17.0
+# State: Mythika v26.0
 
 ## Project Reference
 
 **Core Value**: Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-**Current Focus**: v17.0 — 3D Gameplay Systems (complete). All phases 86–91 shipped 2026-10-28.
+**Current Focus**: v26.0 — Codebase Restructuring & Cleanup (complete). All phases 184–189 shipped 2026-12-17.
 
 **Architecture**: Vanilla JavaScript, immediate-mode Canvas 2D with 3D raycasting overlay via TinyRayCaster; localStorage, PWA. No frameworks, bundlers, WebGL, ES modules. Firebase fully removed.
 
