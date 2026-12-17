@@ -1,0 +1,55 @@
+name: CI - Test & UI Invariants
+
+# Mythika: zero-build static site. CI validates test suite and UI invariants
+# before deploy.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: node --test tests/*.test.js
+
+      - name: Run UI invariants
+        run: ./tools/check_ui_invariants.sh
+
+  bundle-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run bundle audit
+        run: node tools/bundle-audit.js
