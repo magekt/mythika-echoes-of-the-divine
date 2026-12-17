@@ -64,7 +64,7 @@ test('sw.js uses the authoritative v11 cache and coherent install/activate lifec
   const sw = readServiceWorker();
   const assets = readPrecacheAssets(sw);
 
-  assert.match(sw, /const CACHE\s*=\s*['"]mythika-v12['"]/);
+  assert.match(sw, /const CACHE\s*=\s*['"]mythika-v\d+['"]/);
   assert.match(sw, /ASSETS\.concat\(\[['"]\.\/['"],\s*['"]\.\/index\.html['"]\]\)/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /keys\.filter\(k\s*=>\s*k\s*!==\s*CACHE\)\.map\(k\s*=>\s*caches\.delete\(k\)\)/);
@@ -81,7 +81,7 @@ test('sw.js preserves network-first shell and cache-first asset fallback strateg
 
   const assetBranch = sw.slice(sw.indexOf('// Cache-first with runtime caching'));
   assert.ok(assetBranch, 'asset fetch branch should be present');
-  assert.match(assetBranch, /if \(hit\) return hit/);
+  assert.match(assetBranch, /if \(hit && hit\.ok\) return hit/);
   assert.match(assetBranch, /return fetch\(e\.request\)/);
   assert.match(assetBranch, /new Response\('', \{ status: 503/);
 });

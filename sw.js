@@ -42,6 +42,7 @@ const ASSETS = [
   'src/engine/raycaster.js',
   'src/engine/backgrounds.js',
   'src/engine/errorReporter.js',
+  'src/engine/analytics.js',
   'src/engine/recovery.js',
   'src/data/heroes.js',
   'src/data/enemies.js',
