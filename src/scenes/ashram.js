@@ -57,6 +57,98 @@ const ashramScene = Scene.create({
     };
   },
 
+  // Compute incremental progress for a menu item. Returns {cur, target, pct, label}
+  // or null when the item has no meaningful progress metric.
+  getItemProgress: function(item) {
+    const s = G.state;
+    const party = s.party || [];
+    const hero = party[0];
+    const inventory = s.inventory || [];
+    const beasts = s.spiritBeasts || [];
+    const zoneProgress = s.zoneProgress || {};
+    const flags = s.flags || {};
+
+    switch (item.text) {
+      case 'Travel': {
+        let maxPct = 0;
+        for (const zid of Object.keys(ZONES)) {
+          const pct = zoneProgress[zid] || 0;
+          if (pct > maxPct) maxPct = pct;
+        }
+        return { cur: maxPct, target: 100, pct: maxPct / 100, label: maxPct + '% zones' };
+      }
+      case 'Party': {
+        const sp = hero && hero.skillPoints ? hero.skillPoints : 0;
+        return { cur: sp, target: 5, pct: Math.min(1, sp / 5), label: sp + ' skill pts' };
+      }
+      case 'Cultivate': {
+        const rate = CultivationSystem.getCultivationPerSecond();
+        return { cur: rate, target: 1, pct: Math.min(1, rate), label: '+' + rate.toFixed(2) + '/hr' };
+      }
+      case 'Alchemy': {
+        const total = (typeof ALCHEMY_RECIPES !== 'undefined' ? ALCHEMY_RECIPES.length : 0);
+        const known = (s.alchemyRecipes || []).length;
+        return { cur: known, target: total, pct: total > 0 ? known / total : 0, label: known + '/' + total };
+      }
+      case 'Forge': {
+        const equipped = (hero ? (hero.weaponEquipped ? 1 : 0) + (hero.armorEquipped ? 1 : 0) + (hero.accessoryEquipped ? 1 : 0) : 0);
+        return { cur: equipped, target: 3, pct: equipped / 3, label: equipped + '/3 slots' };
+      }
+      case 'Beasts': {
+        const active = beasts.find(b => b.id === s.activeBeast);
+        const lvl = active ? active.level : 0;
+        return { cur: lvl, target: 10, pct: lvl / 10, label: 'Lv.' + lvl };
+      }
+      case 'Farm': {
+        const plots = s.farmPlots || [];
+        const ready = plots.filter(p => p.ready).length;
+        return { cur: ready, target: plots.length, pct: plots.length > 0 ? ready / plots.length : 0, label: ready + ' ready' };
+      }
+      case 'Fishing': {
+        const caught = s.fishCaught || 0;
+        return { cur: caught, target: 20, pct: Math.min(1, caught / 20), label: caught + '/20 fish' };
+      }
+      case 'Journeys': {
+        const active = s.journeys && s.journeys.active;
+        const prog = active ? JourneySystem.getProgress(active) : null;
+        const pct = prog && prog.nodeId ? 0.5 : (prog && prog.completed ? 1 : 0);
+        return { cur: pct * 100, target: 100, pct: pct, label: active ? 'Active' : 'None' };
+      }
+      case 'Bazaar': {
+        const inv = inventory.filter(i => i.type === 'weapon' || i.type === 'armor' || i.type === 'accessory').length;
+        return { cur: inv, target: 10, pct: Math.min(1, inv / 10), label: inv + ' items' };
+      }
+      case 'Equipment': {
+        const slots = ['weapon', 'armor', 'accessory'];
+        const filled = slots.filter(slot => hero && hero[slot + 'Equipped']).length;
+        return { cur: filled, target: 3, pct: filled / 3, label: filled + '/3 equipped' };
+      }
+      case 'Tourney': {
+        const wins = s.tournamentWins || 0;
+        return { cur: wins, target: 10, pct: Math.min(1, wins / 10), label: wins + ' wins' };
+      }
+      case 'Quests': {
+        // Quest log progress
+        return null;
+      }
+      case 'Achieve': {
+        const allAch = (typeof AchievementSystem !== 'undefined' ? AchievementSystem.getAll() : []);
+        const unlocked = allAch.filter(a => a.progress.unlocked).length;
+        return { cur: unlocked, target: allAch.length, pct: allAch.length > 0 ? unlocked / allAch.length : 0, label: unlocked + '/' + allAch.length };
+      }
+      case 'Trials': {
+        const best = s.trialBest || 0;
+        return { cur: best, target: 25, pct: Math.min(1, best / 25), label: 'Best: ' + best };
+      }
+      case 'Rebirth': {
+        const count = s.rebirthCount || 0;
+        return { cur: count, target: 5, pct: Math.min(1, count / 5), label: count + ' rebirths' };
+      }
+      default:
+        return null;
+    }
+  },
+
   enter: function(options) {
     this.data.layout = Scene.responsive();
     Hints.show('welcome', 'Welcome to your Ashram. Tap Travel to begin your journey.');
@@ -82,10 +174,10 @@ const ashramScene = Scene.create({
     const ashramLv = G.state.ashramLevel || 1;
     const nodes = [];
     const lines = [];
-    const radius = 20;
+    const radius = 26;
     const centerX = G.W / 2;
-    const tierY = [120, 230, 340, 450];
-    const tierSpacing = 80;
+    const tierY = [110, 220, 330, 440];
+    const tierSpacing = 90;
 
     // Tier 0: Ashram Level 1 (base) — always completed
     nodes.push({
@@ -299,7 +391,7 @@ const ashramScene = Scene.create({
       // Node glow for available state
       if (glow) {
         ctx.shadowColor = R.colors.gold;
-        ctx.shadowBlur = 8 + Math.sin(frame * 0.15) * 4;
+        ctx.shadowBlur = 10 + Math.sin(frame * 0.15) * 5;
       } else {
         ctx.shadowBlur = 0;
       }
@@ -309,6 +401,21 @@ const ashramScene = Scene.create({
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
       ctx.fill();
+
+      // Inner completion ring (0-100% of node fill)
+      if (node.state === 'available' || node.state === 'completed') {
+        const completion = node.state === 'completed' ? 1 : 0.6;
+        const ringR = node.radius - 4;
+        const endAngle = -Math.PI / 2 + completion * 2 * Math.PI;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, ringR, -Math.PI / 2, endAngle);
+        ctx.lineTo(node.x, node.y);
+        ctx.closePath();
+        ctx.fillStyle = node.state === 'completed' ? R.colors.gold : R.colors.goldLight;
+        ctx.globalAlpha = 0.5;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
 
       // Node border
       ctx.strokeStyle = borderColor;
@@ -519,14 +626,28 @@ const ashramScene = Scene.create({
     const ch = 86; // was 70
 
     for (const section of sections) {
-      // Section header bar — button so it renders in the render(ctx) pass
+      // Section header bar — colored pill with accent strip
       const hh = 26;
       const hdr = UI.Button(mx, y, G.W - mx * 2, hh, '', 'transparent');
       hdr._label = section.label;
       hdr._color = section.color;
       hdr.render = function(ctx) {
+        // Colored background pill
         R.roundRect(ctx, this.x, this.y, this.w, this.h, 6, R.colors.panel);
-        R.textCenter(ctx, this._label, this.x + this.w / 2, this.y + this.h / 2 + 4, this._color, R.fonts.sm);
+        // Left accent strip
+        ctx.fillStyle = this._color;
+        ctx.fillRect(this.x + 2, this.y + 2, 4, this.h - 4);
+        // Section label — letter-spaced, uppercase feel
+        ctx.save();
+        ctx.font = R.fonts.sm;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = this._color;
+        const label = this._label;
+        const letterSpaced = label.split('').join('  ');
+        const labelW = ctx.measureText(letterSpaced).width;
+        R.textCenter(ctx, letterSpaced, this.x + this.w / 2, this.y + this.h / 2 + 2, this._color, R.fonts.sm);
+        ctx.restore();
       };
       this.data.buttons.push(hdr);
       y += hh + 8;
@@ -544,6 +665,13 @@ const ashramScene = Scene.create({
         btn._scene = item.scene;
         btn._accent = section.color;
         btn._pressed = false;
+        // Compute incremental progress for this card
+        btn._progress = this.getItemProgress ? this.getItemProgress(item) : null;
+        // Notification badge: progress at target, or item-level badge override
+        let badgeText = null;
+        if (btn._progress && btn._progress.pct >= 1) badgeText = '✓';
+        else if (item.badge) badgeText = item.badge;
+        btn._badge = badgeText;
         btn.render = function(ctx) {
           const fill = this._pressed ? R.colors.semantic.surfaceElevated : R.colors.surface;
           const border = this._pressed ? R.colors.semantic.borderFocus : R.colors.semantic.borderHairline;
@@ -551,12 +679,37 @@ const ashramScene = Scene.create({
           ctx.strokeStyle = border;
           ctx.lineWidth = this._pressed ? 2 : 1;
           ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+
+          // Left accent strip — category color
+          ctx.fillStyle = this._accent;
+          ctx.fillRect(this.x + 1, this.y + 1, 5, this.h - 2);
+
+          // Icon — top center
           const accentAlpha = this._pressed ? 1 : 0.85;
           const accColor = this._accent === R.colors.textDim ? R.colors.textDim : this._accent;
-          R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 34, accColor, R.fonts.xl);
-          R.textCenter(ctx, this._item.text, this.x + this.w / 2, this.y + this.h - 12, R.colors.textDim, R.fonts.sm);
-          if (this._item.badge) {
-            R.text(ctx, this._item.badge, this.x + this.w - 8, this.y + 12, R.colors.gold, R.fonts.xs, 'right');
+          R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 30, accColor, R.fonts.xl);
+
+          // Name — below icon
+          R.textCenter(ctx, this._item.text, this.x + this.w / 2, this.y + this.h - 26, R.colors.textDim, R.fonts.sm);
+
+          // Progress bar — bottom of card
+          if (this._progress) {
+            const barY = this.y + this.h - 10;
+            const barH = 4;
+            const barW = this.w - 20;
+            const barX = this.x + 10;
+            R.roundRect(ctx, barX, barY, barW, barH, 2, R.colors.semantic.accentMuted);
+            const fillW = barW * this._progress.pct;
+            if (fillW > 0) {
+              R.roundRect(ctx, barX, barY, fillW, barH, 2, this._accent);
+            }
+            // Progress label — small text above bar
+            R.textCenter(ctx, this._progress.label, this.x + this.w / 2, barY - 6, accColor, R.fonts.xs);
+          }
+
+          // Badge — top right
+          if (this._badge) {
+            R.text(ctx, this._badge, this.x + this.w - 8, this.y + 14, R.colors.gold, R.fonts.xs, 'right');
           }
         };
         btn.onClick = function() {
@@ -744,10 +897,35 @@ const ashramScene = Scene.create({
       R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
     }
 
-    // Single-line resources row, clear of every panel
-    R.textCenter(ctx, '\u26A1 ' + Math.floor(G.state.gold || 0) + 'g', G.W / 2 - 110, 222, R.colors.gold, R.fonts.sm);
-    R.textCenter(ctx, '\u2727 ' + Math.floor(G.state.karma || 0), G.W / 2, 222, R.colors.blueLight, R.fonts.sm);
-    R.textCenter(ctx, '\u2606 ' + (G.state.divineFragments || 0) + ' DF', G.W / 2 + 110, 222, R.colors.orange, R.fonts.sm);
+    // Single-line resources row — pill badges with subtle pulse on change
+    {
+      const frame = G.frameCount || 0;
+      const pulse = Math.sin(frame * 0.1) * 0.05 + 0.95;
+      const resW = 100;
+      const resH = 22;
+      const resY = 212;
+      const resGap = 8;
+      const totalW = resW * 3 + resGap * 2;
+      const startX = G.W / 2 - totalW / 2;
+
+      const resources = [
+        { icon: '\u26A1', label: Math.floor(G.state.gold || 0) + 'g', color: R.colors.gold, x: startX },
+        { icon: '\u2727', label: Math.floor(G.state.karma || 0), color: R.colors.blueLight, x: startX + resW + resGap },
+        { icon: '\u2606', label: (G.state.divineFragments || 0) + ' DF', color: R.colors.orange, x: startX + (resW + resGap) * 2 }
+      ];
+
+      for (const r of resources) {
+        // Pulse bg when value > 0
+        const bgAlpha = r.label !== '0g' && r.label !== '0' && r.label !== '0 DF' ? 0.15 : 0.05;
+        R.roundRect(ctx, r.x, resY, resW, resH, 6, 'rgba(0,0,0,0.3)');
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(r.x + 0.5, resY + 0.5, resW - 1, resH - 1);
+        ctx.globalAlpha = pulse;
+        R.textCenter(ctx, r.icon + '  ' + r.label, r.x + resW / 2, resY + resH / 2 + 2, r.color, R.fonts.sm);
+        ctx.globalAlpha = 1;
+      }
+    }
 
     if (G.state.currentZone) {
       const zoneName = ZONES[G.state.currentZone] ? ZONES[G.state.currentZone].name : G.state.currentZone;
