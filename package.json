@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "canvas": "^3.2.5",
     "ecc-universal": "^2.2.3"
+  },
+  "allowScripts": {
+    "canvas@3.2.5": true
   }
 }
