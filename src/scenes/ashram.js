@@ -595,9 +595,20 @@ const ashramScene = Scene.create({
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
         R.roundRect(ctx, bx, by, bw, bh, 6, this._canUpgrade ? R.colors.btnGold : R.colors.btn);
-        const label = 'Upgrade Ashram Lv.' + this._lv + ' \u2192 ' + (this._lv + 1) + '  (' + this._nextGold + 'g + ' + this._nextDF + ' DF)';
-        R.textCenter(ctx, label, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, R.fonts.sm);
-        R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 26, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
+        const lvText = 'Upgrade Ashram Lv.' + this._lv + ' \u2192 ' + (this._lv + 1);
+        const costText = '(' + this._nextGold + 'g + ' + this._nextDF + ' DF)';
+        const fullLabel = lvText + '  ' + costText;
+        // Truncate full label if it overflows button width
+        const labelFont = R.fonts.sm;
+        let labelDraw = fullLabel;
+        if (ctx.measureText(fullLabel).width > bw - 12) {
+          labelDraw = lvText;
+          if (ctx.measureText(labelDraw).width > bw - 12) {
+            labelDraw = 'Upgrade Ashram Lv.' + this._lv;
+          }
+        }
+        R.textCenter(ctx, labelDraw, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, labelFont);
+        R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 27, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
       };
       btn.onClick = function() {
         const lv2 = G.state.ashramLevel || 1;
@@ -684,15 +695,18 @@ const ashramScene = Scene.create({
           ctx.fillStyle = this._accent;
           ctx.fillRect(this.x + 1, this.y + 1, 5, this.h - 2);
 
-          // Icon — top center
+          // Icon — top center, nudged left if badge present to avoid overlap
           const accentAlpha = this._pressed ? 1 : 0.85;
           const accColor = this._accent === R.colors.textDim ? R.colors.textDim : this._accent;
-          R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 30, accColor, R.fonts.xl);
+          const badgeW = this._badge ? ctx.measureText(this._badge).width + 6 : 0;
+          const iconX = this._badge ? Math.min(this.x + this.w / 2, this.x + this.w - badgeW - 10) : this.x + this.w / 2;
+          R.textCenter(ctx, this._item.icon, iconX, this.y + 30, accColor, R.fonts.xl);
 
-          // Name — below icon (high-contrast ink, truncated to fit card width)
+          // Name — below icon (high-contrast ink, truncated to fit card width minus badge)
           const nameFont = R.fonts.sm;
           const nameText = this._item.text;
-          const nameMaxW = this.w - 12;
+          const badgeRight = this._badge ? this.x + this.w - 8 : this.x + this.w;
+          const nameMaxW = Math.min(this.w - 12, badgeRight - 10 - (this.x + 10));
           let nameDraw = nameText;
           if (ctx.measureText(nameText).width > nameMaxW) {
             nameDraw = nameText.slice(0, -1) + '\u2026';
@@ -700,7 +714,7 @@ const ashramScene = Scene.create({
               nameDraw = nameDraw.slice(0, -2) + '\u2026';
             }
           }
-          R.textCenter(ctx, nameDraw, this.x + this.w / 2, this.y + this.h - 26, R.colors.textPrimary, nameFont);
+          R.textCenter(ctx, nameDraw, Math.min(this.x + this.w / 2, badgeRight - 10 - nameDraw.length * 6), this.y + this.h - 26, R.colors.textPrimary, nameFont);
 
           // Progress bar — bottom of card
           if (this._progress) {
@@ -932,7 +946,15 @@ const ashramScene = Scene.create({
         ctx.lineWidth = 1;
         ctx.strokeRect(r.x + 0.5, resY + 0.5, resW - 1, resH - 1);
         ctx.globalAlpha = pulse;
-        R.textCenter(ctx, r.icon + '  ' + r.label, r.x + resW / 2, resY + resH / 2 + 2, r.color, R.fonts.sm);
+        // Icon left-aligned inside pill, label right-aligned — prevents collisions on narrow screens
+        R.text(ctx, r.icon, r.x + 10, resY + resH / 2 + 2, r.color, R.fonts.sm);
+        ctx.save();
+        ctx.font = R.fonts.sm;
+        ctx.fontVariantNumeric = 'tabular-nums';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = r.color;
+        ctx.fillText(r.label, r.x + resW - 10, resY + resH / 2 + 2);
+        ctx.restore();
         ctx.globalAlpha = 1;
       }
     }
