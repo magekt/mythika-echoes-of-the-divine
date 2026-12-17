@@ -159,7 +159,11 @@ self.addEventListener('fetch', function(e) {
     e.respondWith(
       fetch(e.request).then(res => {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put('./index.html', copy));
+        e.waitUntil(
+          caches.open(CACHE).then(function(c) {
+            return c.put('./index.html', copy).catch(function() {});
+          })
+        );
         return res;
       }).catch(() => caches.match('./index.html'))
     );
@@ -177,7 +181,11 @@ self.addEventListener('fetch', function(e) {
       return fetch(e.request).then(function(res) {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(CACHE).then(function(c) { c.put(e.request, copy); });
+          e.waitUntil(
+            caches.open(CACHE).then(function(c) {
+              return c.put(e.request, copy).catch(function() {});
+            })
+          );
         }
         return res;
       }).catch(function() {
