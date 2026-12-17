@@ -1,48 +1,59 @@
-# Research: Pitfalls — Bug Fixes (v25.0)
+# Research: Pitfalls — Codebase Restructuring (v26.0)
 
-## Common Mistakes When Fixing These Bugs
+## Common Mistakes When Adding PWA/Mobile/Deployment Features
 
-### PWA / Service Worker Pitfalls
-
-| Pitfall | Consequence | Prevention |
-|---------|-------------|------------|
-| `sw.js` missing from repository root | SW registration 404 — PWA features unavailable | Verify `sw.js` exists at repo root, committed to git |
-| Wrong SW registration path | Browser can't find the service worker | Register at `/sw.js` (root), not `./sw.js` or relative path |
-| Cache version not bumped | Users stuck with old cached assets | Bump `CACHE` version constant in `sw.js` on every deploy |
-| `skipWaiting()` not called | New SW doesn't take over immediately | Call `self.skipWaiting()` in `install` event |
-| `clients.claim()` not called | Existing pages not controlled by new SW | Call `self.clients.claim()` in `activate` event |
-
-### JavaScript ReferenceError Pitfalls
+### PWA Pitfalls
 
 | Pitfall | Consequence | Prevention |
 |---------|-------------|------------|
-| Variable used before declaration | `ReferenceError: persist is not defined` | Define `persist` before `startSession()` references it |
-| Variable shadowed in local scope | `persist` defined in wrong scope | Ensure `persist` is in correct scope (module-level) |
-| Variable name typo | `persist` vs `persistance` vs `persistence` | Match exact spelling across all references |
-| Module not loaded before use | `ReferenceError` if `analytics.js` not loaded before `game.js` | Verify script order in `index.html` |
+| Stale Service Worker | Users don't get updates, old assets served | Cache version bump on every deploy; `skipWaiting()` + `clients.claim()` |
+| Missing `start_url` or `scope` | PWA install fails on some browsers | Verify manifest.json fields match deployment URL |
+| Caching HTML dynamically | Users see stale HTML after deploy | Network-first for `index.html`, cache-first for assets |
+| Not handling `beforeinstallprompt` | Install prompt never shows | Store event, show custom UI on user gesture |
+| Background sync not registered | Analytics/saves lost when offline | Register sync on app load, flush on `online` |
 
-### Mobile/Tablet Viewport Pitfalls
+### Mobile Pitfalls
 
 | Pitfall | Consequence | Prevention |
 |---------|-------------|------------|
-| Viewport not filling screen | 98% loading boot, stuck screen | `fitGame` + `visualViewport` refit (existing) |
-| Touch targets < 48px | WCAG AA failure, hard to tap on tablet | Audit all buttons, add `hitAreaPadding` |
+| Canvas not filling viewport | Letterboxing, cut-off content | `fitGame` + `visualViewport` refit (existing) |
+| Touch targets < 48px | WCAG AA failure, hard to tap | Audit all buttons, add `hitAreaPadding` |
 | Zoom on double-tap | Accidental canvas zoom | `touch-action: none` on canvas |
 | Scroll behind modal | Background content moves | `overflow: hidden` on body during modals |
+| Battery drain from animation | Poor mobile experience | Respect `R.reducedMotion()`, reduce effects |
 
-### Specific Risks for This Project
+### Deployment Pitfalls
 
-#### Script-Order Contract
+| Pitfall | Consequence | Prevention |
+|---------|-------------|------------|
+| No CI gate | Broken code deploys to production | `node --test` + `check_ui_invariants.sh` in CI |
+| No bundle budget | Bundle grows unnoticed | `bundle-audit.js` with < 500KB limit |
+| No post-deploy verify | Production issues undetected | `verify_matrix.py --budget 6000` after deploy |
+| Cache not invalidated | Users stuck on old version | Cache version bump + cache busting |
+
+### Analytics Pitfalls
+
+| Pitfall | Consequence | Prevention |
+|---------|-------------|------------|
+| Third-party scripts | Privacy concerns, bundle bloat | Custom lightweight tracker only |
+| Synchronous beacon | Blocks page unload | `navigator.sendBeacon()` or async fetch |
+| No opt-out | Privacy violation | Settings toggle (existing diagnostics pattern) |
+| PII in events | Privacy violation, compliance | Anonymous events only, no user identifiers |
+| Queue grows unbounded | localStorage bloat | `SaveSystem.compactSave()` prunes old entries |
+
+## Specific Risks for This Project
+
+### Script-Order Contract
 `index.html` loads scripts in dependency order. Adding new scripts (analytics.js, etc.) must maintain correct order. Do not introduce `defer`, `async`, or ES modules.
 
 #### localStorage as Canonical Persistence
-All data must flow through `SaveSystem` for migration compatibility. Do not use separate storage mechanisms.
+All analytics data must flow through `SaveSystem` for migration compatibility. Do not use separate storage mechanisms.
 
 #### No Firebase
 Firebase was removed in v13.0. Do not reintroduce Firebase Analytics or Firebase Cloud Messaging.
 
 #### PWA Budget
-Existing bundle: JS < 352KB gzipped, Total < 354KB gzipped. Any new code must stay under 500KB total.
+Existing bundle: JS 352KB gzipped, Total 354KB gzipped. Any new code must stay under 500KB total.
 
 #### Browser Matrix
 3 profiles: desktop, phone, phone-land. All features must work on all 3.
@@ -52,14 +63,13 @@ Zero console errors across all profiles. Analytics must not produce console nois
 
 ## Mitigation Checklist
 
-- [ ] `sw.js` exists at repository root
 - [ ] Cache version bumped on every deploy
 - [ ] CI runs `node --test` + `check_ui_invariants.sh` + `bundle-audit.js`
 - [ ] Post-deploy `verify_matrix.py --budget 6000` runs clean
 - [ ] Analytics opt-in via Settings diagnostics toggle
 - [ ] All analytics events anonymous (no PII)
-- [ ] `navigator.sendBeacon()` used for flush
-- [ ] `SaveSystem.compactSave()` prunes old analytics queue
+- [ ] `navigator.sendBeacon()` used for beacon
+- [ ] `SaveSystem.compactSave()` prunes old analytics entries
 - [ ] Script order preserved in `index.html`
 - [ ] No Firebase references reintroduced
-- [ ] No ES modules introduced
+- [ ] `"use strict"` added to all JS files

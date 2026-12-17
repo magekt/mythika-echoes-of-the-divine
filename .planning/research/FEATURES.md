@@ -1,28 +1,39 @@
-# Research: Features — Bug Fixes (v25.0)
+# Research: Features — Codebase Restructuring (v26.0)
 
 ## Table Stakes (Must Have)
 
-### Analytics.js Fix — `persist is not defined`
-- **Issue**: `analytics.js:28 Uncaught ReferenceError: persist is not defined` at `startSession`
-- **Impact**: Analytics module fails to initialize, blocking game boot on some profiles
-- **Fix**: Define `persist` variable/function in `src/engine/analytics.js` before `startSession` references it
-- **Verification**: `node --check src/engine/analytics.js`, `node --test tests/*.test.js`, browser boot matrix clean
+### Code Organization
+- **Clear folder structure**: Separate engine, scenes, systems, UI, and data into dedicated directories
+- **Consistent naming**: All files follow a consistent naming convention
+- **Logical grouping**: Related functionality grouped together in appropriate directories
 
-### Service Worker Registration 404
-- **Issue**: `sw.js` not found at `https://magekt.github.io/sw.js` — 404 when fetching the script
-- **Impact**: PWA features (offline capability, precache) not available in production
-- **Fix**: Ensure `sw.js` exists at repository root and is correctly registered in `index.html`
-- **Verification**: Browser boot matrix all 3 profiles clean, SW precache verified
+### Script Loading
+- **Script order preserved**: `index.html` loads scripts in correct dependency order
+- **No circular dependencies**: Scripts loaded in correct dependency sequence
+- **No missing scripts**: All scripts referenced in `index.html` exist at their paths
 
-### Tablet Viewport (98% Loading Boot)
-- **Issue**: Game stuck at 98% loading boot on Tablet viewport
-- **Impact**: Tablet users cannot progress past boot screen
-- **Fix**: Investigate loading overlay, asset loading, or script execution on tablet viewport
-- **Verification**: Browser boot matrix tablet profile clean
+### Code Cleanup
+- **No dead code**: Unused or deprecated code removed
+- **No duplicate code**: Duplicate functionality consolidated
+- **No orphaned files**: Every file in `src/` is referenced by `index.html` or another module
+
+### Architecture Preservation
+- **Vanilla JS preserved**: No frameworks, bundlers, or ES modules introduced
+- **Canvas 2D preserved**: No WebGL or other rendering technology introduced
+- **localStorage preserved**: localStorage remains the canonical persistence
+- **Script order contract**: Script-order dependency loading maintained
 
 ## Differentiators (Nice to Have)
 
-None — this is a bug-fix milestone focused on stability.
+### Code Organization Enhancements
+- **codemap.md files**: Each directory has a codemap.md documenting its contents
+- **README files**: Each directory has a README explaining its purpose
+- **Consistent imports**: All cross-file references use consistent relative paths
+
+### Documentation
+- **ARCHITECTURE.md**: Updated to reflect new folder structure
+- **codemap.md**: Updated to reflect new file locations
+- **Developer onboarding**: Clear documentation of project structure for new contributors
 
 ## Anti-Features (Explicitly Out of Scope)
 
@@ -31,16 +42,20 @@ None — this is a bug-fix milestone focused on stability.
 - Architecture changes (vanilla JS, Canvas 2D, localStorage preserved)
 - New dependencies or tooling
 - Firebase / cloud sync
-- Frontend framework or bundler
-- ES modules
-- WebGL
+- Frontend framework (React, Vue, etc.) or bundler
+- ES modules (script-order contract preserved)
+- WebGL (Canvas 2D contract)
 
 ## Dependencies on Existing Features
 
-- `src/engine/analytics.js` — Analytics module created in v24.0 Phase 174
-- `src/engine/game.js` — Game engine boot sequence
-- `src/engine/errorReporter.js` — Error capture and reporting
-- `sw.js` — Service Worker (v12, created in earlier milestones)
-- `index.html` — Script loading order contract
-- `src/scenes/settings.js` — Settings scene (analytics toggle)
-- `.github/workflows/pages.yml` — GitHub Pages deploy configuration
+- `index.html` — Script loading order (dependency-ordered entrypoint)
+- `src/engine/game.js` — Game engine, G object, rAF loop
+- `src/engine/renderer.js` — R object, renderer primitives
+- `src/engine/scene.js` — Scene.create factory
+- `src/engine/navigation.js` — Navigation system
+- `src/engine/save.js` — SaveSystem
+- `src/engine/combat.js` — CombatSystem
+- `src/scenes/*.js` — All scene implementations
+- `src/systems/*.js` — All system implementations
+- `src/ui/*.js` — All UI components
+- `src/data/*.js` — All data declarations
