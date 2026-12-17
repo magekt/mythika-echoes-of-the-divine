@@ -1,64 +1,68 @@
-# Research Summary — Platform & Deployment (v24.0)
+# Research Summary — Bug Fixes (v25.0)
 
 ## Stack Additions
 
-| Layer | Addition | Purpose |
-|-------|----------|---------|
-| PWA | Workbox patterns, Background Sync, Install Prompt | Offline reliability, re-engagement |
-| Mobile | `touch-action`, `will-change`, `loading="lazy"` | Performance, touch targets |
-| Deployment | GitHub Actions CI, bundle audit, post-deploy verify | Reliability, size control |
-| Analytics | Custom lightweight tracker, Web Vitals, error reporting | Privacy-first metrics |
+None required. All fixes use existing infrastructure:
+- Vanilla JavaScript, Canvas 2D, localStorage, PWA
+- `src/engine/analytics.js` (v24.0 Phase 174)
+- `src/engine/errorReporter.js` (v22.0 Phase 169)
+- `sw.js` (Service Worker v12)
+- `index.html` (script-order contract)
+- `src/scenes/settings.js` (Settings scene)
 
 ## Feature Table Stakes
 
-- Offline-first caching (all critical assets precached)
-- Install prompt (custom UI on `beforeinstallprompt`)
-- Background sync (queue saves/analytics offline, flush on reconnect)
-- Boot time < 2s, FPS ≥ 30 on phone
-- Touch targets ≥ 48px (WCAG AA)
-- Zero console errors across 3 browser profiles
-- Bundle < 500KB gzipped
+### PWA Reliability
+- **SW registration 404 fix**: `sw.js` must exist at repo root, registered at `/sw.js` scope
+- **Cache version bump**: Increment `CACHE` constant in `sw.js` on every deploy
+
+### Mobile/Tablet Performance
+- **Boot completion**: Fix 98% loading boot on Tablet viewport
+- **Touch targets ≥ 48px**: WCAG AA compliance
+- **Reduced motion**: Respect `R.reducedMotion()` setting
+
+### Analytics Reliability
+- **`persist` variable**: Define before `startSession()` references it in `analytics.js`
+- **Error beacon**: `errorReporter.flush()` sends via `navigator.sendBeacon()`
+- **Opt-in**: Settings toggle, opt-out by default
 
 ## Architecture Changes
 
-- `G.state._analytics` queue in SaveSystem (localStorage)
-- `src/engine/analytics.js` — queue, flush via `sendBeacon()`, opt-in via Settings
-- Cache version bump (`mythika-v12` → `mythika-v13`)
-- CI pipeline in `.github/workflows/` (test, bundle audit, deploy)
-- Post-deploy smoke test with `verify_matrix.py`
+- `src/engine/analytics.js` — Define `persist` variable before `startSession` reference
+- `sw.js` — Cache version bump, ensure file at repo root
+- `index.html` — Ensure SW registration at correct path
+- `src/engine/errorReporter.js` — `flush()` sends via `navigator.sendBeacon('/api/errors')`
 
 ## Pitfalls to Avoid
 
 - Stale Service Worker (bump cache version on deploy)
 - Missing manifest fields (`start_url`, `scope`)
 - Touch targets < 48px (WCAG AA failure)
-- No CI gate (broken code deploys)
+- No CI gate (broken code deploys to production)
 - Third-party analytics scripts (privacy, bundle bloat)
 - Reintroducing Firebase (removed in v13.0)
 - Breaking script-order contract in `index.html`
 
 ## Integration Points
 
-| Existing Feature | v24.0 Integration |
+| Existing Feature | v25.0 Integration |
 |-----------------|-------------------|
 | `errorReporter.js` | Error capture for analytics |
 | `Diagnostics` opt-in | Analytics opt-in via same Settings toggle |
-| `SaveSystem` | Analytics queue persistence + migration |
-| `R.reducedMotion()` | Reduced animation on mobile |
+| `SaveSystem` | localStorage persistence |
+| `R.reducedMotion()` | Reduced animation on mobile/tablet |
 | `Scene.responsive()` | Responsive viewport handling |
-| `sw.js` v12 | Cache version bump to v13 |
-| `manifest.json` v23.0.0 | Version bump, install fields |
+| `sw.js` v12 | Cache version bump |
+| `manifest.json` | Version bump to 24.0.0 |
 | `tools/bundle-audit.js` | Enforce <500KB budget |
 | `tools/verify_matrix.py` | Post-deploy smoke test |
 
 ## Research-Informed Recommendation
 
-**Start with Phase 1 (PWA Foundation)**: SW cache version bump, install prompt, background sync registration. This builds on existing sw.js v12 and manifest.json without breaking any contracts.
+**Start with Phase 1 (Analytics Fix)**: Fix `persist` variable in `src/engine/analytics.js`. This is the most critical bug — it blocks game boot on some profiles.
 
-**Phase 2 (Mobile Optimization)**: Touch target audit, viewport fixes, reduced motion sweep. Uses existing `R.reducedMotion()` and `Scene.responsive()`.
+**Phase 2 (PWA/SW Fix)**: Ensure `sw.js` exists at repo root, bump cache version, verify SW registration in `index.html`.
 
-**Phase 3 (Analytics)**: `src/engine/analytics.js`, `G.state._analytics` queue, Settings opt-in, beacon flush. Privacy-first, no third-party scripts.
+**Phase 3 (Tablet Viewport)**: Investigate 98% loading boot on Tablet viewport — check `fitGame`, `visualViewport`, asset loading.
 
-**Phase 4 (Deployment)**: CI/CD pipeline, bundle audit gate, post-deploy verify. Uses existing `bundle-audit.js` and `verify_matrix.py`.
-
-All phases preserve: vanilla JS, Canvas 2D, localStorage, script-order contract, no Firebase, no framework, no bundler.
+Each phase should produce an observable fix that can be verified via browser boot matrix.
