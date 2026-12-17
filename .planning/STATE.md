@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v24.0
-milestone_name: Platform & Deployment
+milestone: v25.0
+milestone_name: Bug Fixes
 status: planning
-last_updated: "2026-12-17T08:21:51.581Z"
+last_updated: "2026-12-17T09:30:01.274Z"
 last_activity: 2026-12-17
 progress:
   total_phases: 0
@@ -30,7 +30,7 @@ progress:
 Phase: Not started (defining requirements)
 Plan: —
 Status: Defining requirements
-Last activity: 2026-12-17 — Milestone v24.0 started
+Last activity: 2026-12-17 — Milestone v25.0 started
 
 ## Performance Metrics
 

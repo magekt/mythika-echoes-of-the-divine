@@ -35,6 +35,20 @@ Every play session should feel like a meaningful cultivation journey: the player
 
 ---
 
+## Current Milestone: v25.0 Bug Fixes (analytics.js, SW 404)
+
+**Goal:** Fix reported bugs from the Desktop/Tablet version:
+- `analytics.js:28 Uncaught ReferenceError: persist is not defined` at `startSession`
+- SW registration failed 404 — `sw.js` not found at `https://magekt.github.io/sw.js`
+- Investigate Viewport: Tablet loading issues (98% Loading boot)
+
+**Target features:**
+- Fix analytics.js ReferenceError (`persist` not defined in `startSession`)
+- Fix Service Worker registration 404 (missing `sw.js` at root)
+- Investigate Viewport: Tablet loading issues (98% Loading boot)
+
+---
+
 ## Current Shipped State
 
 Milestone v3.0, **Screen & Gameplay Revamp**, shipped on 2026-10-09. The complete player journey is now cohesive across every screen: responsive grammar with canonical navigation, readable combat and hero surfaces, shared feedback, Canvas-first backgrounds, lifecycle guards, evidence-led cleanup, and opt-in diagnostics. The implementation remains vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA-compatible.
@@ -288,7 +302,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-17 — Milestone v24.0 completed (Platform & Deployment)*
+*Last updated: 2026-12-17 — Milestone v25.0 started (Bug Fixes)*
 
 ---
 
