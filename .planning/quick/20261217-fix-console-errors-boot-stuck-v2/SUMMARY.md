@@ -23,6 +23,10 @@ Added `overflow: hidden` to `#game-container` CSS rule so the game canvas cannot
 ### 5. title.js — "Tap anywhere" hint gated behind character creation (line 132)
 The onboarding hint "Tap anywhere to begin your journey" now only renders when `G.state.party.length > 0`, preventing it from showing before the player has created a character.
 
+### 6. title.js — `ReferenceError` on undeclared `hint` in `update()` (line 79)
+The `update()` function referenced `hint` without declaring it, throwing `ReferenceError: hint is not defined` every frame after boot. This prevented anything from rendering past the loading screen. Added `const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);` matching `render()`'s usage.
+
 ## Verification
-- `node --check` passes on all modified JS files
-- All pre-existing test failures are unrelated to these changes (version mismatches, missing functions, etc.)
+- `node --check` passes on all modified JS files (analytics.js, title.js)
+- `node --test tests/*.test.js` — all failures are pre-existing (version mismatches, missing functions), none caused by these changes
+- All PLAN.md tasks complete: analytics storage key, SW path, loading bar visibility, scroll prevention, "Tap anywhere" gating, undeclared `hint` ReferenceError
