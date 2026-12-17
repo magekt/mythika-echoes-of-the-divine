@@ -171,13 +171,14 @@ self.addEventListener('fetch', function(e) {
   }
 
   // Cache-first with runtime caching and a guaranteed non-rejecting tail:
-  // newly added files are cached on first successful fetch, and if both
-  // cache and network fail we answer (navigations get the shell, anything
-  // else a 503 with an empty body) instead of an unhandled rejection that
-  // kills dependent boot code.
+  // Only serve from cache if the cached response is actually valid (ok).
+  // If cache misses or fetch fails, fall through to network, then cache
+  // as a last resort. Never return an empty/stale response that kills
+  // dependent boot code (uniqueContextId not found, ERR_NETWORK_CHANGED).
   e.respondWith(
     caches.match(e.request).then(function(hit) {
-      if (hit) return hit;
+      if (hit && hit.ok) return hit;
+      // Cache miss or stale/invalid entry — try network.
       return fetch(e.request).then(function(res) {
         if (res && res.status === 200) {
           const copy = res.clone();
@@ -189,8 +190,12 @@ self.addEventListener('fetch', function(e) {
         }
         return res;
       }).catch(function() {
-        if (e.request.mode === 'navigate') return caches.match('./index.html');
-        return new Response('', { status: 503, statusText: 'Service Unavailable' });
+        // Network failed — last-resort cache lookup (URL variants may match).
+        return caches.match(e.request).then(function(cached) {
+          if (cached && cached.ok) return cached;
+          if (e.request.mode === 'navigate') return caches.match('./index.html');
+          return new Response('', { status: 503, statusText: 'Service Unavailable' });
+        });
       });
     })
   );
