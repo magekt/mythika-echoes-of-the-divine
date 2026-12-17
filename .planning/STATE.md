@@ -76,7 +76,7 @@ Last activity: 2026-12-17 — Milestone v25.0 started
 | 261215-pwa-manifest-audit | PWA manifest & SW compliance validation (phase 153 plan 01) | 2026-12-15 | a329783 | [153-pwa-manifest-audit](./quick/261215-pwa-manifest-audit/) |
 | Phase 141 P02 | 45 | 2 tasks | 2 files |
 | 261217-update-master-github | Push local master to origin/master (GitHub) | 2026-12-17 | 85f330b | [261217-update-master-github](./quick/20261217-update-master-github/) |
-
+| 261217-verify-dev-server | Start python3 http.server on port 3000 for user to verify bug fixes | 2026-12-17 | a59da2c | [261217-verify-dev-server](./quick/20261217-verify-dev-server/) |
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on 2026-12-02:
