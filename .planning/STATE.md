@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v25.0
+milestone: v26.0
 milestone_name: Bug Fixes
-status: complete
-last_updated: "2026-12-17T10:00:00.000Z"
-last_activity: 2026-12-17 — Milestone v25.0 completed (Bug Fixes)
+status: planning
+last_updated: "2026-12-17T11:00:00.000Z"
+last_activity: 2026-12-17 — Milestone v26.0 started (Codebase Restructuring & Cleanup)
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # State: Mythika v17.0

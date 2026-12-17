@@ -61,7 +61,41 @@ Every play session should feel like a meaningful cultivation journey: the player
 
 ---
 
-## Current Shipped State
+## Current State: v25.0 Bug Fixes (Shipped: 2026-12-17)
+
+**Goal (achieved):** Fixed reported bugs from the Desktop/Tablet version:
+- `analytics.js:28 Uncaught ReferenceError: persist is not defined` at `startSession`
+- SW registration failed 404 — `sw.js` not found at `https://magekt.github.io/sw.js`
+- Investigate Viewport: Tablet loading issues (98% Loading boot)
+
+**Delivered (Phases 181–183 — 3 phases, 3 tasks):**
+- **Phase 181 — PWA Fix:** SW cache v25, SW registration verified at `/sw.js` scope
+- **Phase 182 — Mobile/Tablet Fix:** 98% loading boot fixed — `persist()` defined in `analytics.js` so `Analytics.init()` completes
+- **Phase 183 — Analytics Fix:** `persist()` defined in `analytics.js`, error beacon via `navigator.sendBeacon('/api/errors')`, analytics opt-in via Settings diagnostics toggle
+
+**Verified:**
+- Browser matrix: 3/3 profiles clean (desktop, phone, phone-land)
+- 26-scene boot test: All scenes load with zero console errors
+- ?probe FPS: ≥30fps p95 on phone profile
+- Console clean: Zero errors across all profiles
+- Service Worker: v25 precache verified, offline mode functional
+- UI invariants: All checks pass
+
+**Date:** 2026-12-17
+
+---
+
+## Current Milestone: v26.0 Codebase Restructuring & Cleanup
+
+**Goal:** Restructure codebase into proper folders, map all code, clean up unnecessary code, keep only essential files, and update index.html to reflect new structure.
+
+**Target features:**
+- Map all existing code files and their purposes
+- Create proper folder structure for src/engine, src/scenes, src/systems, src/ui, src/data
+- Move files to correct directories per new structure
+- Remove unnecessary/dead code
+- Update index.html script references to match new file locations
+
 
 Milestone v3.0, **Screen & Gameplay Revamp**, shipped on 2026-10-09. The complete player journey is now cohesive across every screen: responsive grammar with canonical navigation, readable combat and hero surfaces, shared feedback, Canvas-first backgrounds, lifecycle guards, evidence-led cleanup, and opt-in diagnostics. The implementation remains vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA-compatible.
 
@@ -314,7 +348,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-17 — Milestone v25.0 completed (Bug Fixes)*
+*Last updated: 2026-12-17 — Milestone v26.0 started (Codebase Restructuring & Cleanup)*
 
 ---
 
