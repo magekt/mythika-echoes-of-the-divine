@@ -174,10 +174,10 @@ const ashramScene = Scene.create({
     const ashramLv = G.state.ashramLevel || 1;
     const nodes = [];
     const lines = [];
-    const radius = 26;
+    const radius = 20;
     const centerX = G.W / 2;
-    const tierY = [110, 220, 330, 440];
-    const tierSpacing = 90;
+    const tierY = [340, 430, 520, 610];
+    const tierSpacing = 70;
 
     // Tier 0: Ashram Level 1 (base) — always completed
     nodes.push({
@@ -689,8 +689,18 @@ const ashramScene = Scene.create({
           const accColor = this._accent === R.colors.textDim ? R.colors.textDim : this._accent;
           R.textCenter(ctx, this._item.icon, this.x + this.w / 2, this.y + 30, accColor, R.fonts.xl);
 
-          // Name — below icon
-          R.textCenter(ctx, this._item.text, this.x + this.w / 2, this.y + this.h - 26, R.colors.textDim, R.fonts.sm);
+          // Name — below icon (high-contrast ink, truncated to fit card width)
+          const nameFont = R.fonts.sm;
+          const nameText = this._item.text;
+          const nameMaxW = this.w - 12;
+          let nameDraw = nameText;
+          if (ctx.measureText(nameText).width > nameMaxW) {
+            nameDraw = nameText.slice(0, -1) + '\u2026';
+            while (ctx.measureText(nameDraw).width > nameMaxW && nameDraw.length > 1) {
+              nameDraw = nameDraw.slice(0, -2) + '\u2026';
+            }
+          }
+          R.textCenter(ctx, nameDraw, this.x + this.w / 2, this.y + this.h - 26, R.colors.textPrimary, nameFont);
 
           // Progress bar — bottom of card
           if (this._progress) {
@@ -984,9 +994,6 @@ const ashramScene = Scene.create({
       this.data.ratePanelBounds = { x: panelX, y: panelY, w: panelW, h: panelH };
     }
 
-    // Render progression tree in fixed coordinate space (not scrolled)
-    this.renderProgressionTree(ctx);
-
     // Render unlock tooltip if visible
     if (this.data.unlockTooltip && this.data.unlockTooltip.visible) {
       this.data.unlockTooltip.render(ctx);
@@ -1002,6 +1009,9 @@ const ashramScene = Scene.create({
 
     const vis = Scene.cullButtons(this.data.buttons, this.data.scrollY, this.getContentHeight());
     for (const b of vis) b.render(ctx);
+
+    // Render progression tree inside scrollable content (below rate panel, above sections)
+    this.renderProgressionTree(ctx);
 
     ctx.restore();
 

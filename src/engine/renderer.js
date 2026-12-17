@@ -454,10 +454,13 @@ R.fluidTypography = function(tokenName) {
 R.text = function(ctx, str, x, y, color, font, align) {
   ctx.fillStyle = color || R.colors.text;
   ctx.font = font || R.fonts.md;
+  // Apply tabular-nums so digits align vertically across numbers/rates/counters.
+  ctx.fontVariantNumeric = 'tabular-nums';
   ctx.textAlign = align || 'left';
   ctx.fillText(str, Math.floor(x), Math.floor(y));
   // Normalize post-state so direct fillText calls always start left-aligned.
   ctx.textAlign = 'left';
+  ctx.fontVariantNumeric = 'normal';
 };
 
 R.textCenter = function(ctx, str, x, y, color, font) {
