@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const index = fs.readFileSync('index.html', 'utf8');
+const mainSrc = fs.readFileSync('src/main.js', 'utf8');
 const scenes = ['party.js', 'equipment.js', 'cultivationScene.js', 'combatScene.js'];
 const viewports = [
   ['400x720', 'portrait'],
@@ -12,7 +13,12 @@ const viewports = [
 const inputs = ['touch drag/tap', 'mouse/wheel', 'keyboard activation'];
 const states = ['long hero/equipment names', 'empty equipment', 'ailment-active', 'defeated', 'max-density party'];
 assert.strictEqual((index.match(/src\/ui\/heroSurface\.js/g) || []).length, 1, 'hero surface is registered exactly once');
-for (const file of scenes) assert(index.includes('src/scenes/' + file), `${file} is boot-registered`);
+for (const file of scenes) {
+  const base = file.replace(/\.js$/, '');
+  const eager = index.includes('src/scenes/' + file);
+  const lazy = mainSrc.includes("'" + base + "':");
+  assert(eager || lazy, `${file} is available (boot-registered or lazy-loaded)`);
+}
 assert.deepStrictEqual(viewports.map(([size]) => size), ['400x720', '540x900', '720x400', '1024x768', '1440x900']);
 for (const input of inputs) assert(input.length > 0, `matrix includes ${input}`);
 for (const state of states) assert(state.length > 0, `matrix includes ${state}`);

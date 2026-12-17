@@ -93,7 +93,7 @@ test('commands delegate to canonical systems and failure recovers to ashram', ()
   assert(Object.keys(ashramCommands).length > 0, 'ashram must expose commands');
 });
 
-test('every registered route resolves to a real G.scenes key', () => {
+test('every registered route resolves to a real scene (eager or lazy)', () => {
   const routesSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'engine', 'navigation_routes.js'), 'utf8');
   const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   const sceneNames = new Set();
@@ -101,11 +101,15 @@ test('every registered route resolves to a real G.scenes key', () => {
   let m;
   while ((m = tableRe.exec(mainSrc)) !== null) sceneNames.add(m[1]);
   assert(sceneNames.size > 0, 'SCENE_TABLE keys must parse from main.js');
+  const lazyBlock = mainSrc.match(/var LAZY_SCENES = \{([\s\S]*?)\};/);
+  if (lazyBlock) {
+    for (const lm of lazyBlock[1].matchAll(/'([A-Za-z]+)':/g)) sceneNames.add(lm[1]);
+  }
   const routeRe = /scene:\s*'([A-Za-z]+)'/g;
   let checked = 0;
   while ((m = routeRe.exec(routesSrc)) !== null) {
     checked++;
-    assert(sceneNames.has(m[1]), 'route scene ' + m[1] + ' must exist in SCENE_TABLE (regression: combat/cultivation fallback)');
+    assert(sceneNames.has(m[1]), 'route scene ' + m[1] + ' must resolve to an eager (SCENE_TABLE) or lazy (LAZY_SCENES) scene');
   }
   assert(checked > 0, 'route scenes must parse from navigation_routes.js');
 });

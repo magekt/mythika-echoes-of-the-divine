@@ -169,7 +169,7 @@ const Navigation = (function() {
     }
 
     const sceneName = route.scene;
-    if (!G.scenes[sceneName]) {
+    if (!G.scenes[sceneName] && !(window.LAZY_SCENE_NAMES && window.LAZY_SCENE_NAMES.has(sceneName))) {
       console.warn('[Navigation] Scene not found:', sceneName);
       Notify.show('Destination unavailable', 2, R.colors.red);
       gScene('ashram', true, { error: true, message: 'Scene not found: ' + sceneName });

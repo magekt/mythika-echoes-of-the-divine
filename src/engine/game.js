@@ -968,7 +968,7 @@ function gScene(name, fade, enterOptions) {
   // Clear stale toasts first so the redirect notice below (a transition
   // message describing the new scene) is the only toast that survives.
   clearSceneToasts();
-  if (!G.scenes[name]) { if (typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Ashram.', 2, R.colors.red); name = G.scenes.ashram ? 'ashram' : 'title'; }
+  if (!G.scenes[name] && !LAZY_SCENE_NAMES.has(name)) { if (typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Ashram.', 2, R.colors.red); name = G.scenes.ashram ? 'ashram' : 'title'; }
   
   // Handle lazy scene loading
   if (LAZY_SCENE_NAMES.has(name)) {

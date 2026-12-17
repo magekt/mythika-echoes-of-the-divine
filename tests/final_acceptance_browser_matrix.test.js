@@ -54,10 +54,15 @@ test('acceptance thresholds: FPS>=30 p95, frame<=33ms p95, touch>=38px', () => {
   assert.equal(ACCEPTANCE.minTouchTarget, 38);
 });
 
-test('source supports the journey: scenes registered', () => {
+test('source supports the journey: scenes available', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  for (const s of ['ashram', 'travelMap', 'zoneExploration', 'combatScene', 'party', 'equipment', 'cultivationScene', 'settings']) {
-    assert.ok(html.includes(`src/scenes/${s}.js`), `scene missing: ${s}`);
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'src/main.js'), 'utf8');
+  const eagerScenes = ['ashram', 'travelMap', 'zoneExploration', 'party', 'equipment', 'cultivationScene', 'settings'];
+  const lazyScenes = ['combatScene'];
+  for (const s of eagerScenes) assert.ok(html.includes(`src/scenes/${s}.js`), `eager scene missing: ${s}`);
+  for (const s of lazyScenes) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'src/scenes', `${s}.js`)), `lazy scene file missing: ${s}`);
+    assert.ok(mainSrc.includes(`'${s}':`), `lazy scene not registered in LAZY_SCENES: ${s}`);
   }
 });
 
