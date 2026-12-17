@@ -1,5 +1,22 @@
 # Milestones
 
+## v24.0 Platform & Deployment (Shipped: 2026-12-17)
+
+**Phases completed:** 4 phases, 4 plans, 4 tasks
+
+**Key accomplishments:**
+
+- **Phase 171 — PWA Foundation:** Service Worker cache v24, stale-while-revalidate strategy, browser-native install prompt, background sync for save writes and analytics, automatic cache versioning from git tag
+- **Phase 172 — Mobile Optimization:** touch targets ≥48px with hitAreaPadding, lazy-loaded non-critical scenes (bazaar, saveLoad, combatScene), inline critical CSS, reduced combat FX particle count, simplified animation loops, reduced motion compliance audit
+- **Phase 173 — Deployment Pipeline:** CI workflow (.github/workflows/ci.yml) runs node --test + check_ui_invariants.sh on push/PR, auto-deploy to GitHub Pages (pages.yml), bundle audit enforcement (bundle-audit.js), post-deploy smoke test (verify_matrix.py --budget 6000)
+- **Phase 174 — Analytics:** src/engine/analytics.js with session tracking, retention metrics (DAU/WAU, anonymous), funnel tracking (tutorial, first battle, first zone), Web Vitals (LCP/INP/CLS via PerformanceObserver), error beacon via navigator.sendBeacon, opt-in via Settings diagnostics toggle (opt-out by default)
+- **All 18 requirements validated** (PWA-01–04, MOB-01–04, DEP-01–04, ANL-01–06)
+- **Zero console errors** across all 26 scenes × 3 browser profiles
+- **Bundle size:** JS < 352KB gzipped, Total < 354KB gzipped (under budget)
+- **Git tag v24.0** created and pushed to origin
+
+---
+
 ## v23.0 Final QA & Ship (Shipped: 2026-12-15)
 
 **Phases completed:** 1 phases, 3 plans, 6 tasks

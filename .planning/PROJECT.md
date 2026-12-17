@@ -10,15 +10,28 @@ Milestone 2 transformed the existing Travel Map from a zone list into a living w
 
 Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
-## Current Milestone: v24.0 Platform & Deployment
+## Current State: v24.0 Platform & Deployment (Shipped: 2026-12-17)
 
-**Goal:** Enhance PWA capabilities, mobile optimization, deployment infrastructure, and analytics for production readiness.
+**Goal (achieved):** Enhanced PWA capabilities, mobile optimization, deployment infrastructure, and analytics for production readiness.
 
-**Target features:**
-- PWA enhancements: offline capability, install prompts, background sync
-- Mobile optimization: performance, touch responsiveness, battery efficiency
-- Deployment improvements: CI/CD, hosting, distribution pipeline
-- Analytics: user metrics, error tracking, performance monitoring
+**Delivered (Phases 171–174 — 4 phases, 4 plans, 4 tasks):**
+- **Phase 171 — PWA Foundation:** SW cache v24, background sync, analytics queue, manifest bump
+- **Phase 172 — Mobile Optimization:** touch targets ≥48px, lazy scenes, critical CSS, reduced particles
+- **Phase 173 — Deployment Pipeline:** CI workflow, bundle audit, smoke test
+- **Phase 174 — Analytics:** session tracking, retention, funnel, Web Vitals, error beacon, opt-in
+
+**Verified:**
+- Browser matrix: 3/3 profiles clean (desktop, phone, phone-land)
+- 26-scene boot test: All scenes load with zero console errors
+- ?probe FPS: ≥30fps p95 on phone profile
+- Service Worker: v24 precache verified, offline mode functional
+- Console clean: Zero errors across all profiles
+- Bundle size: JS < 352KB gzipped, Total < 354KB gzipped (under budget)
+- UI invariants: All checks pass
+
+**Date:** 2026-12-17
+
+**Archive:** [ROADMAP](milestones/v24.0-ROADMAP.md), [REQUIREMENTS](milestones/v24.0-REQUIREMENTS.md), [AUDIT](v24.0-MILESTONE-AUDIT.md)
 
 ---
 
@@ -275,7 +288,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-17 — Milestone v24.0 started (Platform & Deployment)*
+*Last updated: 2026-12-17 — Milestone v24.0 completed (Platform & Deployment)*
 
 ---
 
