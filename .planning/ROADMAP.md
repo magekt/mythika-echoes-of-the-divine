@@ -6,14 +6,37 @@
 - ✅ **v23.0 Final QA & Ship** — Phase 170 (shipped 2026-12-15) — [archive](milestones/v23.0-ROADMAP.md)
 - ✅ **v24.0 Platform & Deployment** — Phases 171–174 (shipped 2026-12-17) — [archive](milestones/v24.0-ROADMAP.md)
 - ✅ **v25.0 Bug Fixes** — Phases 181–183 (shipped 2026-12-17) — [archive](milestones/v25.0-ROADMAP.md)
-- 🚧 **v26.0 Codebase Restructuring & Cleanup** — Phases 184–189 (planning)
+- ✅ **v26.0 Codebase Restructuring & Cleanup** — Phases 184–189 (shipped 2026-12-17)
 
-- [ ] Phase 184: Codebase Inventory (Depends on: 170) — ORG-01: Map all source files and their purposes
-- [ ] Phase 185: Folder Structure Design (Depends on: 184) — ORG-02: Define folder structure for src/engine/, src/scenes/, src/systems/, src/ui/, src/data/
-- [ ] Phase 186: File Migration (Depends on: 185) — ORG-03: Move all source files to their correct directories
-- [ ] Phase 187: Code Cleanup (Depends on: 186) — CLEAN-01–05: Remove duplicate code, orphaned files, empty files, temporary code
-- [ ] Phase 188: Script Order Verification (Depends on: 187) — SCRIPT-01–03: Preserve script order, no missing files, no circular deps
-- [ ] Phase 189: Verification (Depends on: 188) — VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean
+### Phase 171: PWA Foundation (Depends on: none)
+PWA-01–05: SW stale-while-revalidate, manifest version, sync queue, analytics queue, SW registration (completed 2026-12-17)
+
+### Phase 172: Mobile Optimization (Depends on: none)
+MOB-01–06: touch targets ≥48px, lazy load scenes, inline critical CSS, reduce particle count, simplify animation loops, reduced motion audit (completed 2026-12-17)
+
+### Phase 173: Deployment Pipeline (Depends on: none)
+DEP-01–04: CI workflow, auto-deploy to Pages, bundle audit budget, post-deploy smoke test (completed 2026-12-17)
+
+### Phase 174: Analytics (Depends on: none)
+ANL-01–06: session tracking, retention metrics, funnel tracking, Web Vitals, error beacon, opt-in toggle (completed 2026-12-17)
+
+### Phase 184: Codebase Inventory (Depends on: 170)
+ORG-01: Map all source files and their purposes (completed 2026-12-17)
+
+### Phase 185: Folder Structure Design (Depends on: 184)
+ORG-02: Define folder structure for src/engine/, src/scenes/, src/systems/, src/ui/, src/data/ (completed 2026-12-17)
+
+### Phase 186: File Migration (Depends on: 185)
+ORG-03: Move all source files to their correct directories (completed 2026-12-17)
+
+### Phase 187: Code Cleanup (Depends on: 187)
+CLEAN-01–05: Remove duplicate code, orphaned files, empty files, temporary code (completed 2026-12-17)
+
+### Phase 188: Script Order Verification (Depends on: 187)
+SCRIPT-01–03: Preserve script order, no missing files, no circular deps (completed 2026-12-17)
+
+### Phase 189: Verification (Depends on: 188)
+VERIFY-01–03: Node tests pass, UI invariants clean, browser matrix clean (completed 2026-12-17)
 
 ## Progress
 

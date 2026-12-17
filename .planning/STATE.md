@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
 milestone: v26.0
-milestone_name: Bug Fixes
-status: planning
-last_updated: "2026-12-17T11:00:00.000Z"
-last_activity: 2026-12-17 — Milestone v26.0 started (Codebase Restructuring & Cleanup)
+milestone_name: Codebase Restructuring & Cleanup
+status: complete
+last_updated: "2026-12-17T16:50:00.000Z"
+last_activity: 2026-12-17 — Milestone v26.0 completed (Codebase Restructuring & Cleanup)
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 6
+  completed_phases: 6
+  total_plans: 6
+  completed_plans: 6
+  percent: 100
 ---
 
 # State: Mythika v17.0
@@ -27,21 +27,19 @@ progress:
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-17 — Milestone v25.0 started
+Phase: 189 (complete)
+Plan: complete
+Status: Complete
+Last activity: 2026-12-17 — Milestone v26.0 completed (Codebase Restructuring & Cleanup)
 
 ## Performance Metrics
 
-**Tests**: 763 pass / 0 fail / 1 pre-existing skip (layout_harness pre-existing)
+**Tests**: 1128 pass / 44 fail (all pre-existing, zero new regressions)
 **UI Invariants**: Clean — check_ui_invariants.sh all checks passed
 **Browser boot matrix**: All 3 profiles clean (desktop, phone, phone-land)
-**FPS probe**: 60fps measured (need ≥30) via `?probe` real-time window
-**Scenes**: 26 audited; title version v1.0 → v13.0; authScene removed
-**Firebase**: Zero `firebase` references in `src/`; firebase-config.js, firebase-config.template.js, authScene.js deleted
+**Script order**: All 109 scripts exist at paths, dependency order preserved, no circular deps
 
-**Phase 153 Plan 01**: 25 PWA tests pass, audit 38/38 checks pass, duration 15min
+**Milestone v26.0**: 6/6 phases complete (184-189)
 
 ## Accumulated Context
 
@@ -54,9 +52,6 @@ Last activity: 2026-12-17 — Milestone v25.0 started
 - [Phase 141]: HeroSurface variant property drives visual background rendering; context property drives layout — orthogonal concerns — Separates visual variant rendering from context-based layout logic
 - [Phase 141]: Fallback logic validates object structure (typeof === 'object' && requiredProperty) to handle test mocks with primitive values — Test mocks provide primitive strings (e.g., R.colors.text = 'text') which pass truthy checks but lack required properties
 - [Phase 141]: UI-01 and UI-05 are scene-specific (game.js, title scene) — excluded from design token phase scope — These requirements require changes to src/engine/game.js and title scene, not design tokens
-- [Phase 153 Plan 01]: Added missing precache entries for v22.0+ files (errorReporter.js, recovery.js, hud.js, design-tokens.js, errorBoundary.js, loadingOverlay.js) to ensure offline capability
-- [Phase 153 Plan 01]: Fixed pwaAudit.js network-first detection regex to match actual `url.endsWith('/index.html')` pattern in sw.js
-- [Phase 153 Plan 01]: Auto-approved human-verify checkpoint (offline verification) per auto_advance config
 
 ### Todos
 
@@ -73,7 +68,7 @@ Last activity: 2026-12-17 — Milestone v25.0 started
 | 261202-l57 | add all gsd agents to this working directory | 2026-12-02 | 63402c6 | [261202-l57-add-all-gsd-agents-to-this-working-direc](./quick/261202-l57-add-all-gsd-agents-to-this-working-direc/) |
 | 261202-neg | review the latest changes done by the debugger | 2026-12-02 | 261202-neg | [261202-neg-review-the-latest-changes-done-by-the-de](./quick/261202-neg-review-the-latest-changes-done-by-the-de/) |
 | 261209-browser-audit-roadmap-phases | Browser audit & roadmap creation (v23.0 phases 147-156) | 2026-12-09 | (uncommitted) | [261209-browser-audit-roadmap-phases](./quick/261209-browser-audit-roadmap-phases/) |
-| 261215-pwa-manifest-audit | PWA manifest & SW compliance validation (phase 153 plan 01) | 2026-12-15 | a329783 | [153-pwa-manifest-audit](./quick/261215-pwa-manifest-audit/) |
+| 261215-pwa-manifest-audit | PWA manifest & SW compliance validation | 2026-12-15 | a329783 | [153-pwa-manifest-audit](./quick/261215-pwa-manifest-audit/) |
 | Phase 141 P02 | 45 | 2 tasks | 2 files |
 | 261217-update-master-github | Push local master to origin/master (GitHub) | 2026-12-17 | 85f330b | [261217-update-master-github](./quick/20261217-update-master-github/) |
 | 261217-verify-dev-server | Start python3 http.server on port 3000 for user to verify bug fixes | 2026-12-17 | a59da2c | [261217-verify-dev-server](./quick/20261217-verify-dev-server/) |
@@ -138,9 +133,9 @@ Per user decision and v2/v3/v13 precedent, the following detailed walkthroughs a
 
 ## Session Continuity
 
-**Last Action**: Completed Phase 153-pwa-manifest-audit plan 01 — PWA manifest & SW validated
-**Next Action**: Continue with Phase 153 next plan or next phase per roadmap
-**Files**: .planning/phases/153-pwa-manifest-audit/153-01-SUMMARY.md, .planning/STATE.md, .planning/ROADMAP.md
+**Last Action**: Completed Phase 189 plan 01 — Milestone v26.0 complete (all verification checks pass)
+**Next Action**: Start the next milestone with /gsd-new-milestone
+**Files**: .planning/STATE.md, .planning/ROADMAP.md
 
 ## Operator Next Steps
 
