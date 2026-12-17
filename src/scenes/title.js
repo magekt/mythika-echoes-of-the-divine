@@ -76,13 +76,10 @@ const titleScene = Scene.create({
       }
     }
     // Handle onboarding hint - only show after character creation
-    if (G.state.onboarding.characterCreationSeen) {
-      const hint = OnboardingSystem.getHint('title', OnboardingSystem.currentHintIndex);
-      if (hint) {
-        const tap = Input.getTap();
-        if (tap) {
-          OnboardingSystem.advance('title');
-        }
+    if (hint && G.state.party && G.state.party.length > 0) {
+      const tap = Input.getTap();
+      if (tap) {
+        OnboardingSystem.advance('title');
       }
     }
     UI.updateButtons(this.data.buttons, dt);

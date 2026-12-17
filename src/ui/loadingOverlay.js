@@ -142,7 +142,7 @@ const LoadingOverlay = (function() {
   }
 
   function hide() {
-    if (!isVisible || !overlayEl || !containerEl) return;
+    if (!isVisible) return;
 
     // Clear any pending hide timer
     if (hideTimer) {
@@ -150,24 +150,16 @@ const LoadingOverlay = (function() {
       hideTimer = null;
     }
 
-    function doHide() {
-      if (overlayEl && overlayEl.parentNode === containerEl) {
-        containerEl.removeChild(overlayEl);
-      }
-      containerEl.classList.remove('loading');
-    }
+    // Mark as hidden immediately
+    isVisible = false;
 
-    // Handle reduced motion - instant hide
-    if (R.reducedMotion && R.reducedMotion()) {
-      doHide();
-      isVisible = false;
-    } else {
-      // Fade out - mark as not visible immediately, clean up DOM after animation
-      isVisible = false;
-      overlayEl.style.transition = 'opacity 0.15s linear';
-      overlayEl.style.opacity = '0';
-      hideTimer = setTimeout(doHide, 150);
+    // Remove overlay from DOM if it exists
+    if (overlayEl && overlayEl.parentNode === containerEl) {
+      containerEl.removeChild(overlayEl);
     }
+    overlayEl = null;
+
+    containerEl.classList.remove('loading');
   }
 
   function setProgress(percent) {
