@@ -10,6 +10,18 @@ Milestone 2 transformed the existing Travel Map from a zone list into a living w
 
 Every play session should feel like a meaningful cultivation journey: the player understands their next path, makes consequential choices, sees those choices reshape the world, and trusts that the resulting state persists.
 
+## Current Milestone: v24.0 Platform & Deployment
+
+**Goal:** Enhance PWA capabilities, mobile optimization, deployment infrastructure, and analytics for production readiness.
+
+**Target features:**
+- PWA enhancements: offline capability, install prompts, background sync
+- Mobile optimization: performance, touch responsiveness, battery efficiency
+- Deployment improvements: CI/CD, hosting, distribution pipeline
+- Analytics: user metrics, error tracking, performance monitoring
+
+---
+
 ## Current Shipped State
 
 Milestone v3.0, **Screen & Gameplay Revamp**, shipped on 2026-10-09. The complete player journey is now cohesive across every screen: responsive grammar with canonical navigation, readable combat and hero surfaces, shared feedback, Canvas-first backgrounds, lifecycle guards, evidence-led cleanup, and opt-in diagnostics. The implementation remains vanilla JavaScript, immediate-mode Canvas, localStorage, and PWA-compatible.
@@ -263,7 +275,7 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 ---
 
-*Last updated: 2026-12-15 — Milestone v23.0 completed (Final QA & Ship)*
+*Last updated: 2026-12-17 — Milestone v24.0 started (Platform & Deployment)*
 
 ---
 
