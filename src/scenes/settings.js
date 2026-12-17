@@ -206,6 +206,18 @@ const settingsScene = Scene.create({
     this.data.buttons.push(dbgBtn);
     y += 44;
 
+    // Analytics toggle (opt-out by default; PWA Foundation v24.0)
+    const anBtn = UI.Button(20, y, G.W - 40, 38, 'Analytics: ' + (Analytics.isEnabled() ? 'ON' : 'OFF'));
+    anBtn.onClick = function() {
+      const next = !Analytics.isEnabled();
+      Analytics.setEnabled(next);
+      if (typeof ErrorReporter !== 'undefined') ErrorReporter.setAnalyticsEnabled(next);
+      Notify.show('Analytics ' + (next ? 'on' : 'off'), 2);
+      settingsScene.buildButtons();
+    };
+    this.data.buttons.push(anBtn);
+    y += 44;
+
     // --- Updates Section ---
     // Check for Game Updates button - primary action, 38px minimum height
     const updateBtn = UI.Button(20, y, G.W - 40, 38, 'Check for Game Updates');

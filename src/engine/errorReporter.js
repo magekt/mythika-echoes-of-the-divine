@@ -145,12 +145,14 @@ globalThis.ErrorReporter = (function() {
     const toSend = [...queue];
     queue.length = 0; // Clear queue immediately
     
-    // Placeholder for analytics endpoint
-    // In production, this would POST to an analytics service
     try {
-      // Simulate network request
-      // await fetch('/api/errors', { method: 'POST', body: JSON.stringify(toSend) });
-      console.log('[ErrorReporter] Flushed', toSend.length, 'errors to analytics (placeholder)');
+      const payload = JSON.stringify({ errors: toSend, ts: Date.now() });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/errors', payload);
+      } else {
+        fetch('/api/errors', { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+      }
+      console.log('[ErrorReporter] Flushed', toSend.length, 'errors via beacon');
       return { sent: toSend.length, success: true };
     } catch (err) {
       // On failure, restore queue
