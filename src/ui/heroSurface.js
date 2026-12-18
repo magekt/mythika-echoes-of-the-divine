@@ -115,15 +115,15 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     const currentMp = nonNegative(h.mp, 0);
     const baseMaxMp = nonNegative(h.maxMp, currentMp);
     let stats = { maxHp: baseMaxHp, maxMp: baseMaxMp, str: nonNegative(h.str, 0), agi: nonNegative(h.agi, 0), mag: nonNegative(h.mag, 0), def: nonNegative(h.def, 0) };
-    if (typeof global.calcHeroStats === 'function') {
-      try { stats = Object.assign(stats, global.calcHeroStats(h) || {}); } catch (e) {}
+    if (typeof globalThis.calcHeroStats === 'function') {
+      try { stats = Object.assign(stats, globalThis.calcHeroStats(h) || {}); } catch (e) {}
     }
     stats.maxHp = Math.max(1, finite(stats.maxHp, baseMaxHp));
     stats.maxMp = Math.max(0, finite(stats.maxMp, baseMaxMp));
     const xp = nonNegative(h.xp, 0);
     let needed = 40;
-    if (global.Progression && typeof global.Progression.xpForLevel === 'function') {
-      try { needed = Math.max(1, finite(global.Progression.xpForLevel(level), 40)); } catch (e) {}
+    if (globalThis.Progression && typeof globalThis.Progression.xpForLevel === 'function') {
+      try { needed = Math.max(1, finite(globalThis.Progression.xpForLevel(level), 40)); } catch (e) {}
     }
     const statuses = [];
     if (text(h.ailmentName, '')) statuses.push(text(h.ailmentName, ''));
@@ -132,7 +132,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     const heroId = text(h.id, '');
     let affinity = { value: 0, tier: 'Wary', visible: false, ratio: 0 };
     try {
-      const Bond = global.BondSystem;
+      const Bond = globalThis.BondSystem;
       if (heroId && Bond && typeof Bond.get === 'function') {
         const lookup = Bond.get(heroId) || {};
         const value = Math.max(0, Math.min(100, Math.floor(finite(lookup.value, 0))));
@@ -147,7 +147,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     // Phase 24 combat bonds: additive bonus state
     let bond = { passive: 0, roleStat: 'str', synergyTag: null, lingering: false, eligible: false };
     try {
-      const Bond = global.BondSystem;
+      const Bond = globalThis.BondSystem;
       if (heroId && Bond) {
         const passive = typeof Bond.passiveFor === 'function' ? Bond.passiveFor(heroId) : 0;
         const roleStat = typeof Bond.roleStatFor === 'function' ? Bond.roleStatFor(heroId) : 'str';
@@ -196,7 +196,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
   // Render hook: draws hero surface based on context and variant
   heroSurface._renderHook = function(ctx, hs) {
     const model = hs.model || hs.getModel(hs.hero, hs.context);
-    const R = global.R;
+    const R = globalThis.R;
     if (!R || !ctx) return;
 
     const radius = rad.l;

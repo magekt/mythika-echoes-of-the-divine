@@ -14,7 +14,6 @@ const componentSource = fs.readFileSync('src/ui/component.js', 'utf8');
 const surfaceSource = fs.readFileSync('src/ui/heroSurface.js', 'utf8');
 
 const context = vm.createContext({ 
-  global: globalThis,
   globalThis: globalThis,
   R: {}, 
   console 
