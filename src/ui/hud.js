@@ -44,8 +44,9 @@ UI.HUD = function() {
     const h = hudHeight;
 
     // Background with subtle border
-    R.roundRect(ctx, x, y, w, h, R.radius.s, R.colors.surface);
-    R.strokeRoundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, R.radius.s, R.colors.borderHairline, 1);
+    const semantic = R.colors.semantic || {};
+    R.roundRect(ctx, x, y, w, h, R.radius.s, semantic.surface || R.colors.surface || R.colors.panel);
+    R.strokeRoundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, R.radius.s, semantic.borderHairline || R.colors.borderHairline, 1);
 
     // Layout calculations
     const leftX = padding;

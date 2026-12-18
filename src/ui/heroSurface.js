@@ -90,10 +90,10 @@ var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpo
   colors.textMuted = colors.textMuted || colors.text.textMuted || colors.legacy.textDim || flatTextDim || 'textMuted';
   colors.info = flatInfo || colors.info || colors.semantic.info || 'info';
   colors.success = flatSuccess || colors.success || colors.semantic.success || 'success';
-  colors.semantic.surface = colors.semantic.surface || colors.surface || colors.legacy.panel || flatSurface || 'surface';
-  colors.semantic.surfaceElevated = colors.semantic.surfaceElevated || colors.surfaceElevated || colors.legacy.panelLight || 'surfaceElevated';
-  colors.semantic.borderHairline = colors.semantic.borderHairline || colors.borderHairline || colors.legacy.hairline || flatBorder || 'borderHairline';
-  colors.semantic.accent = colors.semantic.accent || colors.accent || colors.legacy.gold || flatGold || 'accent';
+  colors.semantic.surface = colors.semantic.surface || colors.surface || colors.legacy.panel || flatSurface || (typeof R !== 'undefined' && R.colors ? R.colors.bg : null);
+  colors.semantic.surfaceElevated = colors.semantic.surfaceElevated || colors.surfaceElevated || colors.legacy.panelLight || colors.semantic.surface;
+  colors.semantic.borderHairline = colors.semantic.borderHairline || colors.borderHairline || colors.legacy.hairline || flatBorder || colors.semantic.borderFocus;
+  colors.semantic.accent = colors.semantic.accent || colors.accent || colors.legacy.gold || flatGold || colors.palette.gold;
   if (typeof R !== 'undefined' && R.colors) {
     colors.palette.gold = R.colors.gold || colors.palette.gold;
     colors.semantic.surface = R.colors.surface || R.colors.panel || colors.semantic.surface;
@@ -239,7 +239,9 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     const radius = rad.l;
     const spacingVal = sp.m;
     const fonts = ty;
-    const flatSurface = R.colors.surface || R.colors.panel || colors.semantic.surface;
+    const semantic = colors.semantic || {};
+    const legacy = colors.legacy || {};
+    const flatSurface = R.colors.surface || R.colors.panel || semantic.surface || legacy.panel || R.colors.bg;
     const flatBorder = R.colors.borderHairline || R.colors.borderHairline || colors.semantic.borderHairline;
     const flatGold = R.colors.gold || colors.palette.gold;
     const flatTextPrimary = R.colors.textPrimary || R.colors.text || colors.textPrimary;

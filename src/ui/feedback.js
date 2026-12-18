@@ -16,7 +16,7 @@ function getDesignTokens() {
   var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpoints } = tokens || {};
 
   // Fallback for test environments without designTokens or R
-  var c = colors || (typeof R !== 'undefined' ? R.colors : {
+  var c = colors ? Object.assign({}, colors.palette || {}, colors.semantic || {}, colors.text || {}, colors.legacy || {}, colors) : (typeof R !== 'undefined' ? R.colors : {
     gold: '#e8a030', surfaceElevated: '#222240', surface: '#1a1a30',
     borderHairline: 'rgba(232,160,48,0.12)', borderFocus: 'rgba(232,160,48,0.6)',
     accent: '#e8a030', textPrimary: '#e8e0d0', textDim: '#6a7088',
@@ -480,7 +480,7 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
     t._computedY = ty;
 
     // Background
-    R.roundRect(ctx, tx, ty, w, h, rad.l, 'rgba(0,0,0,0.95)');
+    R.roundRect(ctx, tx, ty, w, h, rad.l, c.surfaceObsidian || c.surfaceElevated);
     // Gold border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
@@ -495,7 +495,7 @@ globalThis.UI.BlockerTooltip = function(triggerElement, content, options) {
 
     // Arrow pointing to trigger
     const arrowSize = R.spacing.s;
-    ctx.fillStyle = 'rgba(0,0,0,0.95)';
+    ctx.fillStyle = c.surfaceObsidian || c.surfaceElevated;
     ctx.beginPath();
     const cx = anchorX;
     const cy = anchorY;
@@ -1076,10 +1076,10 @@ globalThis.UI.PreviewTooltip = function(anchorX, anchorY, skillData, options) {
     t._computedW = w;
     t._computedH = h;
     t._computedX = tx;
-    t._computedY = ty;
+    t._computedY = tooltipY;
 
     // Background: surfaceElevated
-    R.roundRect(ctx, tx, ty, w, h, rad.l, c.surfaceElevated);
+    R.roundRect(ctx, tx, tooltipY, w, h, rad.l, c.surfaceElevated);
     // Gold accent border
     ctx.strokeStyle = c.gold;
     ctx.lineWidth = 1;
