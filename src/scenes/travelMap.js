@@ -758,10 +758,11 @@ const travelMapScene = Scene.create({
   },
 
   renderHeader: function(ctx) {
-    const headerSurface = R.colors.semantic && R.colors.semantic.surfaceElevated || R.colors.surface;
+    const semantic = R.colors.semantic || {};
+    const headerSurface = semantic.surfaceObsidian || semantic.surfaceElevated || R.colors.surface;
     ctx.fillStyle = headerSurface;
     ctx.fillRect(112, G.CONTENT_TOP + 8, G.W - 128, 48);
-    ctx.strokeStyle = R.colors.semantic && R.colors.semantic.borderHairline || R.colors.borderHairline;
+    ctx.strokeStyle = semantic.borderFocus || semantic.borderHairline || R.colors.borderHairline;
     ctx.lineWidth = 1;
     ctx.strokeRect(112.5, G.CONTENT_TOP + 8.5, G.W - 129, 47);
     R.textCenter(ctx, 'REGION MAP', G.W / 2, G.CONTENT_TOP + 24, R.colors.textPrimary, R.fonts.lg);
@@ -839,24 +840,29 @@ const travelMapScene = Scene.create({
         const y1 = from.y + from.h + 2;
         const x2 = to.x + to.w / 2;
         const y2 = to.y - 2;
-        let blocked = false;
+        // Route the vertical elbow outside every card intersecting the
+        // connection's Y corridor, not merely outside the two endpoints.
+        const corridorTop = Math.min(y1, y2);
+        const corridorBottom = Math.max(y1, y2);
+        let corridorLeft = Math.min(x1, x2);
+        let corridorRight = Math.max(x1, x2);
         for (const middle of MapLayout.ENTRIES) {
           if (middle.zoneId === entry.zoneId || middle.zoneId === targetId) continue;
-          const rect = this.getRegionRect(middle);
-          for (let step = 1; step < 12; step++) {
-            const t = step / 12;
-            const px = x1 + (x2 - x1) * t;
-            const py = y1 + (y2 - y1) * t;
-            if (px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h) {
-              blocked = true;
-              break;
-            }
+          const obstacle = this.getRegionRect(middle);
+          if (obstacle.y < corridorBottom && obstacle.y + obstacle.h > corridorTop) {
+            corridorLeft = Math.min(corridorLeft, obstacle.x);
+            corridorRight = Math.max(corridorRight, obstacle.x + obstacle.w);
           }
-          if (blocked) break;
         }
-        if (blocked) continue;
+        const leftBend = corridorLeft - 12;
+        const rightBend = corridorRight + 12;
+        const leftDistance = Math.abs(x1 - leftBend) + Math.abs(x2 - leftBend);
+        const rightDistance = Math.abs(x1 - rightBend) + Math.abs(x2 - rightBend);
+        const bendX = leftDistance <= rightDistance ? leftBend : rightBend;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
+        ctx.lineTo(bendX, y1);
+        ctx.lineTo(bendX, y2);
         ctx.lineTo(x2, y2);
         ctx.stroke();
       }
