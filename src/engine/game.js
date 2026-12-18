@@ -708,9 +708,11 @@ function gLoopFrame(time) {
   if (GAMEPLAY_SCENES.includes(G.state.scene) && typeof R !== 'undefined' && R.renderAutoSaveIndicator) {
     R.renderAutoSaveIndicator(G.ctx);
   }
-  // First frame is on screen AND input is ready: dismiss the loading overlay
-    // with a minimum 500ms display duration (LOAD-01).
-    if (G.frameCount === 1 && Input._ready) {
+  // Input ready: dismiss the loading overlay (min 500ms, LOAD-01). Retried
+  // until ready because the first gLoop frame runs synchronously in gInit
+  // before main.js sets Input._ready; a one-shot frameCount===1 gate strands it.
+    if (!G._loaderHideDone && Input._ready) {
+      G._loaderHideDone = true;
       const minBootMs = 500;
       const bootStart = G._bootStart || 0;
       const elapsed = bootStart ? performance.now() - bootStart : 0;

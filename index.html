@@ -61,6 +61,7 @@
         var stage = 'Loading ' + group.name;
         labelEl.textContent = pct + '%  ' + stage;
       }
+      if (typeof LoadingOverlay !== 'undefined') LoadingOverlay.setProgress(pct);
     }
 
     function markError() {
