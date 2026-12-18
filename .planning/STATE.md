@@ -72,6 +72,7 @@ Last activity: 2026-12-17 — Phases 190–193 closed all substantive gaps (lazy
 | Phase 141 P02 | 45 | 2 tasks | 2 files |
 | 261217-update-master-github | Push local master to origin/master (GitHub) | 2026-12-17 | 85f330b | [261217-update-master-github](./quick/20261217-update-master-github/) |
 | 261217-verify-dev-server | Start python3 http.server on port 3000 for user to verify bug fixes | 2026-12-17 | a59da2c | [261217-verify-dev-server](./quick/20261217-verify-dev-server/) |
+| 20261218-loader-dismiss-party-crash | Loader dismiss retry + party-scene global crash + tooltip guards | 2026-12-18 | eac26ee | [20261218-loader-dismiss-party-crash](./quick/20261218-loader-dismiss-party-crash/) |
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on 2026-12-02:
