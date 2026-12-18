@@ -1040,7 +1040,7 @@ const travelMapScene = Scene.create({
       let requirementDraw = requirementText;
       while (requirementDraw.length > 1 && ctx.measureText(requirementDraw + '\u2026').width > maxRequirementWidth) {
         requirementDraw = requirementDraw.slice(0, -1);
-       }
+      }
       ctx.fillText(requirementDraw === requirementText ? requirementDraw : requirementDraw + '\u2026', rect.x + 26, textY);
       textY += 16;
     }
