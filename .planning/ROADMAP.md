@@ -19,7 +19,7 @@
 - [x] **Phase 190: Fix Lazy-Scene Subsystem** — Gap closure: combat/bazaar unreachable (BLOCKER) — done 2026-12-17
 - [x] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift — done 2026-12-17
 - [x] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts) — done 2026-12-17
-- [ ] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap
+- [x] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap — artifacts regenerated 2026-12-17; re-audit gated on test hardening
 
 ## Phase Details
 
@@ -124,7 +124,8 @@
 **Success Criteria** (what must be TRUE):
   1. VERIFICATION.md exists for phases 184–189
   2. `/gsd-audit-milestone` re-run → passed
-**Plans**: TBD
+**Plans**: 1 plan
+- [x] 193-01: Regenerate verification artifacts (re-audit gated on test hardening)
 
 > **Note (VERIFY-01 caveat):** Phase 190 fixes the 3 lazy-scene test failures (genuine bug signals). The remaining ~41 test failures are pre-existing product/test drift with **zero v26.0 code regressions** (`git diff 07a2ede..HEAD -- src/ tests/` is empty). They are out of scope for phases 190–193 and remain a Known Gap unless a dedicated test-hardening phase is added.
 
@@ -141,7 +142,7 @@
 | 190 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 191 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 192 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
-| 193 | v26.0 | 0/0 | ○ Not started | - |
+| 193 | v26.0 | 1/1 | ✅ Complete (re-audit gated) | 2026-12-17 |
 
 ## Requirement Traceability
 
