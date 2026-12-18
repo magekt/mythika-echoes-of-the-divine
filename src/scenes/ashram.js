@@ -176,8 +176,8 @@ const ashramScene = Scene.create({
     const lines = [];
     const radius = 20;
     const centerX = G.W / 2;
-    const tierY = [340, 430, 520, 610];
-    const tierSpacing = 70;
+    const tierY = [340, 460, 580, 700];
+    const tierSpacing = 112;
 
     // Tier 0: Ashram Level 1 (base) — always completed
     nodes.push({
@@ -458,7 +458,8 @@ const ashramScene = Scene.create({
   navBarHeight: 44,
   // Content starts below distinct fixed bands: identity/stats, resources,
   // optional zone/journey context, then the rate summary.
-  getContentTop: function() { return this.data.contentTop || 330; },
+  // Keep scrollable actions below the fixed rate summary.
+  getContentTop: function() { return this.data.contentTop || 336; },
   getContentHeight: function() { return G.H - this.getContentTop() - this.navBarHeight; },
 
   clampScroll: function() {
@@ -584,7 +585,7 @@ const ashramScene = Scene.create({
 
     const hasJourney = !!(G.state.journeys && G.state.journeys.active &&
       JOURNEYS[G.state.journeys.active] && !JourneySystem.isCompleted(G.state.journeys.active));
-    this.data.contentTop = hasJourney ? 348 : 330;
+    this.data.contentTop = hasJourney ? 368 : 336;
     let y = this.getContentTop();
 
     // Ashram Upgrade: steeper curve 1000*lv^1.5 gold + 5*lv DF → +0.05 cult/s, +0.5 prana/s & unlocks recipe tiers
@@ -767,7 +768,10 @@ const ashramScene = Scene.create({
     // menu cards, never painted across the Activities header or cards.
     const firstNodeY = this.data.progressionNodes[0] ? this.data.progressionNodes[0].y : y;
     this.data.progressionTreeOffset = y + 20 - firstNodeY;
-    this.data.contentHeight = y + 20 + 250;
+    const treeBottom = this.data.progressionNodes.reduce(function(bottom, node) {
+      return Math.max(bottom, node.y + node.radius + this.data.progressionTreeOffset);
+    }.bind(this), y + 20);
+    this.data.contentHeight = Math.max(y + 20 + 250, treeBottom + 24);
     this.clampScroll();
   },
 
@@ -952,7 +956,7 @@ const ashramScene = Scene.create({
       for (const r of resources) {
         // Pulse bg when value > 0
         const bgAlpha = r.label !== '0g' && r.label !== '0' && r.label !== '0 DF' ? 0.15 : 0.05;
-        R.roundRect(ctx, r.x, resY, resW, resH, 6, 'rgba(0,0,0,0.3)');
+        R.roundRect(ctx, r.x, resY, resW, resH, 6, R.colors.overlayDark);
         ctx.strokeStyle = r.color;
         ctx.lineWidth = 1;
         ctx.strokeRect(r.x + 0.5, resY + 0.5, resW - 1, resH - 1);
