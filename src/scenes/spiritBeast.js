@@ -60,23 +60,22 @@ const spiritBeastScene = Scene.create({
     } else {
       for (const beast of this.data.beasts) {
         const active = beast.active || beast.id === G.state.activeBeast;
-        // 86px card height per design system, with 8px gap below
-        const btn = UI.Button(14, y, G.W - 28, 86, '', active ? R.colors.green : R.colors.panel);
+        const btn = UI.Button(14, y, G.W - 28, 96, '', active ? R.colors.semantic.activity : R.colors.semantic.surfaceElevated);
         btn._beast = beast;
         btn._active = active;
         btn.render = function(ctx) {
           const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-          R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
+          R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.semantic.surfaceElevated);
           ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
           ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
           if (!this._active) ctx.globalAlpha = 0.7;
           const beastData = SPIRIT_BEASTS[this._beast.id];
           R.text(ctx, (this._active ? '\u2605 ' : '') + this._beast.name, bx + 14, by + 16, this._active ? R.colors.gold : R.colors.textPrimary, R.fonts.md);
-          R.text(ctx, 'Tier ' + this._beast.tier + ' Lv.' + this._beast.level + ' | ' + (beastData ? beastData.skill : '?'), bx + 14, by + 30, R.colors.textDim, R.fonts.sm);
+          R.text(ctx, 'Tier ' + this._beast.tier + '  ·  Lv.' + this._beast.level + '  ·  ' + (beastData ? beastData.skill : '?'), bx + 14, by + 34, R.colors.textSecondary, R.fonts.sm);
           // Stats row
           const bonus = getBeastBonus(beast);
-          R.text(ctx, 'HP:' + bonus.hp + ' STR:' + bonus.str + ' AGI:' + bonus.agi + ' DEF:' + bonus.def, bx + 14, by + 48, R.colors.textDim, R.fonts.xs);
+          R.text(ctx, 'HP ' + bonus.hp + '   STR ' + bonus.str + '   AGI ' + bonus.agi + '   DEF ' + bonus.def, bx + 14, by + 54, R.colors.textSecondary, R.fonts.xs);
           // Phase 26 beast hearts + Phase 27 power hint (guarded; absent BeastBond = current card).
           try {
             if (typeof BeastBond !== 'undefined' && BeastBond && typeof BeastBond.get === 'function') {
@@ -88,10 +87,10 @@ const spiritBeastScene = Scene.create({
                   if (pm && Number(pm.mult) > 1) powHint = ' +' + Math.round((Number(pm.mult) - 1) * 100) + '%';
                 }
               } catch (e2) {}
-              R.text(ctx, 'Bond: ' + '♥'.repeat(h) + '♡'.repeat(3 - h) + powHint, bx + 14, by + 62, R.colors.gold, R.fonts.xs);
+              R.text(ctx, 'Bond  ' + '♥'.repeat(h) + '♡'.repeat(3 - h) + powHint, bx + 14, by + 74, R.colors.gold, R.fonts.xs);
             }
           } catch (e) {}
-          if (this._active) R.text(ctx, 'ACTIVE', bx + bw - 60, by + 16, R.colors.green, R.fonts.sm);
+          if (this._active) R.textRight(ctx, 'ACTIVE', bx + bw - 14, by + 18, R.colors.success, R.fonts.xs);
           ctx.globalAlpha = 1;
         };
         btn.onClick = function() {
@@ -102,7 +101,7 @@ const spiritBeastScene = Scene.create({
           spiritBeastScene.buildDetail();
         };
         this.data.buttons.push(btn);
-        y += 92; // 86px card + 8px gap per design system
+        y += 104;
       }
     }
 
