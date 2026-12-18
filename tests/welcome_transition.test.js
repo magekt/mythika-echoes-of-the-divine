@@ -55,6 +55,10 @@ function loadWelcomeAndCharCreate() {
   vm.createContext(sandbox);
   vm.runInContext(rendererCode + '\n;globalThis.R = R;', sandbox);
   vm.runInContext(gameCode + '\n;globalThis.G = G;', sandbox);
+  // Capture the REAL G that game.js installed on globalThis. welcome.js and
+  // R.reducedMotion() read THIS object, not the sandbox mock G — tests must mutate
+  // reduceMotion here or the flag never reaches the runtime (orphaned-mock bug).
+  const realG = vm.runInContext('globalThis.G', sandbox);
   // Replace gScene with test mock AFTER game.js loads
   sandbox.gScene = function(name, fade, enterOptions) { gSceneCall = { name, fade, enterOptions }; };
   vm.runInContext(uiCode, sandbox);
@@ -62,7 +66,7 @@ function loadWelcomeAndCharCreate() {
   const welcomeScene = sandbox.__result;
   vm.runInContext(charCreateCode + '\n;__result = characterCreateScene;', sandbox);
   const characterCreateScene = sandbox.__result;
-  return { welcomeScene, characterCreateScene, G, R, Input, UI, Audio, OnboardingSystem, getGSceneCall: () => gSceneCall, clearGSceneCall: () => { gSceneCall = null; } };
+  return { welcomeScene, characterCreateScene, G: realG, R, Input, UI, Audio, OnboardingSystem, getGSceneCall: () => gSceneCall, clearGSceneCall: () => { gSceneCall = null; } };
 }
 
 describe('welcomeScene — transition to characterCreate', () => {
