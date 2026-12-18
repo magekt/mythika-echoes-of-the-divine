@@ -230,29 +230,34 @@ const partyScene = Scene.create({
         R.drawHero(ctx, this._hero.id, bx + 30, by + 16, 28);
         const tx = bx + 64;
         const right = bx + bw - 14;
-       const barW = Math.max(0, right - tx - 8);
+        const textW = Math.max(0, right - tx - 8);
+        ctx.font = R.fonts.xs;
+        const hpValue = Math.floor(this._hero.hp) + '/' + this._hero.maxHp;
+        const mpValue = Math.floor(this._hero.mp) + '/' + this._hero.maxMp;
+        const valueGutter = Math.max(44, Math.ceil(Math.max(ctx.measureText(hpValue).width, ctx.measureText(mpValue).width)) + 8);
+        const statBarW = Math.max(0, right - tx - valueGutter);
         ctx.font = R.fonts.md;
         let heroName = this._hero.name;
-        while (heroName.length > 1 && ctx.measureText(heroName + '\u2026').width > barW) heroName = heroName.slice(0, -1);
+        while (heroName.length > 1 && ctx.measureText(heroName + '\u2026').width > textW) heroName = heroName.slice(0, -1);
         R.text(ctx, heroName === this._hero.name ? heroName : heroName + '\u2026', tx, by + 22, this._alive ? R.colors.gold : R.colors.textDim, R.fonts.md);
         const cls = this._hero.role + (this._hero.className ? ' ' + this._hero.className : '');
         ctx.font = R.fonts.sm;
         const fullClassText = 'Lv.' + this._hero.level + ' ' + cls;
         let classText = fullClassText;
-        while (classText.length > 1 && ctx.measureText(classText + '\u2026').width > barW) classText = classText.slice(0, -1);
+        while (classText.length > 1 && ctx.measureText(classText + '\u2026').width > textW) classText = classText.slice(0, -1);
         R.text(ctx, classText === fullClassText ? classText : classText + '\u2026', tx, by + 40, R.colors.text, R.fonts.sm);
         const hpPct = this._hero.hp / Math.max(1, this._hero.maxHp);
         const mpPct = this._hero.mp / Math.max(1, this._hero.maxMp);
         // HP bar with its value reserved in the right gutter (never painted over)
-        R.roundRect(ctx, tx, by + 50, barW, 8, 4, R.colors.borderHairline);
+        R.roundRect(ctx, tx, by + 50, statBarW, 8, 4, R.colors.borderHairline);
         ctx.fillStyle = R.colors.hp;
-        R.roundRect(ctx, tx, by + 50, Math.max(0, barW * hpPct), 8, 4, ctx.fillStyle);
-        R.text(ctx, Math.floor(this._hero.hp) + '/' + this._hero.maxHp, right, by + 58, R.colors.white, R.fonts.xs, 'right');
+        R.roundRect(ctx, tx, by + 50, Math.max(0, statBarW * hpPct), 8, 4, ctx.fillStyle);
+        R.text(ctx, hpValue, right, by + 58, R.colors.white, R.fonts.xs, 'right');
         // MP bar, same pattern
-        R.roundRect(ctx, tx, by + 62, barW, 8, 4, R.colors.blueDark);
+        R.roundRect(ctx, tx, by + 62, statBarW, 8, 4, R.colors.blueDark);
         ctx.fillStyle = R.colors.mp;
-        R.roundRect(ctx, tx, by + 62, Math.max(0, barW * mpPct), 8, 4, ctx.fillStyle);
-        R.text(ctx, Math.floor(this._hero.mp) + '/' + this._hero.maxMp, right, by + 70, R.colors.white, R.fonts.xs, 'right');
+        R.roundRect(ctx, tx, by + 62, Math.max(0, statBarW * mpPct), 8, 4, ctx.fillStyle);
+        R.text(ctx, mpValue, right, by + 70, R.colors.white, R.fonts.xs, 'right');
         ctx.globalAlpha = 1;
 
         // Render contextual badge
