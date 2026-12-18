@@ -243,7 +243,9 @@ const cultivationScene = Scene.create({
     R.Backgrounds.renderBackground(ctx, 'cultivation:' + G.state.realm, bgAlpha);
 
     // Render meditation moment left gutter below realm panel
-    R.Backgrounds.renderCharacterMoment(ctx, 'hero:' + G.state.player.id, 20, 200, 60, 100, bgAlpha * 0.3);
+    if (G.state.player?.id) {
+      R.Backgrounds.renderCharacterMoment(ctx, 'hero:' + G.state.player.id, 20, 200, 60, 100, bgAlpha * 0.3);
+    }
 
     // Render noise/grain overlay for editorial luxury feel
     R.renderNoise(ctx);
