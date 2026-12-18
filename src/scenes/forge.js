@@ -189,12 +189,12 @@ const forgeScene = Scene.create({
       const canAfford = (G.state.gold || 0) >= slot.cost;
       // Keep upgrade choices comfortably tappable while preserving the
       // existing cost and economy behavior.
-      const btn = UI.Button(14, y, G.W - 28, 52, '', canAfford ? R.colors.accent : R.colors.surfaceElevated);
+      const btn = UI.Button(14, y, G.W - 28, 52, '', canAfford ? R.colors.semantic.activity : R.colors.semantic.surfaceElevated);
       btn._slot = slot;
       btn._canAfford = canAfford;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-        const col = this._canAfford ? R.colors.accent : R.colors.surfaceElevated;
+        const col = this._canAfford ? R.colors.semantic.activity : R.colors.semantic.surfaceElevated;
         R.roundRect(ctx, bx, by, bw, bh, R.radius.m, col);
         if (!this._canAfford) ctx.globalAlpha = 0.5;
         R.roundRect(ctx, bx, by, 4, bh, 0, R.colors.accent);
@@ -293,10 +293,6 @@ const forgeScene = Scene.create({
 
     for (const b of this.data.buttons) b.render(ctx);
     Scene.drawStatic(ctx, this.data.staticDraws);
-    for (const draw of this.data.staticDraws) {
-      if (draw.render) draw.render(ctx);
-    }
-
     ctx.restore();
 
     Scene.drawScrollbar(ctx, top, this.data.contentHeight, this.getContentHeight(), this.data.scrollY);
