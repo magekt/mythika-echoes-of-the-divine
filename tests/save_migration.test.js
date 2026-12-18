@@ -151,7 +151,7 @@ test('migrate(v15Save) → v16Save adds camera state with defaults', () => {
   G.state = { ...v15State };
   SaveSystem.migrate();
 
-  assert.strictEqual(G.state.saveVersion, 23, 'should migrate to current version (23)');
+  assert.strictEqual(G.state.saveVersion, 24, 'should migrate to current version (24)');
   assert.ok(G.state.camera, 'camera state should exist after migration');
   assert.strictEqual(G.state.camera.x, 1.5, 'camera.x should have default');
   assert.strictEqual(G.state.camera.y, 1.5, 'camera.y should have default');
@@ -168,7 +168,7 @@ test('migrate(v16Save) → v17Save adds bond/ashram fields', () => {
   G.state = { ...v16State };
   SaveSystem.migrate();
 
-  assert.strictEqual(G.state.saveVersion, 23, 'should migrate to current version (23)');
+  assert.strictEqual(G.state.saveVersion, 24, 'should migrate to current version (24)');
   assert.ok(G.state.affinity, 'affinity should exist after migration');
   assert.ok(G.state.beastBond, 'beastBond should exist after migration');
   assert.ok(G.state.fogOfWar, 'fogOfWar should exist after migration');
@@ -185,7 +185,7 @@ test('migrate(v17Save) → v22Save adds UI prefs (reducedMotion, HUD settings)',
   G.state = { ...v17State };
   SaveSystem.migrate();
 
-  assert.strictEqual(G.state.saveVersion, 23, 'should migrate to current version (23)');
+  assert.strictEqual(G.state.saveVersion, 24, 'should migrate to current version (24)');
   assert.strictEqual(typeof G.state.reduceMotion, 'boolean', 'reduceMotion should be boolean');
   assert.strictEqual(typeof G.state.rmUserSet, 'boolean', 'rmUserSet should be boolean');
   assert.strictEqual(typeof G.state.rmAutoDone, 'boolean', 'rmAutoDone should be boolean');
@@ -205,7 +205,7 @@ test('migrate(currentVersion) returns same object (no-op)', () => {
 
   SaveSystem.migrate();
 
-  assert.strictEqual(G.state.saveVersion, 23, 'saveVersion should remain current');
+  assert.strictEqual(G.state.saveVersion, 24, 'saveVersion should be at current version after migrate');
   assert.strictEqual(G.state.gold, originalGold, 'gold should be preserved');
   assert.strictEqual(JSON.stringify(G.state.party), originalParty, 'party should be preserved');
 });
@@ -248,7 +248,7 @@ test('Round-trip: save → migrate → hydrate → save produces valid current-v
 
   // Migrate
   SaveSystem.migrate();
-  assert.strictEqual(G.state.saveVersion, 23, 'should be at current version after migrate');
+  assert.strictEqual(G.state.saveVersion, 24, 'should be at current version after migrate');
 
   // Simulate save (compact + serialize)
   const snap = JSON.parse(JSON.stringify(G.state));
@@ -268,7 +268,7 @@ test('Round-trip: save → migrate → hydrate → save produces valid current-v
   SaveSystem.migrate();
 
   // Verify final state
-  assert.strictEqual(G.state.saveVersion, 23, 'final saveVersion should be current');
+  assert.strictEqual(G.state.saveVersion, 24, 'final saveVersion should be current');
   assert.strictEqual(G.state.gold, 5000, 'gold should survive round-trip');
   assert.strictEqual(G.state.party[0].name, 'TestHero', 'party should survive round-trip');
 });
@@ -293,8 +293,8 @@ test('G.state.saveVersion increments correctly after migration', () => {
 
   // Should have migrated through versions
   assert.ok(versions.includes(1), 'should have v1 migration step');
-  assert.ok(versions.includes(23), 'should have final v23 step');
-  assert.strictEqual(G.state.saveVersion, 23, 'final saveVersion should be 23');
+  assert.ok(versions.includes(24), 'should have final v24 step');
+  assert.strictEqual(G.state.saveVersion, 24, 'final saveVersion should be 24');
 });
 
 test('migrate handles missing affinity gracefully', () => {

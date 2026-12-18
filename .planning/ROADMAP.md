@@ -6,7 +6,7 @@
 - ✅ **v23.0 Final QA & Ship** — Phase 170 (shipped 2026-12-15) — [archive](milestones/v23.0-ROADMAP.md)
 - ✅ **v24.0 Platform & Deployment** — Phases 171–174 (shipped 2026-12-17) — [archive](milestones/v24.0-ROADMAP.md)
 - ✅ **v25.0 Bug Fixes** — Phases 181–183 (shipped 2026-12-17) — [archive](milestones/v25.0-ROADMAP.md)
-- 🚧 **v26.0 Codebase Restructuring & Cleanup** — Phases 184–193 (184–189 shipped 2026-12-17; 190–193 gap closure in progress)
+- 🚧 **v26.0 Codebase Restructuring & Cleanup** — Phases 184–197 (184–189 shipped 2026-12-17; 190–193 gap closure complete; 194–197 test hardening in progress)
 
 ## Phases
 
@@ -20,6 +20,10 @@
 - [x] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift — done 2026-12-17
 - [x] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts) — done 2026-12-17
 - [x] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap — artifacts regenerated 2026-12-17; re-audit gated on test hardening
+- [ ] **Phase 194: Save Migration + Version Pin Alignment (TH-1)** — Align release version to v24.0.0; fix stale version + migration pins
+- [ ] **Phase 195: MapHelpers / Travel-Map Fixes (TH-2)** — Resolve getWorldEvents + caching/culling failures
+- [ ] **Phase 196: Balance Sim + Transitions + Event Panel (TH-3)** — Behavioral test failures
+- [ ] **Phase 197: Misc + Suite Green (TH-4)** — PreviewTooltip, expected_pairs, reward paths; full suite 0 failures; re-audit
 
 ## Phase Details
 
@@ -127,6 +131,38 @@
 **Plans**: 1 plan
 - [x] 193-01: Regenerate verification artifacts (re-audit gated on test hardening)
 
+### Phase 194: Save Migration + Version Pin Alignment (TH-1)
+**Goal**: Align app release version to v24.0.0 (user decision); fix stale version pins + migration saveVersion pins (23→24)
+**Depends on**: Phase 193
+**Requirements**: VERIFY-01 (suite green)
+**Gap Closure**: TH-1 — save-migration + version-pin cluster (~17 failures). See .planning/TEST-HARDENING-PLAN.md
+**Success Criteria**: version_bump + migration tests pass; title.js/manifest/save consistent at v24
+**Plans**: TBD
+
+### Phase 195: MapHelpers / Travel-Map Fixes (TH-2)
+**Goal**: Resolve MapHelpers.getWorldEvents + travel-map caching/culling failures (classify real bug vs stale first)
+**Depends on**: Phase 194
+**Requirements**: VERIFY-01
+**Gap Closure**: TH-2 (~6 failures)
+**Success Criteria**: MapHelpers/travel-map tests pass
+**Plans**: TBD
+
+### Phase 196: Balance Sim + Transitions + Event Panel (TH-3)
+**Goal**: Resolve balance-sim, welcome-transition, event-panel render failures (classify first)
+**Depends on**: Phase 195
+**Requirements**: VERIFY-01
+**Gap Closure**: TH-3 (~13 failures)
+**Success Criteria**: These clusters pass
+**Plans**: TBD
+
+### Phase 197: Misc + Suite Green (TH-4)
+**Goal**: Fix PreviewTooltip, expected_pairs oracle, reward paths; drive full suite to 0 failures + 393×852 UI checks
+**Depends on**: Phase 196
+**Requirements**: VERIFY-01
+**Gap Closure**: TH-4 (~2 failures) + final suite green + re-audit
+**Success Criteria**: `node --test tests/*.test.js` → 0 failures; 393×852 UI checks pass; re-audit → passed
+**Plans**: TBD
+
 > **Note (VERIFY-01 caveat):** Phase 190 fixes the 3 lazy-scene test failures (genuine bug signals). The remaining ~41 test failures are pre-existing product/test drift with **zero v26.0 code regressions** (`git diff 07a2ede..HEAD -- src/ tests/` is empty). They are out of scope for phases 190–193 and remain a Known Gap unless a dedicated test-hardening phase is added.
 
 ## Progress
@@ -143,6 +179,10 @@
 | 191 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 192 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 193 | v26.0 | 1/1 | ✅ Complete (re-audit gated) | 2026-12-17 |
+| 194 | v26.0 | 0/0 | ○ Not started | - |
+| 195 | v26.0 | 0/0 | ○ Not started | - |
+| 196 | v26.0 | 0/0 | ○ Not started | - |
+| 197 | v26.0 | 0/0 | ○ Not started | - |
 
 ## Requirement Traceability
 

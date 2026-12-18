@@ -142,7 +142,7 @@ const titleScene = Scene.create({
       ctx.restore();
     }
 
-    const ver = UI.TextDim(G.W / 2, G.H - 20, 'v23.0 - A Mythic Idle RPG');
+    const ver = UI.TextDim(G.W / 2, G.H - 20, 'v24.0 - A Mythic Idle RPG');
     ver.render(ctx);
   }
 });
