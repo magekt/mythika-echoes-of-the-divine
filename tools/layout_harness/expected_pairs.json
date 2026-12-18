@@ -31,7 +31,7 @@
     "clip": 6,
     "fillText": 64,
     "localScripts": 112,
-    "translate": 42
+    "translate": 43
   },
   "expectedViolations": [
     {

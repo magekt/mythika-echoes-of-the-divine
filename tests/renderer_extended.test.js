@@ -76,8 +76,8 @@ test('semantic color tokens: focus, success, warning, danger present', () => {
   assert.strictEqual(R.colors.warning, 'rgba(232,160,48,0.9)');
   assert.strictEqual(R.colors.danger, 'rgba(200,48,48,0.9)');
   // Existing keys must remain
-  assert.strictEqual(R.colors.surface, '#1a1a30');
-  assert.strictEqual(R.colors.surfaceElevated, '#222240');
+  assert.strictEqual(R.colors.surface, '#15182b');
+  assert.strictEqual(R.colors.surfaceElevated, '#202541');
   assert.strictEqual(R.colors.insetHighlight, 'rgba(255,255,255,0.10)');
 });
 

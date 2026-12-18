@@ -86,8 +86,8 @@ test('new semantic color tokens present, existing preserved', () => {
   assert.strictEqual(R.colors.hairline, 'rgba(255,255,255,0.08)');
   assert.strictEqual(R.colors.shadow, 'rgba(0,0,0,0.40)');
   // Existing keys must remain
-  assert.strictEqual(R.colors.surface, '#1a1a30');
-  assert.strictEqual(R.colors.surfaceElevated, '#222240');
+  assert.strictEqual(R.colors.surface, '#15182b');
+  assert.strictEqual(R.colors.surfaceElevated, '#202541');
 });
 
 test('easePremium: endpoints, monotone, clamps', () => {

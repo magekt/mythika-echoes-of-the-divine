@@ -56,7 +56,7 @@ UI.HUD = function() {
     // Font and color setup
     const font = R.fonts.lg; // 16px
     const goldColor = R.colors.gold;
-    const pranaColor = R.colors.blue;
+    const pranaColor = R.colors.semantic && R.colors.semantic.activityMuted ? R.colors.semantic.activityMuted : R.colors.blue;
     const textColor = R.colors.textPrimary;
 
     // Calculate average party level

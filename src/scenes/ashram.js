@@ -346,6 +346,10 @@ const ashramScene = Scene.create({
     const rm = R.reducedMotion ? R.reducedMotion() : false;
     const frame = G.frameCount || 0;
 
+    const offset = this.data.progressionTreeOffset || 0;
+    ctx.save();
+    ctx.translate(0, offset);
+
     // Draw connecting lines
     ctx.strokeStyle = R.colors.borderHairline;
     ctx.lineWidth = 2;
@@ -437,6 +441,8 @@ const ashramScene = Scene.create({
         ctx.fill();
       }
     }
+
+    ctx.restore();
   },
 
   leave: function() {
@@ -450,9 +456,9 @@ const ashramScene = Scene.create({
   },
 
   navBarHeight: 44,
-  // Content scrolls below the fixed header stack (header 24-92, stats
-  // 100-212, resources 222, zone 236 when active). Set per build in buildMenu.
-  getContentTop: function() { return this.data.contentTop || 230; },
+  // Content starts below distinct fixed bands: identity/stats, resources,
+  // optional zone/journey context, then the rate summary.
+  getContentTop: function() { return this.data.contentTop || 330; },
   getContentHeight: function() { return G.H - this.getContentTop() - this.navBarHeight; },
 
   clampScroll: function() {
@@ -539,7 +545,7 @@ const ashramScene = Scene.create({
         ]
       },
       {
-        label: 'ACTIVITIES', color: R.colors.blue,
+        label: 'ACTIVITIES', color: R.colors.semantic.activity,
         items: [
           { text: 'Alchemy', scene: 'alchemyScene', icon: '\u2606' },
           { text: 'Forge', scene: 'forge', icon: '\u2694' },
@@ -550,7 +556,7 @@ const ashramScene = Scene.create({
         ]
       },
       {
-        label: 'SERVICES', color: R.colors.green,
+        label: 'SERVICES', color: R.colors.semantic.activityMuted,
         items: [
           { text: 'Bazaar', scene: 'bazaar', icon: '\u2699' },
           { text: 'Equipment', scene: 'equipment', icon: '\u2694' },
@@ -576,8 +582,9 @@ const ashramScene = Scene.create({
       }
     ];
 
-    // Fixed stack ends at 222 (236 with an active zone); content scrolls below it.
-    this.data.contentTop = G.state.currentZone ? 248 : 230;
+    const hasJourney = !!(G.state.journeys && G.state.journeys.active &&
+      JOURNEYS[G.state.journeys.active] && !JourneySystem.isCompleted(G.state.journeys.active));
+    this.data.contentTop = hasJourney ? 348 : 330;
     let y = this.getContentTop();
 
     // Ashram Upgrade: steeper curve 1000*lv^1.5 gold + 5*lv DF → +0.05 cult/s, +0.5 prana/s & unlocks recipe tiers
@@ -714,7 +721,7 @@ const ashramScene = Scene.create({
               nameDraw = nameDraw.slice(0, -2) + '\u2026';
             }
           }
-          R.textCenter(ctx, nameDraw, Math.min(this.x + this.w / 2, badgeRight - 10 - nameDraw.length * 6), this.y + this.h - 26, R.colors.textPrimary, nameFont);
+          R.textCenter(ctx, nameDraw, this.x + this.w / 2, this.y + this.h - 26, R.colors.textPrimary, nameFont);
 
           // Progress bar — bottom of card
           if (this._progress) {
@@ -756,7 +763,11 @@ const ashramScene = Scene.create({
       y += rows * (ch + gridGap) + 10;
     }
 
-    this.data.contentHeight = y + 20;
+    // Keep the shrine/progression tree as its own scroll chapter after the
+    // menu cards, never painted across the Activities header or cards.
+    const firstNodeY = this.data.progressionNodes[0] ? this.data.progressionNodes[0].y : y;
+    this.data.progressionTreeOffset = y + 20 - firstNodeY;
+    this.data.contentHeight = y + 20 + 250;
     this.clampScroll();
   },
 
@@ -809,7 +820,7 @@ const ashramScene = Scene.create({
         if (node.state === 'locked') {
           this.data.selectedNode = node;
           // Show unlock tooltip
-          this.data.unlockTooltip = UI.Feedback.UnlockTooltip(node.x, node.y, {
+          this.data.unlockTooltip = UI.Feedback.UnlockTooltip(node.x, node.y + (this.data.progressionTreeOffset || 0), {
             requirement: node.requirements,
             benefit: node.unlocks,
             nodeLabel: node.label
@@ -862,7 +873,7 @@ const ashramScene = Scene.create({
   hitTestProgressionNode: function(x, y) {
     for (const node of this.data.progressionNodes) {
       const dx = x - node.x;
-      const dy = y - node.y;
+      const dy = y - (node.y + (this.data.progressionTreeOffset || 0));
       if (dx * dx + dy * dy <= node.radius * node.radius) {
         return node;
       }
@@ -927,7 +938,7 @@ const ashramScene = Scene.create({
       const pulse = Math.sin(frame * 0.1) * 0.05 + 0.95;
       const resW = 100;
       const resH = 22;
-      const resY = 212;
+       const resY = 220;
       const resGap = 8;
       const totalW = resW * 3 + resGap * 2;
       const startX = G.W / 2 - totalW / 2;
@@ -962,17 +973,17 @@ const ashramScene = Scene.create({
     if (G.state.currentZone) {
       const zoneName = ZONES[G.state.currentZone] ? ZONES[G.state.currentZone].name : G.state.currentZone;
       const zonePct = G.state.zoneProgress[G.state.currentZone] || 0;
-      R.textCenter(ctx, 'Zone: ' + zoneName + ' (' + zonePct + '%)', G.W / 2, 236, R.colors.textDim, R.fonts.sm);
+       R.textCenter(ctx, 'Zone: ' + zoneName + ' (' + zonePct + '%)', G.W / 2, 260, R.colors.textDim, R.fonts.sm);
     }
 
     if (G.state.journeys && G.state.journeys.active) {
       const aj = JOURNEYS[G.state.journeys.active];
       if (aj && !JourneySystem.isCompleted(G.state.journeys.active)) {
-        R.roundRect(ctx, G.W/2 - 100, 248, 200, 28, 8, R.colors.semantic.goldMuted);
+         R.roundRect(ctx, G.W/2 - 100, 274, 200, 28, 8, R.colors.semantic.goldMuted);
         ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        const rj = 8, xj = G.W/2 - 100, yj = 248, wj = 200, hj = 28;
+         const rj = 8, xj = G.W/2 - 100, yj = 274, wj = 200, hj = 28;
         ctx.moveTo(xj + rj, yj); ctx.lineTo(xj + wj - rj, yj);
         ctx.quadraticCurveTo(xj + wj, yj, xj + wj, yj + rj);
         ctx.lineTo(xj + wj, yj + hj - rj);
@@ -982,15 +993,15 @@ const ashramScene = Scene.create({
         ctx.lineTo(xj, yj);
         ctx.quadraticCurveTo(xj, yj, xj + rj, yj);
         ctx.closePath(); ctx.stroke();
-        R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 258, R.colors.gold, R.fonts.sm);
-        R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 270, R.colors.textDim, R.fonts.xs);
+         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 284, R.colors.gold, R.fonts.sm);
+         R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 296, R.colors.textDim, R.fonts.xs);
       }
     }
 
     // Rate display panel (y≈280, below journey info)
     {
       const panelX = 14;
-      const panelY = 280;
+       const panelY = G.state.journeys && G.state.journeys.active ? 312 : 280;
       const panelW = G.W - 28;
       const panelH = 44;
       
@@ -1010,7 +1021,7 @@ const ashramScene = Scene.create({
       // Right: Prana rate (blue)
       const pranaText = 'Prana: +' + pranaRate.toFixed(1) + '/hr';
       const pranaTextWidth = ctx.measureText(pranaText).width;
-      R.text(ctx, pranaText, panelX + panelW - pranaTextWidth - 16, panelY + panelH / 2 + 4, R.colors.info, R.fonts.sm);
+       R.text(ctx, pranaText, panelX + panelW - pranaTextWidth - 16, panelY + panelH / 2 + 4, R.colors.semantic.activityMuted, R.fonts.sm);
       
       // Store panel bounds for tap detection
       this.data.ratePanelBounds = { x: panelX, y: panelY, w: panelW, h: panelH };

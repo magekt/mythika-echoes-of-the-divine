@@ -5,9 +5,10 @@ globalThis.UI = globalThis.UI || {};
 // Import design tokens from centralized module (browser + Node)
 // Use a getter function to avoid re-declaration issues in test VM contexts
 function getDesignTokens() {
-  return (typeof globalThis !== 'undefined' && globalThis.designTokens) 
-    ? globalThis.designTokens 
-    : (typeof R !== 'undefined' && R.colors) ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts } : {};
+  return (typeof R !== 'undefined' && R.colors)
+    ? { colors: R.colors, spacing: R.spacing, radius: R.radius, fonts: R.fonts }
+    : (typeof globalThis !== 'undefined' && globalThis.designTokens)
+      ? globalThis.designTokens : {};
 }
 
 // Destructure once - use var to allow re-assignment in test VM contexts
@@ -22,6 +23,14 @@ var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpo
     colors.text && typeof colors.text === 'object' && colors.text.textPrimary &&
     colors.legacy && typeof colors.legacy === 'object' && colors.legacy.gold;
   
+  var flatColors = colors || {};
+  var flatText = typeof flatColors.text === 'string' ? flatColors.text : null;
+  var flatTextDim = typeof flatColors.textDim === 'string' ? flatColors.textDim : null;
+  var flatGold = flatColors.gold || flatColors.accent || null;
+  var flatInfo = flatColors.info || null;
+  var flatSuccess = flatColors.success || null;
+  var flatSurface = flatColors.surface || flatColors.panel || null;
+  var flatBorder = flatColors.borderHairline || null;
   if (!hasFullStructure) {
     colors = (typeof R !== 'undefined' && R.colors && typeof R.colors === 'object' ? {
       palette: (R.colors.palette && typeof R.colors.palette === 'object') ? R.colors.palette : {
@@ -47,10 +56,10 @@ var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpo
       legacy: (R.colors.legacy && typeof R.colors.legacy === 'object' && R.colors.legacy.gold) ? R.colors.legacy : {
         bg: '#0a0a1a', bg2: '#15152a', panel: '#1a1a30', panelLight: '#2a2a45',
         btn: '#1a2040', btnHover: '#252555', btnGold: '#e8a030', btnRed: '#a03030',
-        highlight: '#e8a030', hp: '#c83030', mp: '#3080c8', exp: '#30c830',
+        highlight: '#e8a030', hp: '#c83030', mp: '#7e8da9', exp: '#6b9b86',
         gold: '#e8a030', goldLight: '#f0c060', goldDark: '#b07020',
         goldMuted: 'rgba(232,160,48,0.25)', orange: '#e8a030', orangeLight: '#f0c060',
-        orangeDark: '#b07020', blue: '#3080c8', blueLight: '#60a0e0', blueDark: '#1a4060',
+        orangeDark: '#b07020', blue: '#56627f', blueLight: '#9aa8bf', blueDark: '#2d3552',
         red: '#c83030', green: '#30c830', white: '#e8e0d0',
         hpBarBackground: 'rgba(48,200,48,0.2)', damageBarBackground: 'rgba(200,48,48,0.2)',
         subtleWhite: 'rgba(255,255,255,0.08)', insetHighlight: 'rgba(255,255,255,0.10)',
@@ -66,6 +75,34 @@ var { colors, spacing, radius, typography, shadows, transitions, zIndex, breakpo
       text: { textPrimary: '#e8e0d0', textSecondary: '#98a0b8', textMuted: '#6a7088', textDark: '#6a7088' },
       legacy: { gold: '#e8a030' }
     });
+  }
+  colors.palette.gold = flatGold || colors.palette.gold;
+  colors.palette.saffron = flatGold || colors.palette.saffron;
+  colors.semantic.surface = flatSurface || colors.semantic.surface;
+  colors.semantic.borderHairline = flatBorder || colors.semantic.borderHairline;
+  colors.semantic.info = flatInfo || colors.semantic.info;
+  colors.semantic.success = flatSuccess || colors.semantic.success;
+  colors.semantic = colors.semantic || {};
+  colors.text = (colors.text && typeof colors.text === 'object') ? colors.text : {};
+  colors.legacy = (colors.legacy && typeof colors.legacy === 'object') ? colors.legacy : {};
+  colors.textPrimary = colors.textPrimary || colors.text.textPrimary || colors.legacy.text || flatText || 'textPrimary';
+  colors.textSecondary = colors.textSecondary || colors.text.textSecondary || colors.legacy.textDim || flatTextDim || 'textSecondary';
+  colors.textMuted = colors.textMuted || colors.text.textMuted || colors.legacy.textDim || flatTextDim || 'textMuted';
+  colors.info = flatInfo || colors.info || colors.semantic.info || 'info';
+  colors.success = flatSuccess || colors.success || colors.semantic.success || 'success';
+  colors.semantic.surface = colors.semantic.surface || colors.surface || colors.legacy.panel || flatSurface || 'surface';
+  colors.semantic.surfaceElevated = colors.semantic.surfaceElevated || colors.surfaceElevated || colors.legacy.panelLight || 'surfaceElevated';
+  colors.semantic.borderHairline = colors.semantic.borderHairline || colors.borderHairline || colors.legacy.hairline || flatBorder || 'borderHairline';
+  colors.semantic.accent = colors.semantic.accent || colors.accent || colors.legacy.gold || flatGold || 'accent';
+  if (typeof R !== 'undefined' && R.colors) {
+    colors.palette.gold = R.colors.gold || colors.palette.gold;
+    colors.semantic.surface = R.colors.surface || R.colors.panel || colors.semantic.surface;
+    colors.semantic.surfaceElevated = R.colors.surfaceElevated || R.colors.panelLight || colors.semantic.surfaceElevated;
+    colors.semantic.borderHairline = R.colors.borderHairline || colors.semantic.borderHairline;
+    colors.info = R.colors.info || colors.info;
+    colors.success = R.colors.success || colors.success;
+    colors.textPrimary = R.colors.textPrimary || R.colors.text || colors.textPrimary;
+    colors.textMuted = R.colors.textMuted || R.colors.textDim || colors.textMuted;
   }
   var sp = spacing || (typeof R !== 'undefined' ? R.spacing : { m: 16, s: 8, xs: 4, l: 24 });
   var rad = radius || (typeof R !== 'undefined' ? R.radius : { xs: 3, m: 8, l: 10 });
@@ -202,6 +239,11 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
     const radius = rad.l;
     const spacingVal = sp.m;
     const fonts = ty;
+    const flatSurface = R.colors.surface || R.colors.panel || colors.semantic.surface;
+    const flatBorder = R.colors.borderHairline || R.colors.borderHairline || colors.semantic.borderHairline;
+    const flatGold = R.colors.gold || colors.palette.gold;
+    const flatTextPrimary = R.colors.textPrimary || R.colors.text || colors.textPrimary;
+    const flatTextMuted = R.colors.textMuted || R.colors.textDim || colors.textMuted;
 
     const { x, y, w, h } = hs;
 
@@ -218,7 +260,7 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
       R.roundRect(ctx, x, y, w, h, radius, 'rgba(0,0,0,0.25)');
     } else if (variant === 'image') {
       // Image variant: decorative pattern using design tokens
-      R.roundRect(ctx, x, y, w, h, radius, colors.semantic.surface);
+      R.roundRect(ctx, x, y, w, h, radius, flatSurface);
       // Draw subtle pattern lines using indian palette
       ctx.strokeStyle = colors.palette.sandal;
       ctx.lineWidth = 1;
@@ -240,27 +282,27 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
       R.roundRect(ctx, x, y, w, h, radius, 'rgba(0,0,0,0.15)');
     } else {
       // Default variant: existing solid surface
-      R.roundRect(ctx, x, y, w, h, radius, colors.semantic.surface);
+      R.roundRect(ctx, x, y, w, h, radius, flatSurface);
     }
 
-    R.text(ctx, model.name, x + spacingVal, y + spacingVal, colors.palette.gold, fonts.displaySm);
-    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacingVal, y + spacingVal * 2, colors.textPrimary, fonts.sm);
-    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacingVal, y + spacingVal * 3.5, colors.textPrimary, fonts.sm);
-    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacingVal, y + spacingVal * 5, colors.textMuted, fonts.sm);
+    R.text(ctx, model.name, x + spacingVal, y + spacingVal, flatGold, fonts.displaySm);
+    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacingVal, y + spacingVal * 2, flatTextPrimary, fonts.sm);
+    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacingVal, y + spacingVal * 3.5, flatTextPrimary, fonts.sm);
+    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacingVal, y + spacingVal * 5, flatTextMuted, fonts.sm);
     
     if (model.affinity && model.affinity.visible === true) {
-      const tierFills = { Wary: colors.textMuted, Trusted: colors.info, Sworn: colors.success, Legend: colors.gold };
+       const tierFills = { Wary: flatTextMuted, Trusted: R.colors.info || colors.info, Sworn: R.colors.success || colors.success, Legend: flatGold };
       const barH = 5;
       const barX = x + spacingVal;
       const barW = Math.max(0, w - spacingVal * 2);
       const barY = hs.context !== 'compact' ? y + spacingVal * 6.5 : y + spacingVal * 4;
       const ratio = Math.max(0, Math.min(1, finite(model.affinity.ratio, 0)));
       const radiusXs = rad.xs;
-      R.roundRect(ctx, barX, barY, barW, barH, radiusXs, colors.borderHairline);
+       R.roundRect(ctx, barX, barY, barW, barH, radiusXs, flatBorder);
       if (ratio > 0 && barW > 0) {
         R.roundRect(ctx, barX, barY, Math.max(0, barW * ratio), barH, radiusXs, tierFills[model.affinity.tier] || colors.textMuted);
       }
-      R.text(ctx, model.affinity.tier + ' ' + Math.floor(model.affinity.value) + '/100', barX, barY + barH + 12, colors.textMuted, fonts.xs);
+       R.text(ctx, model.affinity.tier + ' ' + Math.floor(model.affinity.value) + '/100', barX, barY + barH + 12, flatTextMuted, fonts.xs);
     }
     // Phase 24: one bond-bonus line when the hero is combat-eligible with a passive
     if (hs.context !== 'compact' && model.bond && model.bond.eligible === true && model.bond.passive > 0) {

@@ -34,23 +34,23 @@ const designTokens = {
       orange: '#e8a030',
       orangeLight: '#f0c060',
       orangeDark: '#b07020',
-      blue: '#3080c8',
-      blueLight: '#60a0e0',
-      blueDark: '#1a4060',
+      blue: '#56627f',
+      blueLight: '#9aa8bf',
+      blueDark: '#2d3552',
       gold: '#e8a030',
       goldLight: '#f0c060',
       goldDark: '#b07020',
       red: '#c83030',
-      green: '#30c830',
+      green: '#6b9b86',
       white: '#e8e0d0',
       hp: '#c83030',
-      mp: '#3080c8',
-      exp: '#30c830',
+      mp: '#7e8da9',
+      exp: '#6b9b86',
       indian: {
         saffron: '#e8a030',
         crimson: '#c83030',
         gold: '#e8a030',
-        peacock: '#2080a0',
+        peacock: '#667a88',
         lotus: '#e8a0a0',
         sandal: '#d0b080'
       }
@@ -59,9 +59,13 @@ const designTokens = {
     // Semantic tokens for theming
     semantic: {
       // Surfaces
-      surface: '#1a1a30',
-      surfaceElevated: '#222240',
-      surfaceGlass: 'rgba(26,26,48,0.85)',
+      surface: '#15182b',
+      surfaceElevated: '#202541',
+      surfaceGlass: 'rgba(21,24,43,0.92)',
+      surfaceObsidian: '#0d1020',
+      surfaceIndigo: '#252b49',
+      activity: '#425d5b',
+      activityMuted: '#35445a',
       
       // Borders
       borderHairline: 'rgba(232,160,48,0.12)',
@@ -76,7 +80,7 @@ const designTokens = {
       success: 'rgba(76,200,48,0.9)',
       warning: 'rgba(232,160,48,0.9)',
       danger: 'rgba(200,48,48,0.9)',
-      info: '#3080c8',
+      info: '#9aa8bf',
       disabled: 'rgba(120,120,140,0.5)',
       
       // Decorative
@@ -118,7 +122,7 @@ const designTokens = {
       error: 'rgba(200,48,48,0.9)',
       success: 'rgba(76,200,48,0.9)',
       warning: 'rgba(232,160,48,0.9)',
-      info: '#3080c8'
+      info: '#9aa8bf'
     },
 
     // Element-themed colors for damage FX
@@ -133,10 +137,10 @@ const designTokens = {
 
     // Legacy aliases for backward compatibility
     legacy: {
-      bg: '#0a0a1a',
+      bg: '#0a0c18',
       bg2: '#15152a',
-      panel: '#1a1a30',
-      panelLight: '#2a2a45',
+      panel: '#15182b',
+      panelLight: '#252b49',
       btn: '#1a2040',
       btnHover: '#252555',
       btnGold: '#e8a030',
@@ -151,15 +155,17 @@ const designTokens = {
       orange: '#e8a030',
       orangeLight: '#f0c060',
       orangeDark: '#b07020',
-      blue: '#3080c8',
-      blueLight: '#60a0e0',
-      blueDark: '#1a4060',
+      blue: '#56627f',
+      blueLight: '#9aa8bf',
+      blueDark: '#2d3552',
       red: '#c83030',
-      green: '#30c830',
+      green: '#6b9b86',
       white: '#e8e0d0',
       hp: '#c83030',
-      mp: '#3080c8',
-      exp: '#30c830',
+      mp: '#7e8da9',
+      exp: '#6b9b86',
+      activity: '#425d5b',
+      activityMuted: '#35445a',
       hpBarBackground: 'rgba(48,200,48,0.2)',
       damageBarBackground: 'rgba(200,48,48,0.2)',
       subtleWhite: 'rgba(255,255,255,0.08)',
