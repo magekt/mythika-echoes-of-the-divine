@@ -1,5 +1,5 @@
 {
-  "_comment": "FAIL-FIRST ORACLE (Phase 30 LAY-00). Violation count dropping to zero without a game-code change means the harness is the bug \u2014 debug the wrapper/driver, never empty this fixture. Counts below are fresh greps on the generating commit (the CONTEXT estimates of 36 fillText / 23 translate were stale: feedback.js was miscounted and modal.js has zero raw fillText). Matchers are {scene, aMatch, bMatch, kind} substring rules; bMatch '' means wildcard (RNG-picked story text, seed-pinned but loose). Pairs marked tentative must be confirmed or corrected to what the build truly renders by the Plan 30-03 live sweep.",
+  "_comment": "FAIL-FIRST ORACLE (Phase 30 LAY-00). Violation count dropping to zero without a game-code change means the harness is the bug — debug the wrapper/driver, never empty this fixture. Counts below are fresh greps on the generating commit (the CONTEXT estimates of 36 fillText / 23 translate were stale: feedback.js was miscounted and modal.js has zero raw fillText). Matchers are {scene, aMatch, bMatch, kind} substring rules; bMatch '' means wildcard (RNG-picked story text, seed-pinned but loose). Pairs marked tentative must be confirmed or corrected to what the build truly renders by the Plan 30-03 live sweep.",
   "allowlistRef": "tools/layout_harness/allowlist.json (starts empty; waivers live there, never here)",
   "counts": {
     "breakdown": {
@@ -29,9 +29,9 @@
       }
     },
     "clip": 6,
-    "fillText": 37,
-    "localScripts": 106,
-    "translate": 27
+    "fillText": 64,
+    "localScripts": 112,
+    "translate": 42
   },
   "expectedViolations": [
     {
@@ -59,7 +59,7 @@
       "aMatch": "Aryavarta Grasslands",
       "bMatch": "Golden plains",
       "kind": "intersect",
-      "note": "CONFIRMED by live sweep 2026-10-09: zone-exploration title block \u2014 log line over zone name over subtitle (areas 9227/3625/4244). Zone name x subtitle is the play-report pair; log-line overlaps also recorded.",
+      "note": "CONFIRMED by live sweep 2026-10-09: zone-exploration title block — log line over zone name over subtitle (areas 9227/3625/4244). Zone name x subtitle is the play-report pair; log-line overlaps also recorded.",
       "scene": "zoneExploration"
     }
   ],
