@@ -209,7 +209,7 @@ const partyScene = Scene.create({
 
     for (const hero of G.state.party) {
       const alive = hero.hp > 0;
-      const btn = UI.Button(14, y, G.W - 28, cardH, '', alive ? R.colors.panel : R.colors.btn);
+      const btn = UI.Button(14, y, G.W - 28, cardH, '', alive ? R.colors.semantic.surfaceElevated : R.colors.semantic.surfaceObsidian);
       btn._hero = hero;
       btn._alive = alive;
 
@@ -230,7 +230,7 @@ const partyScene = Scene.create({
         R.drawHero(ctx, this._hero.id, bx + 30, by + 16, 28);
         const tx = bx + 64;
         const right = bx + bw - 14;
-        const barW = bw - 64 - 14 - 64;
+       const barW = Math.max(0, right - tx - 8);
         ctx.font = R.fonts.md;
         let heroName = this._hero.name;
         while (heroName.length > 1 && ctx.measureText(heroName + '\u2026').width > barW) heroName = heroName.slice(0, -1);
