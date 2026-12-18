@@ -134,7 +134,7 @@ const alchemyScene = Scene.create({
         btn.enabled = canCraft;
         btn.render = function(ctx) {
           const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-          const col = this._canCraft ? R.colors.btnGold : R.colors.surface;
+          const col = this._canCraft ? R.colors.semantic.activity : R.colors.semantic.surfaceElevated;
           R.roundRect(ctx, bx, by, bw, bh, R.radius.m, col);
           ctx.strokeStyle = R.colors.semantic.borderHairline;
           ctx.lineWidth = 1;
@@ -145,7 +145,10 @@ const alchemyScene = Scene.create({
           alchemyScene.renderTierBadge(ctx, bx + bw, by, tier);
           
           R.textCenter(ctx, this._recipe.name, bx + bw / 2, by + 28, this._canCraft ? R.colors.gold : R.colors.textDim, R.fonts.md);
-          R.textCenter(ctx, this._recipe.desc, bx + bw / 2, by + bh - 12, R.colors.textDim, R.fonts.sm);
+          ctx.font = R.fonts.xs;
+          let desc = this._recipe.desc || '';
+          while (desc.length > 1 && ctx.measureText(desc + '\u2026').width > bw - 12) desc = desc.slice(0, -1);
+          R.textCenter(ctx, desc === this._recipe.desc ? desc : desc + '\u2026', bx + bw / 2, by + bh - 12, R.colors.textSecondary, R.fonts.xs);
           // Crafting cost badge
           if (this._canCraft) {
             R.roundRect(ctx, bx + bw - 18, by + 6, 14, 12, 6, R.colors.red);
@@ -166,13 +169,25 @@ const alchemyScene = Scene.create({
         this.data.buttons.push(btn);
         idx++;
       }
-      // Calculate total height for grid
       const rows = Math.ceil(recipes.length / gridCols);
-      y += rows * (ch + gridGap) + 20;
+      const shelfY = y + rows * (ch + gridGap);
+      SD.push({ render: function(ctx) {
+        R.roundRect(ctx, mx, shelfY, G.W - mx * 2, 56, R.radius.m, R.colors.semantic.surfaceElevated);
+        ctx.strokeStyle = R.colors.semantic.borderHairline;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx + 0.5, shelfY + 0.5, G.W - mx - 0.5, 55);
+        R.text(ctx, 'INGREDIENT SHELF', mx + 12, shelfY + 18, R.colors.gold, R.fonts.xs);
+        let shelfX = mx + 12;
+        for (const [hid, herb] of Object.entries(HERB_GROWTH)) {
+          R.text(ctx, herb.name + ' ' + AlchemySystem.getHerbCount(hid), shelfX, shelfY + 40, R.colors.textSecondary, R.fonts.xs);
+          shelfX += 92;
+        }
+      }});
+      y += rows * (ch + gridGap) + 72;
     }
 
     // Craft button - BtnGold 38px+ primary action
-    const craftBtn = UI.Button(14, y, G.W - 28, 38, 'Brew Elixir', R.colors.btnGold);
+    const craftBtn = UI.Button(14, y, G.W - 28, 48, 'Brew Elixir', R.colors.btnGold);
     craftBtn.onClick = function() {
       // Find first craftable recipe and craft it
       const recipes = AlchemySystem.getLearnedRecipes();
@@ -191,7 +206,7 @@ const alchemyScene = Scene.create({
       }
     };
     this.data.buttons.push(craftBtn);
-    y += 44;
+    y += 56;
 
     // Back button
     this.data.buttons.push(Scene.backButton(y + 6));
