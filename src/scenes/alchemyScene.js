@@ -118,7 +118,7 @@ const alchemyScene = Scene.create({
       const gridGap = 8;
       const mx = 14;
       const cw = (G.W - mx * 2 - gridGap * (gridCols - 1)) / gridCols;
-      const ch = 86; // card height per design system
+      const ch = 96; // reserve a calm title/description/badge rhythm
 
       let idx = 0;
       for (const recipe of recipes) {
@@ -144,11 +144,11 @@ const alchemyScene = Scene.create({
           const tier = alchemyScene.getRecipeTier(this._recipe);
           alchemyScene.renderTierBadge(ctx, bx + bw, by, tier);
           
-          R.textCenter(ctx, this._recipe.name, bx + bw / 2, by + 28, this._canCraft ? R.colors.gold : R.colors.textDim, R.fonts.md);
+          R.textCenter(ctx, this._recipe.name, bx + bw / 2, by + 30, this._canCraft ? R.colors.gold : R.colors.textDim, R.fonts.md);
           ctx.font = R.fonts.xs;
           let desc = this._recipe.desc || '';
           while (desc.length > 1 && ctx.measureText(desc + '\u2026').width > bw - 12) desc = desc.slice(0, -1);
-          R.textCenter(ctx, desc === this._recipe.desc ? desc : desc + '\u2026', bx + bw / 2, by + bh - 12, R.colors.textSecondary, R.fonts.xs);
+          R.textCenter(ctx, desc === this._recipe.desc ? desc : desc + '\u2026', bx + bw / 2, by + bh - 16, R.colors.textSecondary, R.fonts.xs);
           // Crafting cost badge
           if (this._canCraft) {
             R.roundRect(ctx, bx + bw - 18, by + 6, 14, 12, 6, R.colors.red);
