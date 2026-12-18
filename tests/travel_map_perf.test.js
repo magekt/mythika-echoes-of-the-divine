@@ -122,7 +122,10 @@ function loadScene(overrides = {}) {
       getStatusColor() { return '#0f0'; },
       getLockReason() { return ''; },
       getNarrativeEchoes() { return []; },
-      getControlState() { return null; }
+      getControlState() { return null; },
+      getWorldEvents() { return []; },
+      getRegion() { return null; },
+      getNarrativeEchoColor() { return null; }
     },
     UI: {
       Modal: { active: false, handleInput() {} },

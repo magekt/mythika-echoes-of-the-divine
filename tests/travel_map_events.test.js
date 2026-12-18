@@ -246,7 +246,12 @@ function makeCtx() {
     measureText(t) { return { width: t.length * 6 }; },
     strokeRect() {},
     fillRect() {},
-    drawImage() {}
+    drawImage() {},
+    translate() {},
+    scale() {},
+    rotate() {},
+    setTransform() {},
+    transform() {}
   };
   return ctx;
 }
