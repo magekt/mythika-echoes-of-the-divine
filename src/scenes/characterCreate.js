@@ -143,7 +143,7 @@ const characterCreateScene = Scene.create({
         this.data._signalPreviewTooltips = [];
       }
       // Update tooltip
-      for (const tt of this.data._signalPreviewTooltips) {
+      for (const tt of (this.data._signalPreviewTooltips || [])) {
         if (tt._updateHook) tt._updateHook(dt, tt);
       }
     }
@@ -209,7 +209,7 @@ const characterCreateScene = Scene.create({
     }
     // Render signal skill preview tooltips (step 1 only)
     if (this.data.step === 1) {
-      for (const tt of this.data._signalPreviewTooltips) {
+      for (const tt of (this.data._signalPreviewTooltips || [])) {
         if (tt._renderHook) tt._renderHook(ctx, tt);
       }
     }
