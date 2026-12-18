@@ -220,7 +220,7 @@ const partyScene = Scene.create({
       btn.render = function(ctx) {
         UI.HeroSurface.renderCompact(ctx, this.x, this.y, this.w, this.h, this._hero);
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
-        R.roundRect(ctx, bx, by, bw, bh, 8, this.color);
+        R.roundRect(ctx, bx, by, bw, bh, 8, this._alive ? R.colors.semantic.surfaceElevated : R.colors.semantic.surfaceObsidian);
         ctx.strokeStyle = R.colors.borderHairline;
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
@@ -231,9 +231,16 @@ const partyScene = Scene.create({
         const tx = bx + 64;
         const right = bx + bw - 14;
         const barW = bw - 64 - 14 - 64;
-        R.text(ctx, this._hero.name, tx, by + 22, this._alive ? R.colors.gold : R.colors.textDim, R.fonts.md);
+        ctx.font = R.fonts.md;
+        let heroName = this._hero.name;
+        while (heroName.length > 1 && ctx.measureText(heroName + '\u2026').width > barW) heroName = heroName.slice(0, -1);
+        R.text(ctx, heroName === this._hero.name ? heroName : heroName + '\u2026', tx, by + 22, this._alive ? R.colors.gold : R.colors.textDim, R.fonts.md);
         const cls = this._hero.role + (this._hero.className ? ' ' + this._hero.className : '');
-        R.text(ctx, 'Lv.' + this._hero.level + ' ' + cls, tx, by + 40, R.colors.text, R.fonts.sm);
+        ctx.font = R.fonts.sm;
+        const fullClassText = 'Lv.' + this._hero.level + ' ' + cls;
+        let classText = fullClassText;
+        while (classText.length > 1 && ctx.measureText(classText + '\u2026').width > barW) classText = classText.slice(0, -1);
+        R.text(ctx, classText === fullClassText ? classText : classText + '\u2026', tx, by + 40, R.colors.text, R.fonts.sm);
         const hpPct = this._hero.hp / Math.max(1, this._hero.maxHp);
         const mpPct = this._hero.mp / Math.max(1, this._hero.maxMp);
         // HP bar with its value reserved in the right gutter (never painted over)
@@ -258,7 +265,7 @@ const partyScene = Scene.create({
       };
       btn.onClick = function() { partyScene.selectHero(this._hero); };
       this.data.buttons.push(btn);
-      y += cardH + 4; // 4px gap between cards instead of 72px
+      y += cardH + 8;
     }
 
     // Recruit Hall: grow the party toward the full pantheon (max 5 heroes).
