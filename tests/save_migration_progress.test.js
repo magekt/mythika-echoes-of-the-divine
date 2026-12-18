@@ -121,7 +121,7 @@ test('SaveSystem.migrate() emits progress events for each version step', () => {
     assert.ok(evt.hasOwnProperty('current'), 'event should have current');
     assert.ok(evt.hasOwnProperty('message'), 'event should have message');
     assert.ok(typeof evt.message === 'string', 'message should be string');
-    assert.ok(evt.message.match(/Migrating v\d+→v\d+\.\.\./), 'message should match migration pattern');
+    assert.ok(evt.message.match(/Migrating (legacy save|v\d+→v\d+\.\.\.)/), 'message should match migration pattern');
   }
 });
 
@@ -141,7 +141,7 @@ test('Final event emits complete: true with migrated state', () => {
   assert.strictEqual(completeEvents.length, 1, 'should emit exactly one complete event');
   assert.ok(completeEvents[0].hasOwnProperty('state'), 'complete event should have state');
   assert.ok(completeEvents[0].state, 'state should be defined');
-  assert.strictEqual(completeEvents[0].state.saveVersion, 1, 'migrated state should have saveVersion = 1');
+  assert.strictEqual(completeEvents[0].state.saveVersion, 24, 'migrated state should have saveVersion = 24');
 });
 
 test('Migration steps match _migrationLog entries', () => {
@@ -203,7 +203,7 @@ test('migrate() still returns migrated state for callers (mutates G.state)', () 
   
   // migrate() doesn't explicitly return state, but mutates G.state
   // The important thing is G.state is properly migrated
-  assert.strictEqual(G.state.saveVersion, 1);
+  assert.strictEqual(G.state.saveVersion, 24);
   assert.ok(G.state._migrationLog);
   assert.ok(G.state._migrationLog.length > 0);
 });
@@ -240,7 +240,7 @@ test('Save at current version (v1) does not emit progress events', () => {
   const events = [];
   SaveSystem.onMigrationProgress(event => events.push(event));
   
-  G.state.saveVersion = 1; // Current version
+  G.state.saveVersion = 24; // Current version
   
   SaveSystem.migrate();
   

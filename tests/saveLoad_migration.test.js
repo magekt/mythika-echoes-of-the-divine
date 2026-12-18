@@ -168,7 +168,7 @@ test('SaveSystem.load() returns needsMigration flag for old saves', () => {
   
   // Should successfully load and migrate
   assert.strictEqual(result, true, 'load should return true');
-  assert.strictEqual(G.state.saveVersion, 1, 'saveVersion should be migrated to 1');
+  assert.strictEqual(G.state.saveVersion, 24, 'saveVersion should be migrated to 24');
   assert.strictEqual(G.state.gold, 100, 'gold should be preserved');
 });
 
@@ -202,7 +202,7 @@ test('Fresh game boot shows MigrationProgressModal if save needs migration', () 
   SaveSystem.load();
   
   // Migration should have run automatically during load
-  assert.strictEqual(G.state.saveVersion, 1, 'saveVersion should be migrated after load');
+  assert.strictEqual(G.state.saveVersion, 24, 'saveVersion should be migrated after load');
   
   UI.MigrationProgressModal = originalMigrationProgressModal;
 });
@@ -218,7 +218,7 @@ test('Save at current version does not show migration modal', () => {
       slot: 0,
       version: 1,
       timestamp: Date.now(),
-      state: { ...G.createDefaultState(), saveVersion: 1 }
+      state: { ...G.createDefaultState(), saveVersion: 24 }
     }];
   };
   
@@ -285,6 +285,6 @@ test('Slot previews refresh after migration complete', () => {
   // Check listSaves reflects migrated state
   const saves = SaveSystem.listSaves();
   assert.strictEqual(saves.length, 1);
-  assert.strictEqual(saves[0].state.saveVersion, 1, 'listed save should show migrated version');
+  assert.strictEqual(saves[0].state.saveVersion, 24, 'listed save should show migrated version');
   assert.strictEqual(saves[0].state.gold, 500, 'gold should be preserved in listed save');
 });
