@@ -103,7 +103,7 @@ const characterCreateScene = Scene.create({
         this.data._skillCardTooltips = [];
       }
       // Update tooltip
-      for (const tt of this.data._skillCardTooltips) {
+      for (const tt of (this.data._skillCardTooltips || [])) {
         if (tt._updateHook) tt._updateHook(dt, tt);
       }
     }
@@ -203,7 +203,7 @@ const characterCreateScene = Scene.create({
 
     // Render skill card tooltips (step 0 only)
     if (this.data.step === 0) {
-      for (const tt of this.data._skillCardTooltips) {
+      for (const tt of (this.data._skillCardTooltips || [])) {
         if (tt._renderHook) tt._renderHook(ctx, tt);
       }
     }
