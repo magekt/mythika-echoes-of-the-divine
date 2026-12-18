@@ -12,7 +12,7 @@
 // extends too many concurrent fetch events and triggers
 // net::ERR_NETWORK_CHANGED in Chrome. All critical assets are precached
 // in install(), so runtime cache writes are non-critical.
-const CACHE = 'mythika-v25';
+const CACHE = 'mythika-v26';
 
 // Lazily opened cache reference to avoid repeated caches.open() calls
 // during parallel asset loads (IndexedDB-backed Cache API chokes on

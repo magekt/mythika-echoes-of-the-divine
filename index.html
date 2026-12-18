@@ -259,8 +259,11 @@
 <script>__mythikaProbeScriptResources();</script>
 <script>
 // Register Service Worker for PWA — v24.0 Platform & Deployment
+// Subpath-safe: no explicit scope → defaults to sw.js's own directory, so it
+// works at origin root (localhost) AND GitHub Pages project subpath
+// (/mythika-echoes-of-the-divine/). Hardcoded scope:'/' fails on subpath hosting.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', { scope: '/' }).then(function(reg) {
+  navigator.serviceWorker.register('sw.js').then(function(reg) {
     console.log('[Mythika] SW registered:', reg.scope);
   }).catch(function(err) {
     console.warn('[Mythika] SW registration failed:', err);
