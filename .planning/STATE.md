@@ -30,7 +30,7 @@ progress:
 Phase: 193 (complete) — v26.0 PAUSED for test hardening
 Plan: 193-01 complete (VERIFICATION.md regenerated for 184–189)
 Status: Completion HALTED — execute test hardening (TH-1..TH-4, see .planning/TEST-HARDENING-PLAN.md) to clear VERIFY-01's 38 pre-existing failures, then re-audit + complete-milestone. Do NOT archive/tag until the suite is green.
-Last activity: 2026-12-17 — Phases 190–193 closed all substantive gaps (lazy-scene BLOCKER, orphans, inventory); 189 human_needed (VERIFY-01)
+Last activity: 2026-12-18 — Completed quick task 261218-v8w: Second UI layout & consistency pass (Ashram/Region Map/Party/Cultivation/Alchemy/Forge/Beasts); 1171/1176 tests pass, 4 deferred failures untouched
 
 ## Performance Metrics
 
@@ -73,6 +73,7 @@ Last activity: 2026-12-17 — Phases 190–193 closed all substantive gaps (lazy
 | 261217-update-master-github | Push local master to origin/master (GitHub) | 2026-12-17 | 85f330b | [261217-update-master-github](./quick/20261217-update-master-github/) |
 | 261217-verify-dev-server | Start python3 http.server on port 3000 for user to verify bug fixes | 2026-12-17 | a59da2c | [261217-verify-dev-server](./quick/20261217-verify-dev-server/) |
 | 20261218-loader-dismiss-party-crash | Loader dismiss retry + party-scene global crash + tooltip guards | 2026-12-18 | eac26ee | [20261218-loader-dismiss-party-crash](./quick/20261218-loader-dismiss-party-crash/) |
+| 261218-v8w | Second UI layout & consistency pass — Ashram/Region Map/Party/Cultivation/Alchemy/Forge/Beasts | 2026-12-18 | e3954fc | [261218-v8w-second-ui-layout-consistency-pass-on-mas](./quick/261218-v8w-second-ui-layout-consistency-pass-on-mas/) |
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on 2026-12-02:
