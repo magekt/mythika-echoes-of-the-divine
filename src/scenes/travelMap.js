@@ -53,7 +53,7 @@ const travelMapScene = Scene.create({
     } : { landmark: { value: 1, velocity: 0 }, event: { value: 1, velocity: 0 } };
     // Minimap configuration (Task 2)
     this.data.minimap = {
-      x: 260, y: 20, w: 120, h: 80, zoneSize: 3,
+      x: G.W - 136, y: 8, w: 120, h: 80, zoneSize: 3,
       realmBounds: {}
     };
     // Calculate realm bounds from zone positions for minimap scaling
@@ -758,6 +758,12 @@ const travelMapScene = Scene.create({
   },
 
   renderHeader: function(ctx) {
+    const headerSurface = R.colors.semantic && R.colors.semantic.surfaceElevated || R.colors.surface;
+    ctx.fillStyle = headerSurface;
+    ctx.fillRect(112, G.CONTENT_TOP + 8, G.W - 128, 48);
+    ctx.strokeStyle = R.colors.semantic && R.colors.semantic.borderHairline || R.colors.borderHairline;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(112.5, G.CONTENT_TOP + 8.5, G.W - 129, 47);
     R.textCenter(ctx, 'REGION MAP', G.W / 2, G.CONTENT_TOP + 24, R.colors.textPrimary, R.fonts.lg);
     R.textCenter(ctx, 'Tap to inspect  \u2022  Drag to pan', G.W / 2, G.CONTENT_TOP + 44, R.colors.textSecondary, R.fonts.xs);
   },
@@ -829,9 +835,29 @@ const travelMapScene = Scene.create({
         if (!target) continue;
         const to = this.getRegionRect(target);
         if (!this._intersectsViewport(to, viewport)) continue;
+        const x1 = from.x + from.w / 2;
+        const y1 = from.y + from.h + 2;
+        const x2 = to.x + to.w / 2;
+        const y2 = to.y - 2;
+        let blocked = false;
+        for (const middle of MapLayout.ENTRIES) {
+          if (middle.zoneId === entry.zoneId || middle.zoneId === targetId) continue;
+          const rect = this.getRegionRect(middle);
+          for (let step = 1; step < 12; step++) {
+            const t = step / 12;
+            const px = x1 + (x2 - x1) * t;
+            const py = y1 + (y2 - y1) * t;
+            if (px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h) {
+              blocked = true;
+              break;
+            }
+          }
+          if (blocked) break;
+        }
+        if (blocked) continue;
         ctx.beginPath();
-        ctx.moveTo(from.x + from.w / 2, from.y + from.h);
-        ctx.lineTo(to.x + to.w / 2, to.y);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
       }
     }
@@ -987,7 +1013,7 @@ const travelMapScene = Scene.create({
          ctx.fillText('\uD83D\uD38E', 0, 0); // 🔶 (large orange diamond)
          ctx.restore();
          indicatorX += 18 * (this.data.pulseSprings ? this.data.pulseSprings.landmark.value : 1);
-       }
+      }
        
        if (hasActiveEvents) {
          // Pulsing scroll icon (📜)
@@ -1010,7 +1036,12 @@ const travelMapScene = Scene.create({
       ctx.fillStyle = R.colors.gold;
       ctx.fillText('\uD83D\uDD12', rect.x + 10, textY); // Lock icon 🔒
       ctx.fillStyle = R.colors.textMuted;
-      ctx.fillText(requirementText, rect.x + 26, textY);
+      const maxRequirementWidth = rect.w - 38;
+      let requirementDraw = requirementText;
+      while (requirementDraw.length > 1 && ctx.measureText(requirementDraw + '\u2026').width > maxRequirementWidth) {
+        requirementDraw = requirementDraw.slice(0, -1);
+       }
+      ctx.fillText(requirementDraw === requirementText ? requirementDraw : requirementDraw + '\u2026', rect.x + 26, textY);
       textY += 16;
     }
     
