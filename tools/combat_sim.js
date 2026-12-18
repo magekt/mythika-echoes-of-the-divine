@@ -148,7 +148,17 @@ function buildContext(seed) {
     parts.push(fs.readFileSync(full, 'utf8') + '\n');
     loaded.push(rel);
   }
-  const combined = parts.join('\n');
+  // The game loads ~94 separate <script> tags, so a top-level const/let in a later
+  // file is neither visible nor TDZ-bound to earlier files (they resolve via globalThis.*
+  // namespaces). Concatenating into ONE script hoists every top-level const/let into a
+  // script-wide TDZ, which both shadows globalThis.* and throws on early access
+  // (renderer.js `typeof SaveSystem`; button.js `UI.updateButtons` before hud.js `const UI`).
+  // Demote column-0 const/let to var so they behave like hoisted globals (no TDZ),
+  // matching the separate-script semantics. Nested/indented decls and `for (const …)`
+  // headers are not at column 0 and are left untouched.
+  const combined = parts.join('\n')
+    .replace(/^const /gm, 'var ')
+    .replace(/^let /gm, 'var ');
   try {
     vm.runInContext(combined, context, { filename: 'combat_sim_combined.js' });
   } catch (e) {
@@ -163,7 +173,7 @@ function buildContext(seed) {
     '    try { Audio[k] = function(){}; } catch (e) {}',
     '  });',
     '}',
-    'if (typeof R !== "undefined" && R) { try { R.triggerComboFlash = function(){}; } catch (e) {} }',
+    'if (typeof R !== "undefined" && R) { try { R.triggerComboFlash = function(){}; R.elementBurst = function(){}; } catch (e) {} }',
     'if (typeof Progression !== "undefined" && Progression) { try { Progression.perkValue = function(){ return 0; }; } catch (e) {} }',
     'if (typeof AURAS !== "undefined" && AURAS) { try { AURAS.getTotal = function(){ return 0; }; } catch (e) {} }'
   ].join('\n'), context);

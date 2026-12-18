@@ -1297,10 +1297,17 @@ R._handleAutoSaveEvent = function(event) {
   }
 };
 
-// Subscribe to SaveSystem auto-save events
-if (typeof SaveSystem !== 'undefined' && SaveSystem.onAutoSave) {
-  SaveSystem.onAutoSave(R._handleAutoSaveEvent);
-}
+// Subscribe to SaveSystem auto-save events.
+// KNOWN ISSUE: renderer.js loads before save.js (index.html:147 vs :186), so SaveSystem
+// is undefined here in the browser and this is the only onAutoSave subscriber — it never
+// fires, leaving the auto-save indicator stale. The try/catch also prevents a TDZ
+// ReferenceError when combat_sim.js concatenates all sources into one script. Fix: move
+// this subscription to after save.js loads.
+try {
+  if (typeof SaveSystem !== 'undefined' && SaveSystem.onAutoSave) {
+    SaveSystem.onAutoSave(R._handleAutoSaveEvent);
+  }
+} catch (e) {}
 
 // Render auto-save indicator at top-center
 R.renderAutoSaveIndicator = function(ctx) {
