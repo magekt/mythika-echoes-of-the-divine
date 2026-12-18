@@ -70,7 +70,7 @@ const cultivationScene = Scene.create({
 
   // Info panel height (must match renderInfoPanel below). Keep the complete
   // information stack comfortably inside the shell and above the action band.
-  infoPanelH: 216,
+  infoPanelH: 248,
 
   buildButtons: function() {
     this.data.buttons = [];
@@ -112,14 +112,14 @@ const cultivationScene = Scene.create({
       
       if (this.enabled) {
         // Secondary variant: surface background, gold border
-        R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
+        R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.semantic.surfaceElevated);
         ctx.strokeStyle = R.colors.accent;
         ctx.lineWidth = 2;
         ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
         R.textCenter(ctx, 'Attempt Breakthrough', bx + bw / 2, by + 28, R.colors.textPrimary, R.fonts.md);
       } else {
         // Disabled state
-        R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.surface);
+        R.roundRect(ctx, bx, by, bw, bh, 8, R.colors.semantic.surfaceElevated);
         ctx.strokeStyle = R.colors.borderHairline;
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
@@ -185,7 +185,7 @@ const cultivationScene = Scene.create({
     const shell = UI.PremiumShell(10, py, G.W - 20, this.infoPanelH, { outerR: 12 });
     shell.render(ctx);
     const content = shell.contentRect();
-    UI.HeroSurface.renderDetail(ctx, content.x, content.y, content.w, 68, G.state.player, 'cultivation');
+    UI.HeroSurface.renderDetail(ctx, content.x, content.y, content.w, 88, G.state.player, 'cultivation');
 
     const realm = CultivationSystem.getRealmData();
     const progress = CultivationSystem.getRealmProgress();
@@ -193,7 +193,7 @@ const cultivationScene = Scene.create({
     const canBreak = status.canBreakthrough;
     const stats = CultivationSystem.getBreakthroughStats(getRealmIndex(G.state.realm));
 
-    let iy = content.y + 76;
+    let iy = content.y + 104;
     R.textCenter(ctx, 'Cultivation Realm', content.x + content.w / 2, iy, R.colors.accent, R.fonts.md);
     iy += 20;
     R.textCenter(ctx, 'Realm: ' + realm.name, content.x + content.w / 2, iy, R.colors.textPrimary, R.fonts.md);

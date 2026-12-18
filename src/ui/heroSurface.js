@@ -285,10 +285,18 @@ globalThis.UI.HeroSurface = function(x, y, w, h, opts) {
       R.roundRect(ctx, x, y, w, h, radius, flatSurface);
     }
 
-    R.text(ctx, model.name, x + spacingVal, y + spacingVal, flatGold, fonts.displaySm);
-    R.text(ctx, model.role + ' · Lv.' + model.level, x + spacingVal, y + spacingVal * 2, flatTextPrimary, fonts.sm);
-    R.text(ctx, 'HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), x + spacingVal, y + spacingVal * 3.5, flatTextPrimary, fonts.sm);
-    if (hs.context !== 'compact') R.text(ctx, 'XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, x + spacingVal, y + spacingVal * 5, flatTextMuted, fonts.sm);
+    const textMaxWidth = Math.max(0, w - spacingVal * 2);
+    const fit = function(value, font) {
+      if (!ctx || typeof ctx.measureText !== 'function') return String(value || '');
+      ctx.font = font;
+      let output = String(value || '');
+      while (output.length > 1 && ctx.measureText(output + '\u2026').width > textMaxWidth) output = output.slice(0, -1);
+      return output === String(value || '') ? output : output + '\u2026';
+    };
+    R.text(ctx, fit(model.name, fonts.displaySm), x + spacingVal, y + spacingVal, flatGold, fonts.displaySm);
+    R.text(ctx, fit(model.role + ' · Lv.' + model.level, fonts.sm), x + spacingVal, y + spacingVal * 2, flatTextPrimary, fonts.sm);
+    R.text(ctx, fit('HP ' + Math.floor(model.hp.current) + '/' + Math.floor(model.hp.max) + '  MP ' + Math.floor(model.mp.current) + '/' + Math.floor(model.mp.max), fonts.sm), x + spacingVal, y + spacingVal * 3.5, flatTextPrimary, fonts.sm);
+    if (hs.context !== 'compact') R.text(ctx, fit('XP ' + Math.floor(model.xp.current) + '/' + model.xp.needed + ' · ' + model.status, fonts.sm), x + spacingVal, y + spacingVal * 5, flatTextMuted, fonts.sm);
     
     if (model.affinity && model.affinity.visible === true) {
        const tierFills = { Wary: flatTextMuted, Trusted: R.colors.info || colors.info, Sworn: R.colors.success || colors.success, Legend: flatGold };
