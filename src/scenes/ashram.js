@@ -594,7 +594,7 @@ const ashramScene = Scene.create({
       const nextGold = Math.floor(1000 * Math.pow(lv, 1.5));
       const nextDF = 5 * lv;
       const canUpgrade = (G.state.gold || 0) >= nextGold && (G.state.divineFragments || 0) >= nextDF;
-      const btn = UI.Button(14, y, G.W - 28, 36, '', canUpgrade ? R.colors.btnGold : R.colors.btn);
+      const btn = UI.Button(14, y, G.W - 28, 44, '', canUpgrade ? R.colors.btnGold : R.colors.btn);
       btn._lv = lv;
       btn._nextGold = nextGold;
       btn._nextDF = nextDF;
@@ -615,8 +615,8 @@ const ashramScene = Scene.create({
             labelDraw = 'Upgrade Ashram Lv.' + this._lv;
           }
         }
-        R.textCenter(ctx, labelDraw, bx + bw / 2, by + 13, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, labelFont);
-        R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 27, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
+        R.textCenter(ctx, labelDraw, bx + bw / 2, by + 17, this._canUpgrade ? R.colors.textPrimary : R.colors.textDim, labelFont);
+        R.textCenter(ctx, '+0.05 cultivation/s, +0.5 prana/s & unlocks recipes', bx + bw / 2, by + 34, this._canUpgrade ? R.colors.goldLight : R.colors.textDark, R.fonts.xs);
       };
       btn.onClick = function() {
         const lv2 = G.state.ashramLevel || 1;
@@ -634,7 +634,7 @@ const ashramScene = Scene.create({
         ashramScene.buildMenu();
       };
       this.data.buttons.push(btn);
-      y += 42;
+      y += 50;
     }
 
     // 3-column section grid — uses the sections[] array defined above
