@@ -53,12 +53,14 @@ function rectsOverlap(rect1, rect2) {
            r1Right <= rect2.x || r2Right <= rect1.x);
 }
 
-test('toast lane does not overlap with action buttons (dynamic sizing)', (t) => {
+test('toast lane does not overlap with action buttons (dynamic sizing)', async (t) => {
   const buttonCounts = [2, 4, 6, 8];
   const toastLane = Scene.toastLane();
   
-  buttonCounts.forEach(count => {
-    t.test(`no overlap with ${count} action buttons`, () => {
+  // Await every subtest: un-awaited t.test() calls are cancelled by the
+  // parent on Node 20 (CI) when the parent returns (cancelledByParent).
+  await Promise.all(buttonCounts.map(count => {
+    return t.test(`no overlap with ${count} action buttons`, () => {
       const buttons = getActionButtonRects(count);
       buttons.forEach((btn, idx) => {
         const overlap = rectsOverlap(btn, toastLane);
@@ -69,18 +71,19 @@ test('toast lane does not overlap with action buttons (dynamic sizing)', (t) => 
         );
       });
     });
-  });
+  }));
 });
 
-test('toast lane geometry is valid', (t) => {
+test('toast lane geometry is valid', async (t) => {
   const toastLane = Scene.toastLane();
   
-  t.test('lane height accommodates stacked guidance', () => {
+  // Await both subtests (same latent cancellation bug as above).
+  await t.test('lane height accommodates stacked guidance', () => {
     const requiredHeight = 40 * 2 + 8;
     assert.ok(toastLane.h >= requiredHeight);
   });
   
-  t.test('lane bottom within viewport', () => {
+  await t.test('lane bottom within viewport', () => {
     const laneBottom = toastLane.y + toastLane.h;
     assert.ok(laneBottom <= 720);
   });

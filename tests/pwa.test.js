@@ -5,8 +5,10 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const PROJECT_ROOT = '/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima';
+// Repo-relative root (import.meta.dirname is not safe on CI's Node 20).
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('PWA Manifest Compliance', () => {
   let manifest;

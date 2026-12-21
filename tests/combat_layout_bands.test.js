@@ -81,14 +81,16 @@ function getTargetButtonRects(heroCount) {
   return buttons;
 }
 
-test('combat layout bands do not overlap at 1, 3, 5 heroes', (t) => {
+test('combat layout bands do not overlap at 1, 3, 5 heroes', async (t) => {
   const heroTests = [1, 3, 5];
   const layout = mockCombatScene.getCombatLayout();
   // Exclude action/result pair — they are state-exclusive (intentional co-location)
   const bands = ['header', 'roster', 'intent', 'log', 'actions'];
   
-  heroTests.forEach(heroCount => {
-    t.test(`band non-overlap at ${heroCount} heroes`, () => {
+  // Await every subtest: un-awaited t.test() calls are cancelled by the
+  // parent on Node 20 (CI) when the parent returns (cancelledByParent).
+  await Promise.all(heroTests.map(heroCount => {
+    return t.test(`band non-overlap at ${heroCount} heroes`, () => {
       // Check that the primary bands do not overlap
       for (let i = 0; i < bands.length; i++) {
         for (let j = i + 1; j < bands.length; j++) {
@@ -103,15 +105,16 @@ test('combat layout bands do not overlap at 1, 3, 5 heroes', (t) => {
         }
       }
     });
-  });
+  }));
 });
 
-test('target buttons sit inside enemy panel, not in header band', (t) => {
+test('target buttons sit inside enemy panel, not in header band', async (t) => {
   const heroTests = [1, 3, 5];
   const layout = mockCombatScene.getCombatLayout();
   
-  heroTests.forEach(heroCount => {
-    t.test(`target buttons inside panel at ${heroCount} heroes`, () => {
+  // Await every subtest (see note in the first test above).
+  await Promise.all(heroTests.map(heroCount => {
+    return t.test(`target buttons inside panel at ${heroCount} heroes`, () => {
       const enemyPanel = getEnemyPanelRect(heroCount);
       const targetButtons = getTargetButtonRects(heroCount);
       const headerBand = layout.header;
@@ -134,16 +137,17 @@ test('target buttons sit inside enemy panel, not in header band', (t) => {
         );
       });
     });
-  });
+  }));
 });
 
-test('result screen band does not overlap with live combat bands', (t) => {
+test('result screen band does not overlap with live combat bands', async (t) => {
   const layout = mockCombatScene.getCombatLayout();
   const resultBand = layout.result;
   // Exclude actions — result and actions are state-exclusive (intentional co-location)
   const combatBands = ['header', 'roster', 'intent', 'log'];
   
-  t.test('result band isolation', () => {
+  // Await the subtest (same latent cancellation bug as the forEach tests).
+  await t.test('result band isolation', () => {
     combatBands.forEach(bandName => {
       const overlap = rectsOverlap(resultBand, layout[bandName]);
       assert.strictEqual(

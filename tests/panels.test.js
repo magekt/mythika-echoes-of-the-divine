@@ -101,9 +101,9 @@ function loadUI() {
   };
   global.UI.handleButtons = function () { return false; };
 
-  require('/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima/src/ui/component.js');
-  require('/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima/src/ui/panel.js');
-  require('/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima/src/ui/modal.js');
+  require('../src/ui/component.js');
+  require('../src/ui/panel.js');
+  require('../src/ui/modal.js');
 }
 
 test.before(() => loadUI());

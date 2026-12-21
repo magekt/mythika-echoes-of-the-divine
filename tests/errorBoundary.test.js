@@ -25,6 +25,13 @@ global.Input = {
 global.Audio = { click: () => {}, modalOpen: () => {} };
 global.UI = {};
 
+// Node 20 (CI) has no Web Storage globals; Node 26 defines them natively.
+// errorBoundary.js reads sessionStorage in componentDidCatch/RecoveryDialog.
+// Guard the assignment: on Node 26 the native property must not be redefined.
+if (typeof globalThis.sessionStorage === 'undefined') {
+  globalThis.sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+}
+
 // Load the component factory first
 require('../src/ui/component.js');
 require('../src/ui/button.js');
