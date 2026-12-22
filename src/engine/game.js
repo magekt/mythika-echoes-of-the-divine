@@ -269,6 +269,12 @@ function createDefaultGameState() {
 // Gameplay scenes where QuickSaveFAB should be visible
 const GAMEPLAY_SCENES = ['zoneExploration', 'combatScene', 'ashram', 'travelMap'];
 
+// Pre-game/intro scenes render no top HUD (gold/prana/level/cultivation strip):
+// per title.js the HUD belongs to in-game scenes only. Hiding it across the
+// whole fresh-start journey (title -> characterCreate -> welcome) avoids a
+// stale HUD flickering over the intro; gameplay and mid-game scenes keep it.
+const PRE_GAME_SCENES = ['title', 'welcome', 'characterCreate'];
+
 const G = {
   W: 400, H: 720,
   SCROLL_SPEED: 0.5,
@@ -703,7 +709,7 @@ function gLoopFrame(time) {
   }
   // HUD rendered last so it stays on top of all FX, fade, notifications and toasts,
   // and is never displaced by screen shake (shake transform was popped before this point).
-  if (typeof UI !== 'undefined' && UI.HUD) UI.HUD().render(G.ctx);
+  if (typeof UI !== 'undefined' && UI.HUD && !PRE_GAME_SCENES.includes(G.state.scene)) UI.HUD().render(G.ctx);
   // Auto-save indicator at top-center during gameplay scenes only
   if (GAMEPLAY_SCENES.includes(G.state.scene) && typeof R !== 'undefined' && R.renderAutoSaveIndicator) {
     R.renderAutoSaveIndicator(G.ctx);
