@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
-status: in-progress
-last_updated: "2026-12-17T17:55:00.000Z"
-last_activity: 2026-12-21 — Completed quick task 261221-psn: Fix & verify fresh new-character startup — hide pre-game HUD, tighten intro spacing, route post-intro continue to gameplay; smoke grader model default + transient 503 skip; push + CI verify (v26.0 remains locked/halted)
+status: planning
+last_updated: "2026-12-22T08:39:05.012Z"
+last_activity: "2026-12-18 — Completed quick task 261218-wom: Final polish & GitHub Pages readiness pass (token/surface unification, Ashram/Region Map/Party/Alchemy polish, cache mythika-v27); 1172/1176 tests pass, 3 deferred failures"
 progress:
-  total_phases: 10
+  total_phases: 14
   completed_phases: 9
   total_plans: 9
-  completed_plans: 9
-  percent: 90
+  completed_plans: 10
+  percent: 64
 ---
 
 # State: Mythika v26.0
@@ -52,6 +52,9 @@ Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & Gi
 - [Phase 141]: HeroSurface variant property drives visual background rendering; context property drives layout — orthogonal concerns — Separates visual variant rendering from context-based layout logic
 - [Phase 141]: Fallback logic validates object structure (typeof === 'object' && requiredProperty) to handle test mocks with primitive values — Test mocks provide primitive strings (e.g., R.colors.text = 'text') which pass truthy checks but lack required properties
 - [Phase 141]: UI-01 and UI-05 are scene-specific (game.js, title scene) — excluded from design token phase scope — These requirements require changes to src/engine/game.js and title scene, not design tokens
+- [Phase ?]: HUD data sync done in hud.js (reads G.state when data undefined) rather than changing game.js, keeping the UI.HUD().render(G.ctx) literal substring intact for the HUD-07 test guard
+- [Phase ?]: Toast Y offset only on gameplay scenes (HUD visible); pre-game scenes unchanged so toasts keep their normal position
+- [Phase ?]: Stat string truncation cascades: full → drop DEF → drop MAG → drop AGI, each with ellipsis, checked against card width minus padding
 
 ### Todos
 
@@ -77,6 +80,8 @@ Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & Gi
 | 261218-wom | Final polish & GitHub Pages readiness pass — token/surface unification, Ashram/Region Map/Party/Alchemy polish, cache mythika-v27, Pages push | 2026-12-18 | 5df2fc9 | [261218-wom-final-polish-github-pages-readiness-pass](./quick/261218-wom-final-polish-github-pages-readiness-pass/) |
 | 261221-k5p | Playwright multi-DPR visual smoke runner (tools/smoke_visual_matrix.mjs, --grade Nemotron VL via NVIDIA_API_KEY/NIM_BASE_URL/NIM_VISION_MODEL) + tools/run_smoke.sh wrapper + fix crashing .github/workflows/ci.yml on master (pages.yml verified green, untouched); beast_hearts/travel_map_perf/welcome_transition tests untouched; v26.0 kept locked | 2026-12-21 | 4515da4 | [261221-k5p-add-playwright-multi-dpr-visual-smoke-ru](./quick/261221-k5p-add-playwright-multi-dpr-visual-smoke-ru/) |
 | 261221-psn | Fresh new-character startup: hide pre-game HUD, tighten "Tap to continue" spacing (~56px below last line), route post-intro continue to gameplay (ashram when character exists; characterCreate fallback preserved); smoke grader default NIM_VISION_MODEL nvidia/nemotron-3.5-super-vl-120b-a12b + transient HTTP-503 skipped/retryable grade; full verification gate green; all unpushed master commits pushed + CI verified | 2026-12-21 | 1a6726e | [261221-psn-fix-and-verify-fresh-new-character-start](./quick/261221-psn-fix-and-verify-fresh-new-character-start/) |
+| Phase quick P01 | 45 min | 3 tasks | 7 files |
+
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on 2026-12-02:
