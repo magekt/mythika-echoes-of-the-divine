@@ -331,8 +331,8 @@ const ashramScene = Scene.create({
     });
     lines.push({ fromNodeId: 'meditation1', toNodeId: 'meditation2' });
 
-    // Clamp lowest tier above bottom dock: node.y + radius + labelHeight <= G.H - navBarHeight - 12
-    const dockClear = G.H - this.navBarHeight - 12;
+    // Clamp lowest tier above bottom dock: node.y + radius + labelHeight <= G.H - navBarHeight - 24
+    const dockClear = G.H - this.navBarHeight - 24;
     const labelHeight = 10;
     for (const node of nodes) {
       if (node.y + node.radius + labelHeight > dockClear) {
@@ -368,7 +368,7 @@ const ashramScene = Scene.create({
       if (from && to) {
         ctx.beginPath();
         ctx.moveTo(from.x, from.y + from.radius);
-        ctx.lineTo(to.x, to.y - to.radius);
+        ctx.lineTo(to.x, to.y - to.radius - 4);
         ctx.stroke();
       }
     }
@@ -981,7 +981,7 @@ const ashramScene = Scene.create({
       const resources = [
         { icon: '\u26A1', label: Math.floor(G.state.gold || 0) + 'g', color: R.colors.gold, x: startX },
         { icon: '\u2727', label: Math.floor(G.state.karma || 0), color: R.colors.blueLight, x: startX + resW + resGap },
-        { icon: '\u2606', label: (G.state.divineFragments || 0) + ' DF', color: R.colors.orange, x: startX + (resW + resGap) * 2 }
+        { icon: '\u2606', label: Math.floor(G.state.divineFragments || 0) + ' DF', color: R.colors.orange, x: startX + (resW + resGap) * 2 }
       ];
 
       for (const r of resources) {
@@ -998,7 +998,7 @@ const ashramScene = Scene.create({
         ctx.font = R.fonts.sm;
         ctx.fontVariantNumeric = 'tabular-nums';
         ctx.textAlign = 'right';
-        ctx.fillStyle = r.color;
+        ctx.fillStyle = R.colors.textPrimary;
         ctx.fillText(r.label, r.x + resW - 10, resY + resH / 2 + 2);
         ctx.restore();
         ctx.globalAlpha = 1;
