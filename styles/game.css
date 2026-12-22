@@ -18,8 +18,8 @@ body {
 }
 #game-container {
   position: relative;
-  width: 400px;
-  height: 720px;
+  width: min(100vw, calc(100vh * (400 / 800)));
+  aspect-ratio: 400 / 800;
   background: #15152a;
   border: 3px solid #e8a030;
   border-radius: 8px;
@@ -27,8 +27,6 @@ body {
   overflow: hidden;
   box-sizing: border-box;
   flex-shrink: 0;
-  max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
-  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 #game-canvas {
   width: 100%;
