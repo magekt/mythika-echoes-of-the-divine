@@ -112,7 +112,9 @@ const titleScene = Scene.create({
     }
     if (this.data.titleSprite) {
       ctx.shadowBlur = glowBlur;
-      ctx.drawImage(this.data.titleSprite, G.W / 2 - 104, ty - 18, 208, 72);
+      const spriteX = Math.max(12, G.W / 2 - 104);
+      const spriteW = Math.min(208, G.W - 24);
+      ctx.drawImage(this.data.titleSprite, 0, 0, spriteW, 72, spriteX, ty - 18, spriteW, 72);
       ctx.shadowBlur = 0;
     } else {
       ctx.shadowColor = R.colors.orange;
@@ -123,7 +125,7 @@ const titleScene = Scene.create({
 
     R.textCenter(ctx, 'Echoes of the Divine', G.W / 2, ty + 50, R.colors.textDim, R.fonts.md);
     R.drawEnemy(ctx, 'dragon', G.W / 2, ty + 100, 40, false);
-    R.textCenter(ctx, 'Mount Meru', G.W / 2, ty + 155, R.colors.textDim, R.fonts.sm);
+    R.textCenter(ctx, 'Mount Meru', G.W / 2, ty + 140, R.colors.textDim, R.fonts.sm);
 
     for (const b of this.data.buttons) b.render(ctx);
     // Title is pre-game — HUD (gold/level) belongs to in-game scenes only

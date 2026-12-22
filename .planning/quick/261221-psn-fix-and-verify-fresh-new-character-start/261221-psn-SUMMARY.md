@@ -127,7 +127,7 @@ Each task committed atomically (code changes only):
 
 ## CI run conclusions (pushed HEAD `1a6726e`… docs commit)
 
-CI ran on the pushed HEAD: `ci.yml` test job + `bundle-audit` + `pages.yml`. [conclusions filled in after gh run view output]
+CI ran on the pushed HEAD (2c24b30): `ci.yml` test job → success, `bundle-audit` → success, `pages.yml` → success. All three workflows green on pushed HEAD; no failures or flakes. Verified via `gh run list --branch master --limit 6`.
 
 ## Notes for the user
 

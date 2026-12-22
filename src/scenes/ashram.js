@@ -176,7 +176,7 @@ const ashramScene = Scene.create({
     const lines = [];
     const radius = 20;
     const centerX = G.W / 2;
-    const tierY = [340, 460, 580, 700];
+    const tierY = [316, 436, 556, 676];
     const tierSpacing = 112;
 
     // Tier 0: Ashram Level 1 (base) — always completed
@@ -330,6 +330,15 @@ const ashramScene = Scene.create({
       buildingType: 'meditation'
     });
     lines.push({ fromNodeId: 'meditation1', toNodeId: 'meditation2' });
+
+    // Clamp lowest tier above bottom dock: node.y + radius + labelHeight <= G.H - navBarHeight - 12
+    const dockClear = G.H - this.navBarHeight - 12;
+    const labelHeight = 10;
+    for (const node of nodes) {
+      if (node.y + node.radius + labelHeight > dockClear) {
+        node.y = Math.min(node.y, dockClear - node.radius - labelHeight);
+      }
+    }
 
     this.data.progressionNodes = nodes;
     this.data.progressionLines = lines;
@@ -927,13 +936,35 @@ const ashramScene = Scene.create({
       R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, R.colors.semantic.hpBarBackground);
       ctx.fillStyle = p.hp > 0 ? R.colors.hp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 44, Math.max(0, (content.w - 24) * hpPct / 100), 8, 4, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.hp) + '/' + p.maxHp, content.x + content.w/2, content.y + 58, R.colors.textPrimary, R.fonts.sm);
+      const hpLabel = Math.floor(p.hp) + '/' + p.maxHp;
+      const hpLabelW = ctx.measureText(hpLabel).width;
+      const hpMaxW = content.w - 24;
+      let hpDraw = hpLabel;
+      if (hpLabelW > hpMaxW) {
+        const curStr = Math.floor(p.hp).toString();
+        const maxStr = p.maxHp.toString();
+        if (ctx.measureText(curStr + '/…').width <= hpMaxW) hpDraw = curStr + '/…';
+        else if (ctx.measureText('…/' + maxStr).width <= hpMaxW) hpDraw = '…/' + maxStr;
+        else hpDraw = '…/…';
+      }
+      R.textCenter(ctx, hpDraw, content.x + content.w/2, content.y + 58, R.colors.textPrimary, R.fonts.sm);
 
       // MP bar
       R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, R.colors.semantic.damageBarBackground);
       ctx.fillStyle = mpPct > 0 ? R.colors.mp : R.colors.textDark;
       R.roundRect(ctx, content.x + 12, content.y + 64, Math.max(0, (content.w - 24) * mpPct / 100), 6, 3, ctx.fillStyle);
-      R.textCenter(ctx, Math.floor(p.mp) + '/' + p.maxMp, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
+      const mpLabel = Math.floor(p.mp) + '/' + p.maxMp;
+      const mpLabelW = ctx.measureText(mpLabel).width;
+      const mpMaxW = content.w - 24;
+      let mpDraw = mpLabel;
+      if (mpLabelW > mpMaxW) {
+        const curStr = Math.floor(p.mp).toString();
+        const maxStr = p.maxMp.toString();
+        if (ctx.measureText(curStr + '/…').width <= mpMaxW) mpDraw = curStr + '/…';
+        else if (ctx.measureText('…/' + maxStr).width <= mpMaxW) mpDraw = '…/' + maxStr;
+        else mpDraw = '…/…';
+      }
+      R.textCenter(ctx, mpDraw, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
     }
 
     // Single-line resources row — pill badges with subtle pulse on change
@@ -1025,7 +1056,8 @@ const ashramScene = Scene.create({
       // Right: Prana rate (blue)
       const pranaText = 'Prana: +' + pranaRate.toFixed(1) + '/hr';
       const pranaTextWidth = ctx.measureText(pranaText).width;
-       R.text(ctx, pranaText, panelX + panelW - pranaTextWidth - 16, panelY + panelH / 2 + 4, R.colors.semantic.activityMuted, R.fonts.sm);
+      const pranaX = (pranaTextWidth + 32 <= panelW) ? (panelX + panelW - pranaTextWidth - 16) : (panelX + 16);
+      R.text(ctx, pranaText, pranaX, panelY + panelH / 2 + 4, R.colors.semantic.activityMuted, R.fonts.sm);
       
       // Store panel bounds for tap detection
       this.data.ratePanelBounds = { x: panelX, y: panelY, w: panelW, h: panelH };

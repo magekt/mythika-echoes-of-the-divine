@@ -29,6 +29,16 @@ UI.HUD = function() {
   function render(ctx, data) {
     if (!ctx) return;
 
+    // Read live G.state when no data passed (keeps game.js call site byte-identical)
+    if (!data && typeof G !== 'undefined' && G.state) {
+      data = {
+        gold: G.state.gold || 0,
+        prana: G.state.prana || 0,
+        party: G.state.party || [],
+        cultivationProgress: { current: G.state.cultivationCurrent || 0, needed: G.state.cultivationNeeded || 1 }
+      };
+    }
+
     // Merge with defaults for null safety
     const d = Object.assign({}, DEFAULT_DATA, data || {});
 

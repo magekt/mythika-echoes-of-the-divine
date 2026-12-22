@@ -261,14 +261,17 @@ const characterCreateScene = Scene.create({
         ctx.fillRect(bx + 4, by + 6, 4, bh - 12);
         R.text(ctx, icon + '  ' + cls.name, bx + 18, by + 20, R.colors.orange, R.fonts.md);
         R.text(ctx, cls.desc + ' \u2014 ' + cls.focus, bx + 18, by + 40, R.colors.textDim, R.fonts.sm);
+        let pillsRendered = false;
         if (cls.playstyle && cls.playstyle.length) {
           let tx = bx + 18;
           for (const tag of cls.playstyle) {
             const tagColor = tagColorMap[tag] || R.colors.textDim;
             const tagW = ctx.measureText(tag).width + R.spacing.s * 2;
-            R.roundRect(ctx, tx, by + 54, tagW, 18, R.radius.s, tagColor);
-            R.textCenter(ctx, tag, tx + tagW / 2, by + 62, R.colors.white, R.fonts.xs);
+            if (tx + tagW > bx + bw - 14) break;
+            R.roundRect(ctx, tx, by + 62, tagW, 18, R.radius.s, tagColor);
+            R.textCenter(ctx, tag, tx + tagW / 2, by + 70, R.colors.white, R.fonts.xs);
             tx += tagW + R.spacing.xs;
+            pillsRendered = true;
           }
         }
         const sb = cls.startBonus;
@@ -278,7 +281,9 @@ const characterCreateScene = Scene.create({
         if (sb.mag) bonusParts.push('MAG+' + sb.mag);
         if (sb.mp) bonusParts.push('MP+' + sb.mp);
         const bonusStr = bonusParts.join(' ');
-        R.text(ctx, bonusStr, bx + 18, by + 76, R.colors.blueLight, R.fonts.sm);
+        // Stat string below pill row: pill bottom = by + 62 + 18 + 4 = by + 84
+        const bonusY = pillsRendered ? by + 84 : by + 76;
+        R.text(ctx, bonusStr, bx + 18, bonusY, R.colors.blueLight, R.fonts.sm);
         const seen = G.state.glossSeen || {};
         const shownGlosses = [];
         if (!seen.__step0GlossesShown) {
@@ -303,12 +308,17 @@ const characterCreateScene = Scene.create({
       this.data.buttons.push(btn);
       this.data.buttons.push(previewBtn);
 
-      // Skill cards below class button
+      // Skill cards below class button — centered within button bounds (button: x=20, w=G.W-40)
       const skillY = y + 88;
       const skillCardW = 100;
       const skillCardH = 70;
       const skillGap = 8;
-      const skillsStartX = 20;
+      const btnBx = 20;
+      const btnBw = G.W - 40;
+      const skillCount = cls.skills ? cls.skills.length : 0;
+      const totalSkillW = skillCardW * skillCount + skillGap * Math.max(0, skillCount - 1);
+      let skillsStartX = btnBx + (btnBw - totalSkillW) / 2;
+      skillsStartX = Math.max(btnBx + 10, Math.min(skillsStartX, btnBx + btnBw - 10 - totalSkillW));
       if (cls.skills && cls.skills.length) {
         for (let si = 0; si < cls.skills.length; si++) {
           const skill = cls.skills[si];
@@ -433,7 +443,16 @@ const characterCreateScene = Scene.create({
             tx += tagW + R.spacing.xs;
           }
         }
-        R.text(ctx, 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def, bx + 18, by + 58, R.colors.blueLight, R.fonts.sm);
+        const statFull = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def;
+        const statT1 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + '\u2026';
+        const statT2 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + '\u2026';
+        const statT3 = 'HP:' + hero.hp + ' MP:' + hero.mp + '\u2026';
+        let statDraw = statFull;
+        const maxStatW = bw - 36;
+        if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT1;
+        if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT2;
+        if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT3;
+        R.text(ctx, statDraw, bx + 18, by + 58, R.colors.blueLight, R.fonts.sm);
       };
       btn.onClick = function() {
         characterCreateScene.data.selectedHero = this._hid;
@@ -443,6 +462,7 @@ const characterCreateScene = Scene.create({
       };
       const previewBtn = UI.Button(btn.x + btn.w - 50, btn.y + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
       previewBtn._hid = hid;
+      previewBtn.x = Math.min(previewBtn.x, btn.x + btn.w - 48);
       previewBtn.onClick = function() {
         UI.Modal.open(HeroPreviewModal(hero));
       };
@@ -501,7 +521,7 @@ const characterCreateScene = Scene.create({
       y += 82;
     }
     y += 8;
-    const back = UI.Button(60, y, 280, 36, '\u2190  Back');
+    const back = UI.Button((G.W - 280) / 2, y, 280, 36, '\u2190  Back');
     back.onClick = function() {
       characterCreateScene.data.step = 1;
       characterCreateScene.buildHeroButtons();
@@ -519,14 +539,14 @@ const characterCreateScene = Scene.create({
 
     let y = 182;
 
-    const confirm = UI.BtnGold(60, y, 280, 44, 'Begin Journey', R.colors.btnGold);
+    const confirm = UI.BtnGold((G.W - 280) / 2, y, 280, 44, 'Begin Journey', R.colors.btnGold);
     confirm.onClick = function() {
       characterCreateScene.confirmCreate();
     };
     this.data.buttons.push(confirm);
     y += 54;
 
-    const back = UI.Button(60, y, 280, 36, '\u2190  Back', R.colors.btn);
+    const back = UI.Button((G.W - 280) / 2, y, 280, 36, '\u2190  Back', R.colors.btn);
     back.onClick = function() {
       characterCreateScene.data.step = 1;
       characterCreateScene.buildHeroButtons();

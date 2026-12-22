@@ -45,7 +45,7 @@ const welcomeScene = Scene.create({
       });
     }
     this.data.buttons = [];
-    const skipBtn = UI.Button(G.W - 60, 20, 50, 30, 'Skip Chapter', R.colors.btn, R.colors.btnHover, R.colors.white, 10);
+    const skipBtn = UI.Button(G.W - 70, 20, 50, 30, 'Skip Chapter', R.colors.btn, R.colors.btnHover, R.colors.white, 10);
     skipBtn.onClick = function() {
       welcomeScene.skipCurrentChapter();
     };
