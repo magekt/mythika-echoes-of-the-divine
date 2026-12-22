@@ -395,8 +395,16 @@
       const activeEvents = (G.state.worldEvents && G.state.worldEvents.filter(e => e.active).length) || 0;
       if (activeEvents > 0) badges.travelMap = { type: 'event', count: activeEvents };
       
-      // Quest updates: check G.state.quests for new/completed
-      const questUpdates = (G.state.quests && G.state.quests.filter(q => q.new || q.completed).length) || 0;
+      // Quest updates: check G.state.quests for new/completed. quests is a
+      // dictionary keyed by quest id (QuestSystem.init), so count matching
+      // values; an array shape is tolerated defensively.
+      let questUpdates = 0;
+      if (G.state.quests) {
+        const questList = Array.isArray(G.state.quests)
+          ? G.state.quests
+          : Object.values(G.state.quests);
+        questUpdates = questList.filter((q) => q && (q.new || q.completed)).length;
+      }
       if (questUpdates > 0) badges.ashram = { type: 'info', count: questUpdates };
       
       // Cultivation/Shop updates (placeholder for future)
