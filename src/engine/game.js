@@ -275,8 +275,14 @@ const GAMEPLAY_SCENES = ['zoneExploration', 'combatScene', 'ashram', 'travelMap'
 // stale HUD flickering over the intro; gameplay and mid-game scenes keep it.
 const PRE_GAME_SCENES = ['title', 'welcome', 'characterCreate'];
 
+// Locked logical design resolution — never changed by fitGame(). CSS handles
+// proportional display scaling (#game-container aspect-ratio 400/800); JS
+// handles only the DPR backing store via initDprBacking(dpr, ...).
+const DESIGN_W = 400;
+const DESIGN_H = 800;
+
 const G = {
-  W: 400, H: 720,
+  W: 400, H: 800,
   SCROLL_SPEED: 0.5,
   CONTENT_TOP: 116,
   canvas: null, ctx: null,
@@ -409,39 +415,22 @@ function readSafeInsets() {
 function fitGame() {
   const el = document.getElementById('game-container');
   if (!el) return;
-  // Real visual size: visualViewport excludes collapsing browser chrome;
-  // fall back to innerWidth/innerHeight where it is unavailable.
-  // Clamp so a zero-sized viewport (hidden iframe) can never collapse the game.
-  var vv = (typeof window !== 'undefined' && window.visualViewport) ? window.visualViewport : null;
-  var vw = Math.max(1, (vv && vv.width) || window.innerWidth || G.W);
-  var vh = Math.max(1, (vv && vv.height) || window.innerHeight || G.H);
-  var dims = computeViewportDims(vw, vh, (typeof window !== 'undefined' && window.devicePixelRatio) || 1, readSafeInsets());
-  var phone = (dims.mode !== 'desktop');
-  G.W = dims.W;
-  G.H = dims.H;
-  G.viewportProfile = vw > vh ? 'landscape' : (vw >= 800 ? 'wide-desktop' : (vw >= 500 ? 'large-portrait' : 'portrait'));
-  if (phone) {
-    // Fill modes: the container IS the viewport; canvas fills it via CSS.
-    el.style.width = vw + 'px';
-    el.style.height = vh + 'px';
-    el.classList.add('fill');
-    el.style.transform = 'none';
-  } else {
-    // Legacy desktop card: centered 400x720, scale capped at 1.
-    el.style.width = '400px';
-    el.style.height = '720px';
-    el.classList.remove('fill');
-    const scale = Math.max(0.2, Math.min(vw / 404, vh / 724, 1));
-    el.style.transform = 'scale(' + String(scale) + ')';
-    el.style.transformOrigin = 'center center';
-  }
+  // CSS owns proportional display sizing (#game-container aspect-ratio 400/800,
+  // width: min(100vw, calc(100vh * 400/800))). JS owns only the DPR backing
+  // store: logical space stays fixed at DESIGN_W x DESIGN_H (400x800).
+  var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+  if (!(dpr > 0)) dpr = 1;
+  if (dpr > 3) dpr = 3;
+  G.W = DESIGN_W;
+  G.H = DESIGN_H;
+  G.viewportProfile = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   // Per-refit DPR backing so text never goes stale-blurry after rotation/
-  // resize. Guarded: skip the expensive canvas realloc when nothing changed.
+  // resize. Guarded: skip the expensive canvas realloc when dpr unchanged.
   var last = G._lastFit || null;
-  if (G.canvas && (!last || last.W !== dims.W || last.H !== dims.H || last.dpr !== dims.dpr)) {
-    G.ctx = initDprBacking(G.canvas, dims.W, dims.H, dims.dpr);
-    G.dpr = dims.dpr;
-    G._lastFit = { W: dims.W, H: dims.H, dpr: dims.dpr };
+  if (G.canvas && (!last || last.dpr !== dpr)) {
+    G.ctx = initDprBacking(G.canvas, DESIGN_W, DESIGN_H, dpr);
+    G.dpr = dpr;
+    G._lastFit = { dpr: dpr };
   }
   // Landscape phones get a squeezed viewport; nudge the player upright (once).
   if (typeof Hints !== 'undefined' && window.innerHeight < 500 && window.innerWidth > window.innerHeight) {
