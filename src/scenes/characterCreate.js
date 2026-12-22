@@ -445,8 +445,11 @@ const characterCreateScene = Scene.create({
         ctx.globalAlpha = 1;
         ctx.fillStyle = R.colors.blue;
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
-        R.text(ctx, hero.name + ' \u2014 ' + hero.title, bx + 18, by + 20, R.colors.orange, R.fonts.md);
-        R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
+      const heroTitle = hero.name + ' \u2014 ' + hero.title;
+      const maxTitleW = bw - 36;
+      const heroTitleDraw = ctx.measureText(heroTitle).width > maxTitleW ? hero.name + ' \u2026' : heroTitle;
+      R.text(ctx, heroTitleDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
+      R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
         // Playstyle tags — width check so tags never overflow card
         const tags = heroPlaystyles[hid] || [];
         if (tags.length) {
@@ -460,10 +463,10 @@ const characterCreateScene = Scene.create({
             tx += tagW + R.spacing.xs;
           }
         }
-        const statFull = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def;
-        const statT1 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + '\u2026';
-        const statT2 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + '\u2026';
-        const statT3 = 'HP:' + hero.hp + ' MP:' + hero.mp + '\u2026';
+const statFull = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def;
+   const statT1 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + '\u2026';
+   const statT2 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + '\u2026';
+   const statT3 = 'HP:' + hero.hp + ' MP:' + hero.mp + '\u2026';
         let statDraw = statFull;
         const maxStatW = bw - 36;
         if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT1;
