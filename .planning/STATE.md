@@ -4,7 +4,7 @@ milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
 status: planning
 last_updated: "2026-12-22T08:39:05.012Z"
-last_activity: "2026-12-22 — Completed quick task 261222-ixu: UI/layout pass — character-select pill/stat overflow & hero stat clipping fixed; ashram HUD state sync + toast decoupling; title Skip Chapter margin + wordmark spacing; smoke grader CI placeholder replaced; full verification gate green | v26.0 kept locked"
+last_activity: "2026-12-22 — Completed quick task 261222-jy9: Fix remaining visual regressions from live dpr=2 Chrome captures — characterCreate path stat rows + hero subtitle/stat rows + confirm summary card; HUD counter rounding + auto-save toast below HUD bar; ashram resource bar contrast + connector/badge separation + dock clearance; smoke grader CI placeholder replaced; full verification gate green | v26.0 kept locked"
 progress:
   total_phases: 14
   completed_phases: 9
@@ -81,6 +81,7 @@ Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & Gi
 | 261221-k5p | Playwright multi-DPR visual smoke runner (tools/smoke_visual_matrix.mjs, --grade Nemotron VL via NVIDIA_API_KEY/NIM_BASE_URL/NIM_VISION_MODEL) + tools/run_smoke.sh wrapper + fix crashing .github/workflows/ci.yml on master (pages.yml verified green, untouched); beast_hearts/travel_map_perf/welcome_transition tests untouched; v26.0 kept locked | 2026-12-21 | 4515da4 | [261221-k5p-add-playwright-multi-dpr-visual-smoke-ru](./quick/261221-k5p-add-playwright-multi-dpr-visual-smoke-ru/) |
 | 261221-psn | Fresh new-character startup: hide pre-game HUD, tighten "Tap to continue" spacing (~56px below last line), route post-intro continue to gameplay (ashram when character exists; characterCreate fallback preserved); smoke grader default NIM_VISION_MODEL nvidia/nemotron-3.5-super-vl-120b-a12b + transient HTTP-503 skipped/retryable grade; full verification gate green; all unpushed master commits pushed + CI verified | 2026-12-21 | 1a6726e | [261221-psn-fix-and-verify-fresh-new-character-start](./quick/261221-psn-fix-and-verify-fresh-new-character-start/) |
 | 261222-ixu | Focused UI/layout + smoke-grading pass — character-select pill/stat overflow & hero stat clipping fixed; ashram HUD state sync + toast decoupling; title Skip Chapter margin + wordmark spacing; smoke grader CI placeholder replaced; full verification gate green | 2026-12-22 | 3f917df | [261222-ixu-execute-a-focused-ui-layout-and-smoke-gr](./quick/261222-ixu-execute-a-focused-ui-layout-and-smoke-gr/) |
+| 261222-jy9 | Fix remaining visual regressions from live dpr=2 Chrome captures — characterCreate path stat rows + hero subtitle/stat rows + confirm summary card; HUD counter rounding + auto-save toast below HUD bar; ashram resource bar contrast + connector/badge separation + dock clearance; smoke grader CI placeholder replaced; full verification gate green | 2026-12-22 | 0d9d35f | [261222-jy9-fix-the-remaining-visual-regressions-cau](./quick/261222-jy9-fix-the-remaining-visual-regressions-cau/) |
 
 ## Deferred Items
 
