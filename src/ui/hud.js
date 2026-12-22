@@ -80,20 +80,20 @@ UI.HUD = function() {
     // Cultivation progress
     const cultCurrent = d.cultivationProgress?.current || 0;
     const cultNeeded = d.cultivationProgress?.needed || 1;
-    const cultText = cultCurrent + '/' + cultNeeded;
+    const cultText = Math.floor(cultCurrent * 100) / 100 + '/' + Math.floor(cultNeeded * 100) / 100;
     const cultWidth = ctx.measureText(cultText).width;
 
     ctx.font = font;
     ctx.textBaseline = 'middle';
 
     // LEFT: Gold (💰 + amount + 'g')
-    const goldText = '💰 ' + (d.gold || 0) + 'g';
+    const goldText = '💰 ' + Math.floor(d.gold || 0) + 'g';
     const goldWidth = ctx.measureText(goldText).width;
     ctx.fillStyle = goldColor;
     ctx.fillText(goldText, leftX, baselineY);
 
     // CENTER: Prana (🔮 + amount)
-    const pranaText = '🔮 ' + (d.prana || 0);
+    const pranaText = '🔮 ' + Math.floor(d.prana || 0);
     const pranaWidth = ctx.measureText(pranaText).width;
     ctx.fillStyle = pranaColor;
     ctx.fillText(pranaText, centerX - Math.floor(pranaWidth / 2), baselineY);

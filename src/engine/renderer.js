@@ -1322,7 +1322,7 @@ R.renderAutoSaveIndicator = function(ctx) {
   
   const status = R.autoSaveStatus;
   const x = Math.floor(GW / 2);
-  const y = Math.floor(R.spacing.m); // 16px from top
+  const y = Math.floor(R.responsiveScale(R.spacing.xxl) + R.spacing.s); // ~56px from top, below HUD bar + 8px gap
   const padding = 8;
   const iconSize = 12;
   const font = R.fonts.xs; // 10px per D-03
