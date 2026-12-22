@@ -445,7 +445,7 @@ const characterCreateScene = Scene.create({
         ctx.globalAlpha = 1;
         ctx.fillStyle = R.colors.blue;
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
-      const heroTitle = hero.name + ' \u2014 ' + hero.title;
+            const heroTitle = hero.name + ' \u2014 ' + hero.title;
       const maxTitleW = bw - 36;
       const heroTitleDraw = ctx.measureText(heroTitle).width > maxTitleW ? hero.name + ' \u2026' : heroTitle;
       R.text(ctx, heroTitleDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
