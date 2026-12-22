@@ -195,7 +195,9 @@ const characterCreateScene = Scene.create({
     } else if (this.data.step === 1) {
       const cls = CLASS_DATA[this.data.selectedClass];
       const icon = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' }[this.data.selectedClass] || '';
-      R.textCenter(ctx, (cls ? cls.name : '?') + ' path selected', G.W / 2, 80, R.colors.blueLight, R.fonts.sm);
+      if (cls) {
+        R.textCenter(ctx, cls.name + ' path selected', G.W / 2, 80, R.colors.blueLight, R.fonts.sm);
+      }
       R.textCenter(ctx, 'Choose your hero', G.W / 2, 98, R.colors.textPrimary, R.fonts.md);
     }
 
@@ -281,15 +283,17 @@ const characterCreateScene = Scene.create({
         if (sb.mag) bonusParts.push('MAG+' + sb.mag);
         if (sb.mp) bonusParts.push('MP+' + sb.mp);
         const bonusStr = bonusParts.join(' ');
-        // Stat string below pill row: pill bottom = by + 62 + 18 + 4 = by + 84
-        const bonusY = pillsRendered ? by + 84 : by + 76;
+        // Stat line on its own row below pills (pill bottom = by + 80): bonusY = by + 86 (6px gap)
+        const bonusY = pillsRendered ? by + 86 : by + 76;
         R.text(ctx, bonusStr, bx + 18, bonusY, R.colors.blueLight, R.fonts.sm);
         const seen = G.state.glossSeen || {};
         const shownGlosses = [];
         if (!seen.__step0GlossesShown) {
+          // Gloss labels on their own row below stat line: glossY = by + 104 (zero vertical overlap)
+          const glossY = by + 104;
           for (const label of ['HP','STR','MAG','MP']) {
             const g = GlossSystem.gloss(label);
-            if (g) { R.text(ctx, g, bx + 18, by + 88, R.colors.textDim, R.fonts.xs); shownGlosses.push(label); }
+            if (g) { R.text(ctx, g, bx + 18, glossY, R.colors.textDim, R.fonts.xs); shownGlosses.push(label); }
           }
           G.state.glossSeen = G.state.glossSeen || {};
           G.state.glossSeen.__step0GlossesShown = true;
@@ -343,29 +347,41 @@ const characterCreateScene = Scene.create({
             ctx.fillText(this.skill.icon, this.x + this.w / 2, this.y + 22);
             // Name
             R.textCenter(ctx, this.skill.name, this.x + this.w / 2, this.y + 42, R.colors.textPrimary, R.fonts.sm);
-            // Tags row
+            // Tags row — clamp badges inside card bounds (skillCardW = 100)
             let tx = this.x + R.spacing.xs;
             const ty = this.y + 56;
-            if (this.skill.dmg !== 0) {
+            const rightEdge = this.x + this.w - R.spacing.xs;
+            let overflow = false;
+            if (this.skill.dmg !== 0 && !overflow) {
               const dmgColor = this.skill.dmg > 0 ? R.colors.danger : R.colors.success;
               const dmgLabel = this.skill.dmg > 0 ? (this.skill.dmg.toFixed(1) + 'x') : ('Heal ' + Math.abs(this.skill.dmg * 100).toFixed(0) + '%');
               const dmgW = ctx.measureText(dmgLabel).width + R.spacing.s;
-              R.roundRect(ctx, tx, ty, dmgW, 14, R.radius.xs, dmgColor);
-              R.textCenter(ctx, dmgLabel, tx + dmgW / 2, ty + 10, R.colors.white, R.fonts.xs);
-              tx += dmgW + R.spacing.xs;
+              if (tx + dmgW <= rightEdge) {
+                R.roundRect(ctx, tx, ty, dmgW, 14, R.radius.xs, dmgColor);
+                R.textCenter(ctx, dmgLabel, tx + dmgW / 2, ty + 10, R.colors.white, R.fonts.xs);
+                tx += dmgW + R.spacing.xs;
+              } else {
+                overflow = true;
+              }
             }
-            if (this.skill.ailment) {
+            if (this.skill.ailment && !overflow) {
               const ailW = ctx.measureText(this.skill.ailment).width + R.spacing.s;
-              R.roundRect(ctx, tx, ty, ailW, 14, R.radius.xs, R.colors.warning);
-              R.textCenter(ctx, this.skill.ailment, tx + ailW / 2, ty + 10, R.colors.white, R.fonts.xs);
-              tx += ailW + R.spacing.xs;
+              if (tx + ailW <= rightEdge) {
+                R.roundRect(ctx, tx, ty, ailW, 14, R.radius.xs, R.colors.warning);
+                R.textCenter(ctx, this.skill.ailment, tx + ailW / 2, ty + 10, R.colors.white, R.fonts.xs);
+                tx += ailW + R.spacing.xs;
+              } else {
+                overflow = true;
+              }
             }
             // Cost
-            if (this.skill.cost && this.skill.cost > 0) {
+            if (this.skill.cost && this.skill.cost > 0 && !overflow) {
               const costText = this.skill.cost + ' MP';
               const costW = ctx.measureText(costText).width + R.spacing.s;
-              R.roundRect(ctx, tx, ty, costW, 14, R.radius.xs, R.colors.info);
-              R.textCenter(ctx, costText, tx + costW / 2, ty + 10, R.colors.white, R.fonts.xs);
+              if (tx + costW <= rightEdge) {
+                R.roundRect(ctx, tx, ty, costW, 14, R.radius.xs, R.colors.info);
+                R.textCenter(ctx, costText, tx + costW / 2, ty + 10, R.colors.white, R.fonts.xs);
+              }
             }
           };
           skillCard.updateHover = function(px, py) {
@@ -431,13 +447,14 @@ const characterCreateScene = Scene.create({
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
         R.text(ctx, hero.name + ' \u2014 ' + hero.title, bx + 18, by + 20, R.colors.orange, R.fonts.md);
         R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
-        // Playstyle tags
+        // Playstyle tags — width check so tags never overflow card
         const tags = heroPlaystyles[hid] || [];
         if (tags.length) {
           let tx = bx + 18;
           for (const tag of tags) {
             const tagColor = tagColorMap[tag] || R.colors.textDim;
             const tagW = ctx.measureText(tag).width + R.spacing.s * 2;
+            if (tx + tagW > bx + bw - 14) break;
             R.roundRect(ctx, tx, by + 52, tagW, 16, R.radius.s, tagColor);
             R.textCenter(ctx, tag, tx + tagW / 2, by + 59, R.colors.white, R.fonts.xs);
             tx += tagW + R.spacing.xs;
@@ -452,7 +469,8 @@ const characterCreateScene = Scene.create({
         if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT1;
         if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT2;
         if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT3;
-        R.text(ctx, statDraw, bx + 18, by + 58, R.colors.blueLight, R.fonts.sm);
+        // Stat row on its own row below tags (tags at by+52, height 16): stat at by + 72 (6px gap)
+        R.text(ctx, statDraw, bx + 18, by + 72, R.colors.blueLight, R.fonts.sm);
       };
       btn.onClick = function() {
         characterCreateScene.data.selectedHero = this._hid;
@@ -462,7 +480,7 @@ const characterCreateScene = Scene.create({
       };
       const previewBtn = UI.Button(btn.x + btn.w - 50, btn.y + 10, 40, 40, '👁', R.colors.btn, R.colors.btnHover, R.colors.white, 8);
       previewBtn._hid = hid;
-      previewBtn.x = Math.min(previewBtn.x, btn.x + btn.w - 48);
+      previewBtn.x = Math.max(btn.x + 10, Math.min(previewBtn.x, btn.x + btn.w - 48));
       previewBtn.onClick = function() {
         UI.Modal.open(HeroPreviewModal(hero));
       };
@@ -537,7 +555,26 @@ const characterCreateScene = Scene.create({
     const hero = HEROES[this.data.selectedHero];
     const cls = CLASS_DATA[this.data.selectedClass];
 
-    let y = 182;
+    // Compact Path + Hero summary card above buttons (y=108)
+    const panelY = 108;
+    const panelH = 74;
+    const summaryPanel = {
+      x: 14, y: panelY, w: G.W - 28, h: panelH,
+      render: function(ctx) {
+        R.roundRect(ctx, this.x, this.y, this.w, this.h, R.radius.m, R.colors.surfaceElevated);
+        ctx.strokeStyle = R.colors.semantic.borderHairline;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(this.x + 0.5, this.y + 0.5, this.w - 1, this.h - 1);
+        const icon = { kshatriya: '\u2694', rishi: '\u2727', yogi: '\u262F' }[cls ? cls.id : ''] || '';
+        R.text(ctx, icon + '  Path: ' + (cls ? cls.name : '—'), this.x + 16, this.y + 20, R.colors.blueLight, R.fonts.sm);
+        R.text(ctx, 'Hero: ' + hero.name + ' \u2014 ' + hero.title, this.x + 16, this.y + 40, R.colors.orange, R.fonts.sm);
+        const statText = 'HP:' + hero.hp + '  MP:' + hero.mp + '  STR:' + hero.str + '  AGI:' + hero.agi + '  MAG:' + hero.mag + '  DEF:' + hero.def;
+        R.textCenter(ctx, statText, this.x + this.w / 2, this.y + 60, R.colors.textPrimary, R.fonts.xs);
+      }
+    };
+    this.data.buttons.push(summaryPanel);
+
+    let y = panelY + panelH + 14;
 
     const confirm = UI.BtnGold((G.W - 280) / 2, y, 280, 44, 'Begin Journey', R.colors.btnGold);
     confirm.onClick = function() {
