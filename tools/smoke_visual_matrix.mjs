@@ -29,7 +29,7 @@
 //   NIM_BASE_URL     OpenAI-compatible base URL
 //                     (default: https://integrate.api.nvidia.com/v1)
 //   NIM_VISION_MODEL Vision model
-//                     (default: nvidia/nemotron-nano-12b-v2-vl)
+//                     (default: nvidia/nemotron-3.5-super-vl-120b-a12b)
 //
 // Exit codes:
 //   0  Clean run — no smoke failures detected
@@ -68,7 +68,7 @@ Environment (for --grade):
   NIM_BASE_URL     OpenAI-compatible base URL
                    (default: https://integrate.api.nvidia.com/v1)
   NIM_VISION_MODEL Vision model
-                   (default: nvidia/nemotron-nano-12b-v2-vl)
+                    (default: nvidia/nemotron-3.5-super-vl-120b-a12b)
 
 Exit codes:
   0  Clean run — no smoke failures detected
@@ -206,7 +206,7 @@ async function tryReachScene(page, sceneDef) {
 async function gradeScreenshot(pngPath, profileName, sceneId) {
   const apiKey = process.env.NVIDIA_API_KEY || process.env.OPENAI_API_KEY;
   const baseUrl = (process.env.NIM_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/+$/, '');
-  const model = process.env.NIM_VISION_MODEL || 'nvidia/nemotron-nano-12b-v2-vl';
+  const model = process.env.NIM_VISION_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
   if (!apiKey) return { skipped: true, reason: 'missing NVIDIA_API_KEY' };
 
   const b64 = fs.readFileSync(pngPath).toString('base64');
@@ -239,7 +239,17 @@ async function gradeScreenshot(pngPath, profileName, sceneId) {
   });
 
   // Log status + body text only — never the Authorization header (T-k5p-03).
-  if (!res.ok) return { pass: false, error: `HTTP ${res.status}: ${await res.text()}` };
+  if (!res.ok) {
+    const body = await res.text();
+    // HTTP 503 is a transient upstream condition (e.g. 'content safety
+    // screening is temporarily unavailable'): grade it as skipped/retryable
+    // so a flaky grading backend never fails the capture run. Any other
+    // non-OK status remains a grade failure.
+    if (res.status === 503) {
+      return { skipped: true, retryable: true, reason: 'HTTP 503 (transient, retryable): ' + body };
+    }
+    return { pass: false, error: `HTTP ${res.status}: ${body}` };
+  }
   const data = await res.json();
   const content = data?.choices?.[0]?.message?.content ?? '';
   const match = content.match(/\{[\s\S]*\}/);
@@ -343,6 +353,8 @@ try {
 // Failure accounting (exit-code contract documented at the top of this file):
 // totalFailures = profileErrors + consoleErrors + pageErrors
 //               + unreachableScenes + (grade ? gradeFails : 0)
+// Skipped/retryable grades (e.g. transient HTTP 503) never count toward
+// totalFailures; they are tracked separately as gradeSkipped.
 let profileErrors = 0;
 let consoleErrorCount = 0;
 let pageErrorCount = 0;
@@ -356,9 +368,11 @@ for (const p of report.profiles) {
   }
 }
 let gradeFails = 0;
+let gradeSkipped = 0;
 if (enableGrade) {
   for (const v of visionEntries) {
-    if (v.grade && (v.grade.pass === false || v.grade.error != null)) gradeFails++;
+    if (v.grade && v.grade.skipped) gradeSkipped++;
+    else if (v.grade && (v.grade.pass === false || v.grade.error != null)) gradeFails++;
   }
 }
 const totalFailures =
@@ -374,6 +388,7 @@ report.summary = {
   unreachableScenes,
   gradeRequested: enableGrade,
   gradeFails: enableGrade ? gradeFails : 0,
+  gradeSkipped: enableGrade ? gradeSkipped : 0,
   totalFailures,
 };
 
@@ -391,14 +406,20 @@ console.table(
     sceneMisses: p.captures.filter((c) => c.sceneReached === false).length,
     gradeFails: enableGrade
       ? visionEntries.filter(
-          (v) => v.profile === p.profile && v.grade && (v.grade.pass === false || v.grade.error != null)
+          (v) =>
+            v.profile === p.profile &&
+            v.grade &&
+            !v.grade.skipped &&
+            (v.grade.pass === false || v.grade.error != null)
         ).length
       : 0,
     profileError: p.profileError ? 'yes' : '',
   }))
 );
 
+const skippedSuffix =
+  enableGrade && gradeSkipped > 0 ? `, ${gradeSkipped} grades skipped (transient)` : '';
 console.log(
-  `SMOKE RESULT: ${totalFailures > 0 ? 'FAIL' : 'PASS'} (${totalFailures} failures — details: ${path.join(outRoot, 'report.json')})`
+  `SMOKE RESULT: ${totalFailures > 0 ? 'FAIL' : 'PASS'} (${totalFailures} failures${skippedSuffix} — details: ${path.join(outRoot, 'report.json')})`
 );
 process.exit(totalFailures > 0 ? 1 : 0);
