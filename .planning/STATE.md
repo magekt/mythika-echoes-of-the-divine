@@ -4,7 +4,7 @@ milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
 status: in-progress
 last_updated: "2026-12-17T17:55:00.000Z"
-last_activity: 2026-12-21 — Completed quick task 261221-k5p: Playwright multi-DPR visual smoke runner + run_smoke.sh wrapper + master CI fix (v26.0 remains locked/halted)
+last_activity: 2026-12-21 — Completed quick task 261221-psn: Fix & verify fresh new-character startup — hide pre-game HUD, tighten intro spacing, route post-intro continue to gameplay; smoke grader model default + transient 503 skip; push + CI verify (v26.0 remains locked/halted)
 progress:
   total_phases: 10
   completed_phases: 9
@@ -76,6 +76,7 @@ Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & Gi
 | 261218-v8w | Second UI layout & consistency pass — Ashram/Region Map/Party/Cultivation/Alchemy/Forge/Beasts | 2026-12-18 | e3954fc | [261218-v8w-second-ui-layout-consistency-pass-on-mas](./quick/261218-v8w-second-ui-layout-consistency-pass-on-mas/) |
 | 261218-wom | Final polish & GitHub Pages readiness pass — token/surface unification, Ashram/Region Map/Party/Alchemy polish, cache mythika-v27, Pages push | 2026-12-18 | 5df2fc9 | [261218-wom-final-polish-github-pages-readiness-pass](./quick/261218-wom-final-polish-github-pages-readiness-pass/) |
 | 261221-k5p | Playwright multi-DPR visual smoke runner (tools/smoke_visual_matrix.mjs, --grade Nemotron VL via NVIDIA_API_KEY/NIM_BASE_URL/NIM_VISION_MODEL) + tools/run_smoke.sh wrapper + fix crashing .github/workflows/ci.yml on master (pages.yml verified green, untouched); beast_hearts/travel_map_perf/welcome_transition tests untouched; v26.0 kept locked | 2026-12-21 | 4515da4 | [261221-k5p-add-playwright-multi-dpr-visual-smoke-ru](./quick/261221-k5p-add-playwright-multi-dpr-visual-smoke-ru/) |
+| 261221-psn | Fresh new-character startup: hide pre-game HUD, tighten "Tap to continue" spacing (~56px below last line), route post-intro continue to gameplay (ashram when character exists; characterCreate fallback preserved); smoke grader default NIM_VISION_MODEL nvidia/nemotron-3.5-super-vl-120b-a12b + transient HTTP-503 skipped/retryable grade; full verification gate green; all unpushed master commits pushed + CI verified | 2026-12-21 | 1a6726e | [261221-psn-fix-and-verify-fresh-new-character-start](./quick/261221-psn-fix-and-verify-fresh-new-character-start/) |
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on 2026-12-02:
