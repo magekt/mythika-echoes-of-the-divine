@@ -824,18 +824,26 @@ const travelMapScene = Scene.create({
 
   renderConnections: function(ctx) {
     const viewport = this.data._cachedMetrics ? this.data._cachedMetrics.viewport : this.getMapViewport();
+    const margin = R.radius.l;
+    const expandedViewport = {
+      x: viewport.x - margin,
+      y: viewport.y - margin,
+      w: viewport.w + 2 * margin,
+      h: viewport.h + 2 * margin
+    };
     ctx.save();
     ctx.strokeStyle = R.colors.borderFocus;
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 6]);
     for (const entry of MapLayout.ENTRIES) {
       const from = this.getRegionRect(entry);
-      if (!this._intersectsViewport(from, viewport)) continue;
+      const fromOutside = !this._intersectsViewport(from, expandedViewport);
       for (const targetId of entry.connections || []) {
         const target = MapLayout.getEntry(targetId);
         if (!target) continue;
         const to = this.getRegionRect(target);
-        if (!this._intersectsViewport(to, viewport)) continue;
+        const toOutside = !this._intersectsViewport(to, expandedViewport);
+        if (fromOutside && toOutside) continue;
         const x1 = from.x + from.w / 2;
         const y1 = from.y + from.h + 2;
         const x2 = to.x + to.w / 2;
