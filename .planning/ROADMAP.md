@@ -20,7 +20,6 @@
 - [x] **Phase 191: Resolve Orphan Files + Sync Asset Cache** — Gap closure: CLEAN-02 + sw.js drift — done 2026-12-17
 - [x] **Phase 192: Refresh Inventory + Load-Tracker Artifacts** — Gap closure: ORG-01 (stale artifacts) — done 2026-12-17
 - [x] **Phase 193: Regenerate Verification Artifacts + Re-Audit** — Gap closure: formal artifact gap — artifacts regenerated 2026-12-17; re-audit gated on test hardening
-- [x] **Phase 194: Save Migration + Version Pin Alignment (TH-1)** — Align release version to v24.0.0; fix stale version + migration pins — done 2026-12-17 (suite 1146→1154)
 - [ ] **Phase 195: MapHelpers / Travel-Map Fixes (TH-2)** — Resolve getWorldEvents + caching/culling failures
 - [ ] **Phase 196: Balance Sim + Transitions + Event Panel (TH-3)** — Behavioral test failures
 - [ ] **Phase 197: Misc + Suite Green (TH-4)** — PreviewTooltip, expected_pairs, reward paths; full suite 0 failures; re-audit

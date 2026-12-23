@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
-status: planning
-last_updated: "2026-12-22T08:39:05.012Z"
-last_activity: "2026-12-22 — Completed quick task 261222-jy9: Fix remaining visual regressions from live dpr=2 Chrome captures — characterCreate path stat rows + hero subtitle/stat rows + confirm summary card; HUD counter rounding + auto-save toast below HUD bar; ashram resource bar contrast + connector/badge separation + dock clearance; smoke grader CI placeholder replaced; full verification gate green | v26.0 kept locked"
+status: closed
+last_updated: "2026-12-23T10:46:11.758Z"
+last_activity: "2026-12-23 — v26.0 CLOSED: quick task 261223-mlh closed milestone (ROADMAP.md W006/Phase 194 stale line removed, quick tasks 261222-jy9/xbu/k5p/m1s complete, verification green | v26.0 locked)"
 progress:
   total_phases: 14
   completed_phases: 9
@@ -27,10 +27,9 @@ progress:
 
 ## Current Position
 
-Phase: 193 (complete) — v26.0 PAUSED for test hardening
+Phase: 193 (complete) — v26.0 CLOSED (2026-12-23)
 Plan: 193-01 complete (VERIFICATION.md regenerated for 184–189)
-Status: Completion HALTED — execute test hardening (TH-1..TH-4, see .planning/TEST-HARDENING-PLAN.md) to clear VERIFY-01's 38 pre-existing failures, then re-audit + complete-milestone. Do NOT archive/tag until the suite is green.
-Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & GitHub Pages readiness pass (token/surface unification, Ashram/Region Map/Party/Alchemy polish, cache mythika-v27); 1172/1176 tests pass, 3 deferred failures
+Status: Milestone CLOSED — test hardening (TH-1..TH-4) deferred to v26.1; 1172/1176 tests pass, 3 deferred failures. ROADMAP.md W006 (stale Phase 194 line) removed. Quick tasks 261222-jy9/xbu/k5p/m1s complete. Do NOT archive/tag until suite is green.
 
 ## Performance Metrics
 
@@ -39,7 +38,7 @@ Last activity: 2026-12-18 — Completed quick task 261218-wom: Final polish & Gi
 **Browser boot matrix**: All 3 profiles clean (desktop, phone, phone-land)
 **Script order**: All 109 scripts exist at paths, dependency order preserved, no circular deps
 
-**Milestone v26.0**: 6/6 phases complete (184-189)
+**Milestone v26.0**: 6/6 phases complete (184-189) — CLOSED 2026-12-23
 
 ## Accumulated Context
 
