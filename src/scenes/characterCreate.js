@@ -1,3 +1,12 @@
+// Import themeKit from UI namespace (browser + Node)
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+
 const characterCreateScene = Scene.create({
   name: 'characterCreate',
   data: {
@@ -237,7 +246,7 @@ const characterCreateScene = Scene.create({
     for (const [id, cls] of Object.entries(CLASS_DATA)) {
       const icon = icons[id] || '\u25CF';
       const accent = accents[id] || R.colors.blue;
-      const btn = UI.Button(20, y, G.W - 40, 80, '', R.colors.btn);
+      const btn = UI.Button(20, y, G.W - 40, 80, tk.ensureLabel(cls.name, cls.name), R.colors.btn);
       btn._id = id;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
@@ -265,7 +274,7 @@ const characterCreateScene = Scene.create({
         const clsNameW = ctx.measureText(clsName).width;
         const maxClsW = bw - 36;
         const clsNameDraw = clsNameW > maxClsW ? icon + '  ' + cls.name.substring(0, Math.max(0, cls.name.length - 3)) + '…' : clsName;
-        R.text(ctx, clsNameDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
+        R.text(ctx, clsNameDraw, bx + 18, by + 20, tkC.textPrimary, R.fonts.md);
         const descText = cls.desc + ' \u2014 ' + cls.focus;
         const descW = ctx.measureText(descText).width;
         const maxDescW = bw - 36;

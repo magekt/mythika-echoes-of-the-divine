@@ -429,7 +429,8 @@
     const collapsedLayout = function() {
       const pillW = 280, pillH = 44;
       const pillX = G.W / 2 - pillW / 2;
-      const pillY = G.H - pillH - 12;
+      // Keep the floating pill clear of the bottom dock/nav strip (navBarHeight: 44)
+      const pillY = G.H - pillH - 12 - 44;
       const rowW = pillW - 44;
       return {
         pillW: pillW,
