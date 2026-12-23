@@ -98,10 +98,14 @@ const titleScene = Scene.create({
     // Subtle glow pulse: shadowBlur oscillates between 20-28 via sine wave
     const glowBlur = 24 + 4 * Math.sin(G.frameCount * 0.05);
 
+    // Clamp crest width inside 400px logical frame (never clip horizontally)
+    const crestW = Math.min(208, G.W - 24);
+    const crestX = Math.max(12, G.W / 2 - crestW / 2);
+
     // Bake the glowing wordmark once (lazy: needs G.dpr, set after boot)
     if (!this.data.titleSprite && typeof document !== 'undefined' && G.dpr) {
       const spr = document.createElement('canvas');
-      spr.width = 208 * G.dpr;
+      spr.width = crestW * G.dpr;
       spr.height = 72 * G.dpr;
       const sc = spr.getContext('2d');
       sc.scale(G.dpr, G.dpr);
@@ -109,23 +113,35 @@ const titleScene = Scene.create({
       sc.shadowBlur = glowBlur;
       R.pixelText(sc, 'MYTHIKA', 20, 18, R.colors.gold, 6);
       this.data.titleSprite = spr;
+      this.data.titleSpriteW = crestW;
     }
     if (this.data.titleSprite) {
       ctx.shadowBlur = glowBlur;
-      const spriteX = Math.max(12, G.W / 2 - 104);
-      const spriteW = Math.min(208, G.W - 24);
-      ctx.drawImage(this.data.titleSprite, 0, 0, spriteW, 72, spriteX, ty - 18, spriteW, 72);
+      const spriteW = this.data.titleSpriteW || crestW;
+      ctx.drawImage(this.data.titleSprite, 0, 0, spriteW, 72, crestX, ty - 18, spriteW, 72);
       ctx.shadowBlur = 0;
     } else {
       ctx.shadowColor = R.colors.orange;
       ctx.shadowBlur = glowBlur;
-      R.pixelText(ctx, 'MYTHIKA', G.W / 2 - 80, ty, R.colors.gold, 6);
+      const fontW = ctx.measureText('MYTHIKA').width || 160;
+      R.pixelText(ctx, 'MYTHIKA', G.W / 2 - fontW / 2, ty, R.colors.gold, 6);
       ctx.shadowBlur = 0;
     }
 
-    R.textCenter(ctx, 'Echoes of the Divine', G.W / 2, ty + 50, R.colors.textDim, R.fonts.md);
-    R.drawEnemy(ctx, 'dragon', G.W / 2, ty + 100, 40, false);
-    R.textCenter(ctx, 'Mount Meru', G.W / 2, ty + 140, R.colors.textDim, R.fonts.sm);
+    // Subtitle — clamp inside frame to prevent right-edge clipping on narrow screens
+    const subTitle = 'Echoes of the Divine';
+    const subW = ctx.measureText(subTitle).width;
+    const subX = Math.max(12, Math.min(G.W / 2 - subW / 2, G.W - subW - 12));
+    R.text(ctx, subTitle, subX, ty + 46, R.colors.textDim, R.fonts.md);
+
+    // Dragon silhouette — centered, clamped
+    const dragonSize = Math.min(40, G.W / 10);
+    R.drawEnemy(ctx, 'dragon', G.W / 2, ty + 94, dragonSize, false);
+
+    // Realm subtitle — clamped
+    const realmText = 'Mount Meru';
+    const realmW = ctx.measureText(realmText).width;
+    R.textCenter(ctx, realmText, G.W / 2, ty + 132, R.colors.textDim, R.fonts.sm);
 
     for (const b of this.data.buttons) b.render(ctx);
     // Title is pre-game — HUD (gold/level) belongs to in-game scenes only

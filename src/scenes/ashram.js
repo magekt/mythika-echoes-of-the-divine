@@ -594,7 +594,7 @@ const ashramScene = Scene.create({
 
     const hasJourney = !!(G.state.journeys && G.state.journeys.active &&
       JOURNEYS[G.state.journeys.active] && !JourneySystem.isCompleted(G.state.journeys.active));
-    this.data.contentTop = hasJourney ? 368 : 336;
+    this.data.contentTop = hasJourney ? 348 : 316;
     let y = this.getContentTop();
 
     // Ashram Upgrade: steeper curve 1000*lv^1.5 gold + 5*lv DF → +0.05 cult/s, +0.5 prana/s & unlocks recipe tiers
@@ -909,33 +909,33 @@ const ashramScene = Scene.create({
     R.renderNoise(ctx);
 
     // Fixed header bands (unclipped) — stacked with no overlaps:
-    // header 24-92, stats 100-212 (player only), resources 222,
-    // zone 236 (when active). Scrollable content starts below at getContentTop().
+    // header 20-76, stats 88-184 (player only), resources 192-214,
+    // zone 218 (when active). Scrollable content starts below at getContentTop().
     {
       const cx = G.W/2;
-      R.roundRect(ctx, cx - 80, 24, 160, 24, 12, R.colors.semantic.borderHairline);
-      R.textCenter(ctx, 'Lv.' + (G.state.ashramLevel || 1), cx, 40, R.colors.gold, R.fonts.sm);
-      R.textCenter(ctx, 'Ashram', cx, 72, R.colors.textPrimary, R.fonts.displaySm);
-      R.textCenter(ctx, 'Sanctuary • Cultivate • Forge', cx, 92, R.colors.textSecondary, R.fonts.sm);
+      R.roundRect(ctx, cx - 80, 20, 160, 24, 12, R.colors.semantic.borderHairline);
+      R.textCenter(ctx, 'Lv.' + (G.state.ashramLevel || 1), cx, 36, R.colors.gold, R.fonts.sm);
+      R.textCenter(ctx, 'Ashram', cx, 64, R.colors.textPrimary, R.fonts.displaySm);
+      R.textCenter(ctx, 'Sanctuary • Cultivate • Forge', cx, 82, R.colors.textSecondary, R.fonts.sm);
     }
 
-    // Player stats panel with PremiumShell (100-212; all children inside)
+    // Player stats panel with PremiumShell (88-184; all children inside)
     const p = G.state.player;
     if (p) {
       const hpPct = Math.max(0, Math.min(100, Math.floor(p.hp / Math.max(1, p.maxHp) * 100)));
       const mpPct = Math.max(0, Math.min(100, Math.floor(p.mp / Math.max(1, p.maxMp) * 100)));
 
-      const statsShell = UI.PremiumShell(10, 100, G.W - 20, 112, { outerR: 16 });
+      const statsShell = UI.PremiumShell(10, 88, G.W - 20, 96, { outerR: 16 });
       statsShell.render(ctx);
       const content = statsShell.contentRect();
 
-      R.textCenter(ctx, p.name + ' \u2014 Lv.' + p.level + ' ' + (p.className || ''), content.x + content.w/2, content.y + 12, R.colors.textPrimary, R.fonts.md);
-      R.textCenter(ctx, 'Realm: ' + realm.name + ' (Stage ' + G.state.realmStage + '/' + realm.stages + ')', content.x + content.w/2, content.y + 30, R.colors.textSecondary, R.fonts.sm);
+      R.textCenter(ctx, p.name + ' \u2014 Lv.' + p.level + ' ' + (p.className || ''), content.x + content.w/2, content.y + 10, R.colors.textPrimary, R.fonts.md);
+      R.textCenter(ctx, 'Realm: ' + realm.name + ' (Stage ' + G.state.realmStage + '/' + realm.stages + ')', content.x + content.w/2, content.y + 26, R.colors.textSecondary, R.fonts.sm);
 
       // HP bar
-      R.roundRect(ctx, content.x + 12, content.y + 44, content.w - 24, 8, 4, R.colors.semantic.hpBarBackground);
+      R.roundRect(ctx, content.x + 12, content.y + 36, content.w - 24, 8, 4, R.colors.semantic.hpBarBackground);
       ctx.fillStyle = p.hp > 0 ? R.colors.hp : R.colors.textDark;
-      R.roundRect(ctx, content.x + 12, content.y + 44, Math.max(0, (content.w - 24) * hpPct / 100), 8, 4, ctx.fillStyle);
+      R.roundRect(ctx, content.x + 12, content.y + 36, Math.max(0, (content.w - 24) * hpPct / 100), 8, 4, ctx.fillStyle);
       const hpLabel = Math.floor(p.hp) + '/' + p.maxHp;
       const hpLabelW = ctx.measureText(hpLabel).width;
       const hpMaxW = content.w - 24;
@@ -947,12 +947,12 @@ const ashramScene = Scene.create({
         else if (ctx.measureText('…/' + maxStr).width <= hpMaxW) hpDraw = '…/' + maxStr;
         else hpDraw = '…/…';
       }
-      R.textCenter(ctx, hpDraw, content.x + content.w/2, content.y + 58, R.colors.textPrimary, R.fonts.sm);
+      R.textCenter(ctx, hpDraw, content.x + content.w/2, content.y + 50, R.colors.textPrimary, R.fonts.sm);
 
       // MP bar
-      R.roundRect(ctx, content.x + 12, content.y + 64, content.w - 24, 6, 3, R.colors.semantic.damageBarBackground);
+      R.roundRect(ctx, content.x + 12, content.y + 52, content.w - 24, 6, 3, R.colors.semantic.damageBarBackground);
       ctx.fillStyle = mpPct > 0 ? R.colors.mp : R.colors.textDark;
-      R.roundRect(ctx, content.x + 12, content.y + 64, Math.max(0, (content.w - 24) * mpPct / 100), 6, 3, ctx.fillStyle);
+      R.roundRect(ctx, content.x + 12, content.y + 52, Math.max(0, (content.w - 24) * mpPct / 100), 6, 3, ctx.fillStyle);
       const mpLabel = Math.floor(p.mp) + '/' + p.maxMp;
       const mpLabelW = ctx.measureText(mpLabel).width;
       const mpMaxW = content.w - 24;
@@ -964,7 +964,7 @@ const ashramScene = Scene.create({
         else if (ctx.measureText('…/' + maxStr).width <= mpMaxW) mpDraw = '…/' + maxStr;
         else mpDraw = '…/…';
       }
-      R.textCenter(ctx, mpDraw, content.x + content.w/2, content.y + 76, R.colors.textPrimary, R.fonts.sm);
+      R.textCenter(ctx, mpDraw, content.x + content.w/2, content.y + 68, R.colors.textPrimary, R.fonts.sm);
     }
 
     // Single-line resources row — pill badges with subtle pulse on change
@@ -973,7 +973,7 @@ const ashramScene = Scene.create({
       const pulse = Math.sin(frame * 0.1) * 0.05 + 0.95;
       const resW = 100;
       const resH = 22;
-       const resY = 220;
+       const resY = 196;
       const resGap = 8;
       const totalW = resW * 3 + resGap * 2;
       const startX = G.W / 2 - totalW / 2;
@@ -1008,35 +1008,35 @@ const ashramScene = Scene.create({
     if (G.state.currentZone) {
       const zoneName = ZONES[G.state.currentZone] ? ZONES[G.state.currentZone].name : G.state.currentZone;
       const zonePct = G.state.zoneProgress[G.state.currentZone] || 0;
-       R.textCenter(ctx, 'Zone: ' + zoneName + ' (' + zonePct + '%)', G.W / 2, 260, R.colors.textDim, R.fonts.sm);
+       R.textCenter(ctx, 'Zone: ' + zoneName + ' (' + zonePct + '%)', G.W / 2, 212, R.colors.textDim, R.fonts.sm);
     }
 
     if (G.state.journeys && G.state.journeys.active) {
       const aj = JOURNEYS[G.state.journeys.active];
       if (aj && !JourneySystem.isCompleted(G.state.journeys.active)) {
-         R.roundRect(ctx, G.W/2 - 100, 274, 200, 28, 8, R.colors.semantic.goldMuted);
+         R.roundRect(ctx, G.W/2 - 100, 226, 200, 28, 8, R.colors.semantic.goldMuted);
         ctx.strokeStyle = R.colors.gold;
         ctx.lineWidth = 1;
         ctx.beginPath();
-         const rj = 8, xj = G.W/2 - 100, yj = 274, wj = 200, hj = 28;
-        ctx.moveTo(xj + rj, yj); ctx.lineTo(xj + wj - rj, yj);
-        ctx.quadraticCurveTo(xj + wj, yj, xj + wj, yj + rj);
-        ctx.lineTo(xj + wj, yj + hj - rj);
-        ctx.quadraticCurveTo(xj + wj, yj + hj, xj + wj - rj, yj + hj);
-        ctx.lineTo(xj + rj, yj + hj);
-        ctx.quadraticCurveTo(xj, yj + hj, xj, yj + rj);
-        ctx.lineTo(xj, yj);
-        ctx.quadraticCurveTo(xj, yj, xj + rj, yj);
-        ctx.closePath(); ctx.stroke();
-         R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 284, R.colors.gold, R.fonts.sm);
-         R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 296, R.colors.textDim, R.fonts.xs);
+         const rj = 8, xj = G.W/2 - 100, yj = 226, wj = 200, hj = 28;
+         ctx.moveTo(xj + rj, yj); ctx.lineTo(xj + wj - rj, yj);
+         ctx.quadraticCurveTo(xj + wj, yj, xj + wj, yj + rj);
+         ctx.lineTo(xj + wj, yj + hj - rj);
+         ctx.quadraticCurveTo(xj + wj, yj + hj, xj + wj - rj, yj + hj);
+         ctx.lineTo(xj + rj, yj + hj);
+         ctx.quadraticCurveTo(xj, yj + hj, xj, yj + rj);
+         ctx.lineTo(xj, yj);
+         ctx.quadraticCurveTo(xj, yj, xj + rj, yj);
+         ctx.closePath(); ctx.stroke();
+          R.textCenter(ctx, aj.icon + ' ' + aj.name, G.W/2, 236, R.colors.gold, R.fonts.sm);
+          R.textCenter(ctx, 'Journey — tap to continue', G.W/2, 248, R.colors.textDim, R.fonts.xs);
       }
     }
 
     // Rate display panel (y≈280, below journey info)
     {
       const panelX = 14;
-       const panelY = G.state.journeys && G.state.journeys.active ? 312 : 280;
+      const panelY = G.state.journeys && G.state.journeys.active ? 274 : 242;
       const panelW = G.W - 28;
       const panelH = 44;
       

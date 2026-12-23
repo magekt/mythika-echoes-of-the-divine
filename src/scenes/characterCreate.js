@@ -261,8 +261,16 @@ const characterCreateScene = Scene.create({
         ctx.globalAlpha = 1;
         ctx.fillStyle = accent;
         ctx.fillRect(bx + 4, by + 6, 4, bh - 12);
-        R.text(ctx, icon + '  ' + cls.name, bx + 18, by + 20, R.colors.orange, R.fonts.md);
-        R.text(ctx, cls.desc + ' \u2014 ' + cls.focus, bx + 18, by + 40, R.colors.textDim, R.fonts.sm);
+        const clsName = icon + '  ' + cls.name;
+        const clsNameW = ctx.measureText(clsName).width;
+        const maxClsW = bw - 36;
+        const clsNameDraw = clsNameW > maxClsW ? icon + '  ' + cls.name.substring(0, Math.max(0, cls.name.length - 3)) + '…' : clsName;
+        R.text(ctx, clsNameDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
+        const descText = cls.desc + ' \u2014 ' + cls.focus;
+        const descW = ctx.measureText(descText).width;
+        const maxDescW = bw - 36;
+        const descDraw = descW > maxDescW ? cls.desc.substring(0, Math.max(0, cls.desc.length - 3)) + '…' : descText;
+        R.text(ctx, descDraw, bx + 18, by + 40, R.colors.textDim, R.fonts.sm);
         let pillsRendered = false;
         if (cls.playstyle && cls.playstyle.length) {
           let tx = bx + 18;
@@ -445,11 +453,11 @@ const characterCreateScene = Scene.create({
         ctx.globalAlpha = 1;
         ctx.fillStyle = R.colors.blue;
         ctx.fillRect(bx + 3, by + 6, 4, bh - 12);
-            const heroTitle = hero.name + ' \u2014 ' + hero.title;
-      const maxTitleW = bw - 36;
-      const heroTitleDraw = ctx.measureText(heroTitle).width > maxTitleW ? hero.name + ' \u2026' : heroTitle;
-      R.text(ctx, heroTitleDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
-      R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
+        const heroTitle = hero.name + ' \u2014 ' + hero.title;
+        const maxTitleW = bw - 36;
+        const heroTitleDraw = ctx.measureText(heroTitle).width > maxTitleW ? hero.name + ' \u2026' : heroTitle;
+        R.text(ctx, heroTitleDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
+        R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
         // Playstyle tags — width check so tags never overflow card
         const tags = heroPlaystyles[hid] || [];
         if (tags.length) {
@@ -463,10 +471,10 @@ const characterCreateScene = Scene.create({
             tx += tagW + R.spacing.xs;
           }
         }
-const statFull = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def;
-   const statT1 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + '\u2026';
-   const statT2 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + '\u2026';
-   const statT3 = 'HP:' + hero.hp + ' MP:' + hero.mp + '\u2026';
+        const statFull = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + ' DEF:' + hero.def;
+        const statT1 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + ' MAG:' + hero.mag + '\u2026';
+        const statT2 = 'HP:' + hero.hp + ' MP:' + hero.mp + ' STR:' + hero.str + ' AGI:' + hero.agi + '\u2026';
+        const statT3 = 'HP:' + hero.hp + ' MP:' + hero.mp + '\u2026';
         let statDraw = statFull;
         const maxStatW = bw - 36;
         if (ctx.measureText(statDraw).width > maxStatW) statDraw = statT1;
