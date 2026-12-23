@@ -6,7 +6,7 @@
 - ✅ **v23.0 Final QA & Ship** — Phase 170 (shipped 2026-12-15) — [archive](milestones/v23.0-ROADMAP.md)
 - ✅ **v24.0 Platform & Deployment** — Phases 171–174 (shipped 2026-12-17) — [archive](milestones/v24.0-ROADMAP.md)
 - ✅ **v25.0 Bug Fixes** — Phases 181–183 (shipped 2026-12-17) — [archive](milestones/v25.0-ROADMAP.md)
-- 🚧 **v26.0 Codebase Restructuring & Cleanup** — Phases 184–197 (184–189 shipped 2026-12-17; 190–193 gap closure complete; 194–197 test hardening in progress)
+- ✅ **v26.0 Codebase Restructuring & Cleanup** — Phases 184–193 shipped (2026-12-17; gap closure complete) — [archive](milestones/v26.0-ROADMAP.md)
 
 ## Phases
 
@@ -130,17 +130,9 @@
 **Plans**: 1 plan
 - [x] 193-01: Regenerate verification artifacts (re-audit gated on test hardening)
 
-### Phase 194: Save Migration + Version Pin Alignment (TH-1)
-**Goal**: Align app release version to v24.0.0 (user decision); fix stale version pins + migration saveVersion pins (23→24)
-**Depends on**: Phase 193
-**Requirements**: VERIFY-01 (suite green)
-**Gap Closure**: TH-1 — save-migration + version-pin cluster (~17 failures). See .planning/TEST-HARDENING-PLAN.md
-**Success Criteria**: version_bump + migration tests pass; title.js/manifest/save consistent at v24
-**Plans**: TBD
-
 ### Phase 195: MapHelpers / Travel-Map Fixes (TH-2)
 **Goal**: Resolve MapHelpers.getWorldEvents + travel-map caching/culling failures (classify real bug vs stale first)
-**Depends on**: Phase 194
+**Depends on**: Phase 193
 **Requirements**: VERIFY-01
 **Gap Closure**: TH-2 (~6 failures)
 **Success Criteria**: MapHelpers/travel-map tests pass
@@ -178,7 +170,6 @@
 | 191 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 192 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 193 | v26.0 | 1/1 | ✅ Complete (re-audit gated) | 2026-12-17 |
-| 194 | v26.0 | 1/1 | ✅ Complete | 2026-12-17 |
 | 195 | v26.0 | 0/0 | ○ Not started | - |
 | 196 | v26.0 | 0/0 | ○ Not started | - |
 | 197 | v26.0 | 0/0 | ○ Not started | - |

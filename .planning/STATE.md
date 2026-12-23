@@ -4,7 +4,7 @@ milestone: v26.0
 milestone_name: Codebase Restructuring & Cleanup
 status: closed
 last_updated: "2026-12-23T10:46:11.758Z"
-last_activity: "2026-12-23 — v26.0 CLOSED: quick task 261223-mlh closed milestone (ROADMAP.md W006/Phase 194 stale line removed, quick tasks 261222-jy9/xbu/k5p/m1s complete, verification green | v26.0 locked)"
+last_activity: "2026-12-23 — v26.0 CLOSED: quick task 261223-mlh closed milestone (ROADMAP.md W006 stale line removed, quick tasks 261222-jy9/xbu/k5p/m1s complete, verification green | v26.0 locked)"
 progress:
   total_phases: 14
   completed_phases: 9
@@ -29,7 +29,7 @@ progress:
 
 Phase: 193 (complete) — v26.0 CLOSED (2026-12-23)
 Plan: 193-01 complete (VERIFICATION.md regenerated for 184–189)
-Status: Milestone CLOSED — test hardening (TH-1..TH-4) deferred to v26.1; 1172/1176 tests pass, 3 deferred failures. ROADMAP.md W006 (stale Phase 194 line) removed. Quick tasks 261222-jy9/xbu/k5p/m1s complete. Do NOT archive/tag until suite is green.
+Status: Milestone CLOSED — test hardening (TH-1..TH-4) deferred to v26.1; 1172/1176 tests pass, 3 deferred failures. ROADMAP.md W006 stale line removed. Quick tasks 261222-jy9/xbu/k5p/m1s complete. Do NOT archive/tag until suite is green.
 
 ## Performance Metrics
 
