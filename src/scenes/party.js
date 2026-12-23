@@ -1,3 +1,15 @@
+// Import themeKit from UI namespace (browser + Node)
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+var tkSp = tk.spacing || {};
+var tkRd = tk.radius || {};
+var tkTy = tk.typography || {};
+
 const RecruitAccess = {
   costs: [800, 2500, 6000, 14000],  // cost indexed by current party length (1→4 heroes)
   status: function(heroId) {

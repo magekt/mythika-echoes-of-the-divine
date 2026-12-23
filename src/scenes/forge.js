@@ -1,7 +1,20 @@
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+var tkSp = tk.spacing || {};
+var tkRd = tk.radius || {};
+var tkTy = tk.typography || {};
+
 function forgeFitText(ctx, text, maxWidth, font) {
+  var res = tk.clampText ? tk.clampText(ctx, text, maxWidth, font, 1) : null;
+  if (res) return res.lines[0] || '';
+  var value = String(text || '');
   ctx.save();
   ctx.font = font;
-  let value = String(text || '');
   if (ctx.measureText(value).width <= maxWidth) {
     ctx.restore();
     return value;

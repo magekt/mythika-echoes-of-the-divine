@@ -1,4 +1,17 @@
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+var tkSp = tk.spacing || {};
+var tkRd = tk.radius || {};
+var tkTy = tk.typography || {};
+
 function cultivationTextLines(ctx, text, maxWidth, font, maxLines) {
+  var res = tk.clampText ? tk.clampText(ctx, text, maxWidth, font, maxLines) : null;
+  if (res) return res.lines;
   const lines = [];
   const words = String(text || '').split(/\s+/).filter(Boolean);
   ctx.save();

@@ -1,3 +1,15 @@
+// Import themeKit from UI namespace (browser + Node)
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+var tkSp = tk.spacing || {};
+var tkRd = tk.radius || {};
+var tkTy = tk.typography || {};
+
 const alchemyScene = Scene.create({
   name: 'alchemyScene',
   data: {
@@ -21,18 +33,18 @@ const alchemyScene = Scene.create({
     const labels = ['', 'Basic', 'Improved', 'Advanced', 'Masterwork'];
     const colors = [
       null,
-      R.colors.textMuted,   // Tier 1: Gray
-      R.colors.success,     // Tier 2: Green
-      R.colors.info,        // Tier 3: Blue
-      R.colors.gold         // Tier 4: Gold
+      tkC.textMuted,   // Tier 1: Gray
+      tkC.success,     // Tier 2: Green
+      tkC.info,        // Tier 3: Blue
+      tkC.gold         // Tier 4: Gold
     ];
     
     const label = labels[tier] || labels[1];
     const color = colors[tier] || colors[1];
-    const paddingX = R.spacing.xs; // 4px
-    const paddingY = R.spacing.xs / 2; // 2px
-    const radius = R.radius.s; // 5px
-    const font = R.fonts.xs; // 10px
+    const paddingX = tkSp.xs; // 4px
+    const paddingY = tkSp.xs / 2; // 2px
+    const radius = tkRd.s; // 5px
+    const font = tkTy.xs; // 10px
 
     // Measure text
     ctx.font = font;
@@ -49,7 +61,7 @@ const alchemyScene = Scene.create({
     R.roundRect(ctx, badgeX, badgeY, badgeW, badgeH, radius, color);
 
     // Draw label
-    ctx.fillStyle = R.colors.textPrimary;
+    ctx.fillStyle = tkC.textPrimary;
     ctx.font = font;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

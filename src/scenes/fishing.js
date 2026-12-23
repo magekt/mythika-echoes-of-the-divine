@@ -1,3 +1,15 @@
+// Import themeKit from UI namespace (browser + Node)
+function getThemeKit() {
+  return (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit)
+    ? globalThis.UI.themeKit
+    : {};
+}
+var tk = getThemeKit();
+var tkC = tk.colors || {};
+var tkSp = tk.spacing || {};
+var tkRd = tk.radius || {};
+var tkTy = tk.typography || {};
+
 const BAIT_TIERS = [
   { id: 0, name: 'No Bait', cost: 0, fishReq: 0, rareBonus: 0, windowBonus: 0, desc: 'Basic' },
   { id: 1, name: 'Basic Bait', cost: 40, fishReq: 5, rareBonus: 0.06, windowBonus: 0.3, desc: '+6% rare, +0.3s' },
