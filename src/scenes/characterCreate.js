@@ -429,7 +429,7 @@ const characterCreateScene = Scene.create({
       hanuman: ['DPS', 'Burst', 'Agile']
     };
     for (const [hid, hero] of Object.entries(HEROES)) {
-      const btn = UI.Button(15, y, G.W - 30, 74, '', R.colors.btn);
+      const btn = UI.Button(12, y, 376, 74, '', R.colors.btn);
       btn._hid = hid;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;

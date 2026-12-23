@@ -1589,13 +1589,13 @@ const travelMapScene = Scene.create({
       ctx.fillText('Realm ' + currentRealm + ' complete', G.W / 2, panelY + 44);
     }
     
-    // Progress bar (16px height = 4x zone bar)
+    // Progress bar (16px height = 4x zone bar) — full opaque contrast
     const barX = panelX + 16;
     const barY = panelY + 52;
     const barW = panelW - 32;
     const barH = 16;
     const radius = 4;
-    const bgColor = (R.colors && R.colors.semantic && R.colors.semantic.surfaceElevated) ? R.colors.semantic.surfaceElevated : '#222240';
+    const bgColor = '#1a1a30';
     const fillColor = (R.colors && R.colors.gold) ? R.colors.gold : '#e8a030';
     
     R.roundRect(ctx, barX, barY, barW, barH, radius, bgColor);

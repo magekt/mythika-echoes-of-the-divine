@@ -8,6 +8,13 @@ const titleScene = Scene.create({
     titleSpriteW: null
   },
 
+  // Import themeKit lazily (browser + Node)
+  _tk: null,
+  _getTK: function() {
+    if (!this._tk) this._tk = (typeof globalThis !== 'undefined' && globalThis.UI && globalThis.UI.themeKit) ? globalThis.UI.themeKit : {};
+    return this._tk;
+  },
+
   enter: function() {
     this.data.layout = Scene.responsive();
     Audio.playAmbient('title');
@@ -37,12 +44,12 @@ const titleScene = Scene.create({
     const bw = 200, bh = 38, gap = 14;
     const cx = G.W / 2 - bw / 2;
     const btnY = G.H - 120;
-    const newBtn = UI.BtnGold(cx, btnY, bw, bh, 'NEW GAME');
+    const newBtn = { x: cx, y: btnY, w: bw, h: bh, label: tk.ensureLabel('NEW GAME', 'NEW GAME'), _kind: 'primary' };
     newBtn.onClick = function() { gScene('characterCreate', true); };
     this.data.buttons.push(newBtn);
 
     if (SaveSystem.hasSave()) {
-      const loadBtn = UI.Button(cx, btnY + bh + gap, bw, bh, 'CONTINUE', R.colors.surface, R.colors.borderHairline, R.colors.textPrimary, 8);
+      const loadBtn = { x: cx, y: btnY + bh + gap, w: bw, h: bh, label: tk.ensureLabel('CONTINUE', 'CONTINUE'), _kind: 'secondary' };
       loadBtn.onClick = function() {
         SaveSystem.load();
         gScene('ashram', true);
@@ -186,10 +193,31 @@ const titleScene = Scene.create({
     ctx.stroke();
     ctx.restore();
 
-    for (const b of this.data.buttons) b.render(ctx);
+    // Render buttons manually with themeKit: primary = goldGradient, secondary = dark outlined gold
+    const tk = this._getTK();
+    const tkC = tk && tk.colors ? tk.colors : {};
+    for (const b of this.data.buttons) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      if (b._kind === 'primary') {
+        const g = tk.goldGradient ? tk.goldGradient(ctx, 0, 0, b.w, b.h) : ctx.createLinearGradient(0, 0, b.w, b.h);
+        if (g) ctx.fillStyle = g; else ctx.fillStyle = tkC && tkC.gold ? tkC.gold : '#e8a030';
+        tk.card ? tk.card(ctx, 0, 0, b.w, b.h, { radius: 9, fill: tkC && tkC.goldDark ? tkC.goldDark : '#b07020' }) : ctx.fillRect(0, 0, b.w, b.h);
+        ctx.fillStyle = '#0b0e18';
+      } else {
+        ctx.fillStyle = '#0b0e18';
+        tk.card ? tk.card(ctx, 0, 0, b.w, b.h, { radius: 9, fill: '#0b0e18', stroke: tkC && tkC.gold ? tkC.gold : '#e8a030', strokeWidth: 2 }) : ctx.fillRect(0, 0, b.w, b.h);
+        ctx.fillStyle = tkC && tkC.gold ? tkC.gold : '#e8a030';
+      }
+      ctx.font = R.fonts.md || '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, b.w / 2, b.h / 2 + 1);
+      ctx.restore();
+    }
 
-    // Bottom footer: Enter the Cosmos / version
-    const footerY = G.H - 40;
+    // Bottom footer: Enter the Cosmos / version (inside bottom border with padding)
+    const footerY = G.H - 34;
     R.textCenter(ctx, 'Enter the Cosmos', G.W / 2, footerY, R.colors.textDim, R.fonts.sm);
     R.textCenter(ctx, 'v26.0', G.W / 2, footerY + 16, R.colors.textMuted, R.fonts.xs);
 
