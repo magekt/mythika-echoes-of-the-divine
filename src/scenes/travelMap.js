@@ -787,6 +787,30 @@ const travelMapScene = Scene.create({
       this.renderRegion(ctx, entry);
     }
     ctx.restore();
+
+    // Region Completion bar at bottom (Realm X/Y — Y% complete)
+    this.renderRealmProgress(ctx);
+
+    // Bottom action bar: Back to Ashram (left), center realm emblem (right-aligned)
+    const barY = G.H - 60;
+    const barH = 44;
+    const backBtn = UI.Button(14, barY, 160, barH, '\u2190  Back to Ashram', R.colors.surface, R.colors.borderHairline, R.colors.textPrimary, 8);
+    backBtn.onClick = function() { gScene('ashram', true); };
+    backBtn.render(ctx);
+
+    // Centered realm emblem above bottom bar
+    const cx = G.W / 2;
+    const emblemY = barY - 20;
+    ctx.fillStyle = R.colors.goldLight;
+    ctx.beginPath();
+    ctx.arc(cx, emblemY, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = R.colors.gold;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    for (const b of this.data.buttons) b.render(ctx);
+    UI.Modal.render(ctx);
   },
 
   _buildGridCanvas: function() {
