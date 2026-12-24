@@ -300,9 +300,11 @@ const characterCreateScene = Scene.create({
         if (sb.mag) bonusParts.push('MAG+' + sb.mag);
         if (sb.mp) bonusParts.push('MP+' + sb.mp);
         const bonusStr = bonusParts.join(' ');
+        const maxBonusW = bw - 36;
+        const bonusDraw = ctx.measureText(bonusStr).width > maxBonusW ? bonusStr.substring(0, Math.max(0, bonusStr.length - 3)) + '…' : bonusStr;
         // Stat line on its own row below pills (pill bottom = by + 80): bonusY = by + 86 (6px gap)
         const bonusY = pillsRendered ? by + 86 : by + 76;
-        R.text(ctx, bonusStr, bx + 18, bonusY, R.colors.blueLight, R.fonts.sm);
+        R.text(ctx, bonusDraw, bx + 18, bonusY, R.colors.blueLight, R.fonts.sm);
         const seen = G.state.glossSeen || {};
         const shownGlosses = [];
         if (!seen.__step0GlossesShown) {
@@ -476,7 +478,10 @@ const characterCreateScene = Scene.create({
         const maxTitleW = bw - 36;
         const heroTitleDraw = ctx.measureText(heroTitle).width > maxTitleW ? hero.name + ' \u2026' : heroTitle;
         R.text(ctx, heroTitleDraw, bx + 18, by + 20, R.colors.orange, R.fonts.md);
-        R.text(ctx, hero.role, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
+        const roleW = ctx.measureText(hero.role).width;
+        const maxRoleW = bw - 36;
+        const roleDraw = roleW > maxRoleW ? hero.role.substring(0, Math.max(0, hero.role.length - 3)) + '…' : hero.role;
+        R.text(ctx, roleDraw, bx + 18, by + 38, R.colors.textDim, R.fonts.sm);
         // Playstyle tags — width check so tags never overflow card
         const tags = heroPlaystyles[hid] || [];
         if (tags.length) {

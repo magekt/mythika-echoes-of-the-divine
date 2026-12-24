@@ -160,21 +160,32 @@ const titleScene = Scene.create({
     if (!this.data.titleSprite && typeof document !== 'undefined') {
       const dpr = G.dpr || 1;
       const sprW = Math.min(260, G.W - 32);
+      // Pad canvas by glowBlur on all sides so drop-shadow isn't clipped at edges
+      const shadowPad = Math.ceil(glowBlur) * dpr;
       const spr = document.createElement('canvas');
-      spr.width = sprW * dpr;
-      spr.height = 56 * dpr;
+      spr.width = sprW * dpr + shadowPad * 2;
+      spr.height = 56 * dpr + shadowPad * 2;
       const sc = spr.getContext('2d');
       sc.scale(dpr, dpr);
+      sc.translate(shadowPad / dpr, shadowPad / dpr);
       sc.shadowColor = R.colors.orange;
       sc.shadowBlur = glowBlur;
       R.pixelText(sc, 'MYTHIKA', 4, 16, R.colors.gold, 7);
       this.data.titleSprite = spr;
       this.data.titleSpriteW = sprW;
+      this.data.titleSpritePad = shadowPad / dpr;
     }
     if (this.data.titleSprite) {
       const spriteW = this.data.titleSpriteW || Math.min(260, G.W - 32);
       const spriteX = Math.max(16, G.W / 2 - spriteW / 2);
-      ctx.drawImage(this.data.titleSprite, 0, 0, this.data.titleSprite.width, this.data.titleSprite.height, spriteX, ty + 84, spriteW, 56);
+      const pad = this.data.titleSpritePad || 0;
+      ctx.drawImage(
+        this.data.titleSprite,
+        pad * dpr, pad * dpr,          // source x,y (skip shadow padding)
+        spriteW * dpr, 56 * dpr,       // source w,h (text-only region)
+        spriteX, ty + 84,              // dest x,y
+        spriteW, 56                    // dest w,h
+      );
       ctx.shadowBlur = 0;
     }
 
