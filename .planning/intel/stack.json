@@ -1,86 +1,63 @@
 {
   "_meta": {
-    "updated_at": "2026-12-02T10:21:58.145Z",
-    "source": "index.html + src/ tree + AGENTS.md runtime contracts + gsd-sdk intel.extract-exports",
-    "version": 4
+    "updated_at": "2026-12-24T10:30:00.520Z",
+    "source": "manual-analysis + gsd-sdk query intel.extract-exports",
+    "project_root": "/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima",
+    "version": 1
   },
-  "runtime": {
-    "language": "vanilla ES6 (classic scripts, no modules/bundler/backend)",
-    "rendering": "immediate-mode HTML5 Canvas 2D, logical ~400x720, DPR-aware scaling",
-    "audio": "Web Audio API (src/engine/audio.js)",
-    "persistence": "localStorage first; Firebase auth/cloud-save optional, must not block offline",
-    "pwa": "manifest.json + sw.js installable offline fallback; firebase-config.js git-ignored"
+  "project": {
+    "name": "Mythika: Echoes of the Divine",
+    "type": "static-site / canvas-2d-game",
+    "language": "JavaScript (ES5 classic globals, no ES modules)",
+    "runtime": "browser (Canvas 2D) + Node for tests",
+    "build_step": "none",
+    "bundler": "none",
+    "package_manager": "npm (package.json present; no install/build scripts; canvas and ecc-universal declared but not used at runtime)",
+    "entrypoint": "index.html",
+    "deploy_target": "static hosting / GitHub Pages",
+    "pwa": true,
+    "service_worker": "sw.js",
+    "offline_first": true,
+    "local_storage_default": true
   },
-  "entrypoint": {
-    "file": "index.html",
-    "contract": "synchronous dependency-ordered classic script tags; no defer/async/modules/reorder",
-    "groups": [
-      "engine",
-      "data",
-      "systems",
-      "ui",
-      "scenes",
-      "boot(src/main.js)"
-    ],
-    "boot": "src/main.js registers scenes, guards missing globals, gInit starts rAF loop",
-    "loadTracker": "window.__mythikaLoadTracker counts units across engine/data/systems/ui/scenes/boot groups"
+  "key_dependencies": {
+    "canvas": "^3.2.5 (declared, Node-side only)",
+    "ecc-universal": "^2.2.3 (declared, Node-side only)"
   },
-  "test_verify": {
-    "serve": "python3 -m http.server 3000",
-    "one_test": "node --test tests/world_state.test.js",
-    "glob_tests": "node --test tests/travel_map_*.test.js",
-    "full_suite": "node --test tests/*.test.js",
-    "invariants": "tools/check_ui_invariants.sh",
-    "browser_matrix": "python3 tools/verify_matrix.py --budget 6000",
-    "chrome_override": "MYTHIKA_CHROME=<binary> python3 tools/verify_matrix.py",
-    "focused": "node --check <file> && git diff --check",
-    "diagnostics": "?probe (FPS/script timing), &selftest (input chain), Settings debug toggle"
+  "test_stack": {
+    "runner": "node --test (Node built-in test)",
+    "suite_glob": "tests/*.test.js",
+    "invariants_check": "tools/check_ui_invariants.sh",
+    "browser_matrix": "python3 tools/verify_matrix.py",
+    "syntax_check": "node --check <file>"
   },
-  "constraints": [
-    "no framework/bundler/backend",
-    "preserve global API + script order",
-    "touch-first, R.reducedMotion(), R.colors/fonts/radius"
+  "source_tree": {
+    "engine": "src/engine/ (game loop, G state, renderer, input, audio, scene, navigation, lifecycle, recovery, diagnostics)",
+    "data": "src/data/ (declarative gameplay data)",
+    "systems": "src/systems/ (authoritative rules, mutate G.state)",
+    "scenes": "src/scenes/ (screens implementing enter/update/render/leave)",
+    "ui": "src/ui/ (immediate-mode Canvas 2D components)",
+    "tools": "tools/ (build/QA/diagnostics scripts)",
+    "tests": "tests/ (Node test suite)"
+  },
+  "global_api": [
+    "G",
+    "R",
+    "UI",
+    "Scene",
+    "Input",
+    "Audio",
+    "Notify",
+    "Fade",
+    "Combat",
+    "Progression",
+    "SaveSystem",
+    "Analytics"
   ],
-  "export_findings": {
-    "src/systems/bond.js": [
-      "BondSystem"
-    ],
-    "src/systems/world_state.js": [
-      "WorldState"
-    ],
-    "src/systems/influence.js": [
-      "Influence"
-    ],
-    "src/systems/living_zones.js": [
-      "LivingZones"
-    ],
-    "src/systems/world_events.js": [
-      "WorldEvents"
-    ],
-    "src/systems/landmarks.js": [
-      "Landmarks"
-    ],
-    "src/data/zones.js": [
-      "ZONES"
-    ],
-    "src/data/map_layout.js": [
-      "MapLayout"
-    ],
-    "src/data/landmarks.js": [
-      "LANDMARKS"
-    ],
-    "src/data/zone_variants.js": [
-      "ZONE_VARIANTS"
-    ],
-    "src/data/bonds.js": [
-      "BOND_EVENTS"
-    ],
-    "src/data/world_events.js": [
-      "WORLD_EVENTS"
-    ],
-    "src/data/influence_rules.js": [
-      "INFLUENCE_RULES"
-    ],
-    "classic_scripts": "method 'none' (globals attached to window; no ES modules/CJS)"
-  }
+  "logical_coords": {
+    "width": 400,
+    "height": 800
+  },
+  "dpr_aware": true,
+  "rendering": "immediate-mode Canvas 2D"
 }

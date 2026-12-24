@@ -1,36 +1,254 @@
 {
   "_meta": {
-    "updated_at": "2026-12-02T10:21:59.367Z",
-    "source": "index.html script order + AGENTS.md contracts + gsd-sdk intel.extract-exports",
-    "version": 4
+    "updated_at": "2026-12-24T10:30:01.503Z",
+    "source": "index.html script load order (synchronous classic scripts)",
+    "project_root": "/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima",
+    "version": 1
   },
-  "script_order": [
-    "0: firebase module bridge (window.firebase* globals) + firebase-config.js + auth.js",
-    "1 engine: viewport.js > game.js(G/Notify/Fade/loop) > lifecycle.js > scene.js > navigation.js > navigation_routes.js > diagnostics.js > scene-helpers.js > deprecation.js > input.js > audio.js > renderer.js > backgrounds.js",
-    "2 data (declarative, no logic): heroes, enemies, zones(ZONES), map_layout(MapLayout), landmarks(LANDMARKS), perks, auras, items, classes, cultivation, alchemy_recipes, spirit_beasts, quests, achievements, journeys, encounters, zone_variants(ZONE_VARIANTS), bonds(BOND_EVENTS), narrative_echoes, world_events(WORLD_EVENTS) (+ influence_rules.js data loaded in systems group)",
-    "3 systems (authoritative rules, mutate G.state): economy > zone_rewards > hints > progression > combat > duel > cultivation_sys > alchemy > world_state(WorldState) > narrative_echoes > world_events(WorldEvents) > influence_rules(data) > influence(Influence) > landmarks(Landmarks) > bond(BondSystem) > save > farm > quest > achievements > journey > tour > gloss > zoneArt > enemyPortraits > combatFx > encounter > living_zones(LivingZones)",
-    "4 ui (presentation-only factories): component > button > panel > progressBar > text > list > tabbar > modal > card > heroSurface > feedback",
-    "5 scenes (screens, enter/update/render/leave): title > characterCreate > ashram > map_helpers > travelMap > zoneExploration > combatScene > party > cultivationScene > alchemyScene > punarjanma > spiritBeast > forge > tournament > trials > bazaar > farm > fishing > settings > questLog > equipment > achievementsScene > debug > welcome > journeyScene > encounterScene",
-    "6 boot: src/main.js (registerScene table, boot guards, gInit)"
+  "load_model": "synchronous classic <script src> tags executed in parse order; script order is a runtime contract (no defer/async/modules/reordering)",
+  "probe_markers": "__mythikaProbeGroup / __mythikaLoadTracker step() between groups when ?probe present",
+  "groups": [
+    {
+      "group": 0,
+      "name": "engine",
+      "cum_done": 18,
+      "files": [
+        "src/engine/viewport.js",
+        "src/engine/tinyraycaster.js",
+        "src/engine/raycaster.js",
+        "src/engine/errorReporter.js",
+        "src/engine/recovery.js",
+        "src/engine/game.js",
+        "src/engine/analytics.js",
+        "src/engine/lifecycle.js",
+        "src/engine/scene.js",
+        "src/engine/navigation.js",
+        "src/engine/navigation_routes.js",
+        "src/engine/diagnostics.js",
+        "src/engine/scene-helpers.js",
+        "src/engine/deprecation.js",
+        "src/engine/input.js",
+        "src/engine/audio.js",
+        "src/ui/design-tokens.js",
+        "src/ui/themeKit.js"
+      ],
+      "depends_on": [],
+      "provided_by": [
+        "viewport",
+        "tinyraycaster",
+        "raycaster",
+        "errorReporter",
+        "recovery",
+        "game(G, Fade, Notify, gScene)",
+        "analytics",
+        "lifecycle",
+        "scene(Scene, registerScene)",
+        "navigation",
+        "navigation_routes",
+        "diagnostics",
+        "scene-helpers",
+        "deprecation",
+        "Input",
+        "Audio",
+        "design-tokens",
+        "themeKit(R)"
+      ]
+    },
+    {
+      "group": 1,
+      "name": "data",
+      "cum_done": 39,
+      "files": [
+        "src/data/heroes.js",
+        "src/data/enemies.js",
+        "src/data/zones.js",
+        "src/data/map_layout.js",
+        "src/data/landmarks.js",
+        "src/data/perks.js",
+        "src/data/auras.js",
+        "src/data/items.js",
+        "src/data/classes.js",
+        "src/data/cultivation.js",
+        "src/data/alchemy_recipes.js",
+        "src/data/spirit_beasts.js",
+        "src/data/quests.js",
+        "src/data/achievements.js",
+        "src/data/journeys.js",
+        "src/data/encounters.js",
+        "src/data/zone_variants.js",
+        "src/data/bonds.js",
+        "src/data/narrative_echoes.js",
+        "src/data/world_events.js"
+      ],
+      "depends_on": [
+        "engine"
+      ],
+      "provided_by": [
+        "declarative gameplay data (ZONES, MapLayout, LANDMARKS, BOND_EVENTS, INFLUENCE_RULES, WORLD_EVENTS, ZONE_VARIANTS via module.exports)"
+      ]
+    },
+    {
+      "group": 2,
+      "name": "systems",
+      "cum_done": 71,
+      "files": [
+        "src/systems/economy.js",
+        "src/systems/zone_rewards.js",
+        "src/systems/hints.js",
+        "src/systems/progression.js",
+        "src/systems/combat.js",
+        "src/systems/duel.js",
+        "src/systems/cultivation_sys.js",
+        "src/systems/alchemy.js",
+        "src/systems/world_state.js",
+        "src/systems/narrative_echoes.js",
+        "src/systems/world_events.js",
+        "src/data/influence_rules.js",
+        "src/systems/influence.js",
+        "src/systems/landmarks.js",
+        "src/systems/bond.js",
+        "src/systems/save.js",
+        "src/systems/onboarding.js",
+        "src/systems/farm.js",
+        "src/systems/quest.js",
+        "src/systems/achievements.js",
+        "src/systems/journey.js",
+        "src/systems/tour.js",
+        "src/systems/gloss.js",
+        "src/systems/zoneArt.js",
+        "src/systems/enemyPortraits.js",
+        "src/systems/combatFx.js",
+        "src/systems/encounter.js",
+        "src/systems/living_zones.js",
+        "src/systems/fogOfWar.js",
+        "src/systems/stealth.js",
+        "src/systems/positioning.js",
+        "src/systems/enemyAI.js",
+        "src/systems/mapGenerator.js"
+      ],
+      "depends_on": [
+        "engine",
+        "data"
+      ],
+      "provided_by": [
+        "authoritative rules that mutate G.state (WorldState, BondSystem, Influence, Landmarks, LivingZones, WorldEvents via module.exports)"
+      ]
+    },
+    {
+      "group": 3,
+      "name": "ui",
+      "cum_done": 87,
+      "files": [
+        "src/ui/component.js",
+        "src/ui/button.js",
+        "src/ui/fab.js",
+        "src/ui/panel.js",
+        "src/ui/progressBar.js",
+        "src/ui/text.js",
+        "src/ui/list.js",
+        "src/ui/tabbar.js",
+        "src/ui/modal.js",
+        "src/ui/card.js",
+        "src/ui/heroSurface.js",
+        "src/ui/feedback.js",
+        "src/ui/hud.js",
+        "src/ui/loadingOverlay.js",
+        "src/ui/errorBoundary.js"
+      ],
+      "depends_on": [
+        "engine",
+        "data",
+        "systems"
+      ],
+      "provided_by": [
+        "immediate-mode Canvas 2D components (UI, QuickSaveFAB, ErrorBoundary via module.exports)"
+      ]
+    },
+    {
+      "group": 4,
+      "name": "scenes",
+      "cum_done": 111,
+      "files": [
+        "src/scenes/title.js",
+        "src/scenes/characterCreate.js",
+        "src/scenes/ashram.js",
+        "src/scenes/map_helpers.js",
+        "src/scenes/travelMap.js",
+        "src/scenes/zoneExploration.js",
+        "src/scenes/party.js",
+        "src/scenes/cultivationScene.js",
+        "src/scenes/alchemyScene.js",
+        "src/scenes/punarjanma.js",
+        "src/scenes/spiritBeast.js",
+        "src/scenes/forge.js",
+        "src/scenes/tournament.js",
+        "src/scenes/trials.js",
+        "src/scenes/farm.js",
+        "src/scenes/fishing.js",
+        "src/scenes/settings.js",
+        "src/scenes/questLog.js",
+        "src/scenes/equipment.js",
+        "src/scenes/achievementsScene.js",
+        "src/scenes/debug.js",
+        "src/scenes/welcome.js",
+        "src/scenes/journeyScene.js",
+        "src/scenes/encounterScene.js"
+      ],
+      "depends_on": [
+        "engine",
+        "data",
+        "systems",
+        "ui"
+      ],
+      "provided_by": [
+        "screens implementing enter/update/render/leave (bazaarScene, combatScene, SaveLoadScene, MapHelpers via module.exports for lazy scenes)"
+      ]
+    },
+    {
+      "group": 5,
+      "name": "lazy-scenes",
+      "cum_done": 114,
+      "files": [
+        "src/scenes/bazaar.js",
+        "src/scenes/saveLoad.js",
+        "src/scenes/combatScene.js"
+      ],
+      "depends_on": [
+        "engine",
+        "data",
+        "systems",
+        "ui"
+      ],
+      "load_mode": "dynamic import() via ensureSceneLoaded(name) in main.js",
+      "lazy_map": {
+        "bazaar": "src/scenes/bazaar.js",
+        "saveLoad": "src/scenes/saveLoad.js",
+        "combatScene": "src/scenes/combatScene.js"
+      }
+    },
+    {
+      "group": 6,
+      "name": "boot",
+      "cum_done": 115,
+      "files": [
+        "src/main.js"
+      ],
+      "depends_on": [
+        "engine",
+        "data",
+        "systems",
+        "ui",
+        "scenes",
+        "lazy-scenes"
+      ],
+      "provided_by": [
+        "registers scenes into G.scenes, defines ensureSceneLoaded/LAZY_SCENES, boots game via gInit() on window.load"
+      ]
+    }
   ],
-  "key_edges": {
-    "scenes->Navigation": "all transitions via Navigation.go (legacy gScene wrapper compat)",
-    "scenes->Lifecycle/Scene.create": "auto-wrap enter/update/render/leave guards",
-    "systems->G.state": "sole mutation path; scenes/data/ui never mutate directly",
-    "systems->SaveSystem": "all persistence + migrate/normalize funnel through save.js",
-    "rewards->Economy": "loot/gold via Economy/ZoneRewardSystem only (no backdoors)",
-    "quests/achievements/events->canonical": "QuestSystem/AchievementSystem/WorldEvents single owners, exactly-once",
-    "combat buffs->Combat clones": "bond/beast bonuses clone stats, never mutate base",
-    "ui->R": "tokens only (colors/fonts/radius/reducedMotion), no raw colors",
-    "feedback->game loop": "UI.Feedback queues drained globally in gLoop",
-    "diagnostics->Settings": "collectors gated by debug toggle, local only",
-    "auth->optional": "Firebase ready event -> Auth.init; offline boot never blocked",
-    "exports->globals": "most classic scripts attach to window (method 'none'); bond.js/world_state.js/zones.js expose module.exports (BondSystem/WorldState/ZONES)"
-  },
-  "invariants": [
-    "script order is a runtime contract",
-    "save.js owns migrations",
-    "no parallel state stores",
-    "no new zone IDs (v4 rule)"
+  "cross_cutting": [
+    "src/systems/save.js is the single owner of save persistence/migrations (no other file owns save branches)",
+    "src/engine/game.js owns G and is the root dependency for nearly all modules",
+    "index.html script order must be preserved when adding/removing files"
   ]
 }

@@ -1,84 +1,145 @@
 {
   "_meta": {
-    "updated_at": "2026-12-02T10:22:00.601Z",
-    "source": ".planning/PROJECT.md Key Decisions + facades + codemap.md architecture",
-    "version": 4
+    "updated_at": "2026-12-24T10:30:02.480Z",
+    "source": "AGENTS.md, index.html, src/engine/game.js, codemap.md",
+    "project_root": "/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima",
+    "version": 1
   },
   "decisions": [
     {
-      "d": "Vanilla JS + Canvas 2D + localStorage + PWA; no framework/bundler/backend",
-      "why": "incremental improvement beats rewrite; offline mobile-first",
-      "status": "good"
+      "id": "arch-01",
+      "title": "Classic global scripts, synchronous load order",
+      "description": "index.html is the synchronous, dependency-ordered entrypoint. Script tags execute in parse order with no defer/async/modules. Script order and classic globals are runtime contracts.",
+      "rationale": "Immediate-load boot without waiting for window.load; deterministic initialization order for the global API.",
+      "files": [
+        "index.html",
+        "src/main.js"
+      ],
+      "constraint": "Do not casually add defer, async, modules, or reorder files."
     },
     {
-      "d": "index.html sync script order + classic globals as runtime contract",
-      "why": "deterministic boot; reorder/defer/async banned",
-      "status": "good"
+      "id": "arch-02",
+      "title": "Intentional global API",
+      "description": "Preserve globals G, R, UI, Scene, Input, Audio, Notify, Fade, Combat, Progression, SaveSystem, Analytics unless every consumer is migrated.",
+      "rationale": "All scenes/systems reference these globals directly; migrating would require touching every consumer.",
+      "files": [
+        "src/engine/game.js",
+        "src/engine/renderer.js",
+        "src/engine/scene.js",
+        "src/systems/combat.js",
+        "src/systems/progression.js",
+        "src/systems/save.js",
+        "src/engine/analytics.js"
+      ],
+      "constraint": "Preserve unrelated save state; do not overwrite inventory/party/world branches during hydration."
     },
     {
-      "d": "Systems own mutations; data declarative; scenes present; UI factories presentation-only",
-      "why": "single authority, no backdoor rewards",
-      "status": "good"
+      "id": "arch-03",
+      "title": "Immediate-mode Canvas 2D rendering",
+      "description": "Rendering is immediate-mode Canvas 2D using logical coordinates around 400x800 with DPR-aware scaling. Scenes implement enter/update/render/leave.",
+      "rationale": "Simple, predictable frame-by-frame rendering for a 2D mobile-first game.",
+      "files": [
+        "src/engine/renderer.js",
+        "src/engine/game.js",
+        "src/scenes/*.js"
+      ],
+      "constraint": "Logical coordinates around 400x800; DPR-aware scaling via viewport.js."
     },
     {
-      "d": "Migrate via compatibility facades, not rewrites",
-      "why": "cannot break mid-milestone globals",
-      "examples": "Navigation.go+gScene wrapper, Scene.create auto-wrap, read-only selectors"
+      "id": "arch-04",
+      "title": "No build step / bundler",
+      "description": "No package.json install, build step, or bundler. The repository root is the deployable static site. Run via python3 -m http.server 3000.",
+      "rationale": "Zero-tooling deployment to static hosting / GitHub Pages.",
+      "files": [
+        "package.json",
+        "index.html"
+      ],
+      "constraint": "Changes take effect on refresh; no transpilation/bundling."
     },
     {
-      "d": "Navigation facade: canonical routes + legacy wrapper",
-      "why": "REQ-030 modular seams with legacy callers intact",
-      "status": "good"
+      "id": "arch-05",
+      "title": "Layered source tree",
+      "description": "src/data/ = declarative gameplay data; src/systems/ = authoritative rules that mutate G.state; src/scenes/ = screens; src/ui/ = reusable immediate-mode components; src/engine/ = core runtime.",
+      "rationale": "Clear separation of concerns; data is declarative, systems own rules and state mutation, scenes own presentation flow.",
+      "files": [
+        "src/data/*.js",
+        "src/systems/*.js",
+        "src/scenes/*.js",
+        "src/ui/*.js",
+        "src/engine/*.js"
+      ]
     },
     {
-      "d": "Lifecycle guards + Scene.create auto-wrap",
-      "why": "REQ-031 throw-safe enter, leak-free scenes",
-      "status": "good"
+      "id": "arch-06",
+      "title": "Save ownership in src/systems/save.js",
+      "description": "Save persistence, migrations, and legacy normalization belong exclusively in src/systems/save.js, not in scenes or individual systems.",
+      "rationale": "Single source of truth for save state; prevents inconsistent migrations and lost data.",
+      "files": [
+        "src/systems/save.js"
+      ],
+      "constraint": "Preserve unrelated save state when adding defaults or fields."
     },
     {
-      "d": "Diagnostics opt-in behind Settings debug toggle (?probe/&selftest)",
-      "why": "REQ-033/034 evidence without production noise; local only",
-      "status": "good"
+      "id": "arch-07",
+      "title": "Scene lifecycle via enter/update/render/leave",
+      "description": "Scenes created with Scene.create(def) implement enter, update, render, leave. registerScene(name, scene) registers into G.scenes. Lifecycle guards wrap enter/leave.",
+      "rationale": "Uniform scene API enables the rAF loop, Fade transitions, and error boundaries to work generically.",
+      "files": [
+        "src/engine/scene.js",
+        "src/engine/game.js",
+        "src/scenes/*.js"
+      ]
     },
     {
-      "d": "Remove deprecated code only with runtime evidence",
-      "why": "script order + indirect globals evade static search; 19-REMOVALS.md proof",
-      "status": "good"
+      "id": "arch-08",
+      "title": "Lazy scenes via dynamic import",
+      "description": "bazaar, saveLoad, combatScene are loaded on demand via import() in main.js (ensureSceneLoaded), shown behind a lazy-load indicator.",
+      "rationale": "Defer heavy scenes to improve boot time; loaded only when first navigated to.",
+      "files": [
+        "src/main.js",
+        "src/scenes/bazaar.js",
+        "src/scenes/saveLoad.js",
+        "src/scenes/combatScene.js"
+      ]
     },
     {
-      "d": "Feedback presentation-owned, mutation-free, global drain in loop",
-      "why": "toasts must never duplicate authoritative rewards",
-      "status": "good"
+      "id": "arch-09",
+      "title": "Offline-first PWA with service worker",
+      "description": "localStorage play is default. Firebase auth/cloud saves optional and must not block offline play. sw.js registered for offline fallback.",
+      "rationale": "Game must work without network; cloud features are additive, not required.",
+      "files": [
+        "sw.js",
+        "manifest.json",
+        "index.html"
+      ],
+      "constraint": "Firebase config (src/engine/firebase-config.js) ignored, never committed; from template or secret-generation workflow."
     },
     {
-      "d": "Canvas-first: R.Backgrounds semantic slots + UI.HeroSurface read-only VM",
-      "why": "art can evolve without touching gameplay authority",
-      "status": "good"
+      "id": "arch-10",
+      "title": "UI component contract",
+      "description": "UI factories return render/update/click/contains objects. Use R.colors, R.fonts, R.radius; avoid raw component colors and ad-hoc hit testing. Use R.reducedMotion() for new animation; route scene changes through gScene/Fade.",
+      "rationale": "Consistent look/feel and hit testing; reduced motion support for accessibility.",
+      "files": [
+        "src/ui/*.js",
+        "src/engine/renderer.js"
+      ]
     },
     {
-      "d": "Single-authority companions: BondSystem+BeastBond, shared exactly-once ledger, combat clones only, no new zone IDs",
-      "why": "v4 depth without forking heroes/beasts/saves",
-      "status": "good"
-    },
-    {
-      "d": "SaveSystem.migrate healing chain preserves unrelated state, fails safe",
-      "why": "affinity/linger/combo/gifts/beastBond save-compatible",
-      "status": "good"
-    },
-    {
-      "d": "Local deterministic world events; Firebase optional offline-safe",
-      "why": "PWA/offline constraints, no server authority",
-      "status": "good"
-    },
-    {
-      "d": "Browser-evidence deferral accepted v2+v3+v4 (matrices pending)",
-      "why": "human browser matrix is bottleneck, not code",
-      "status": "revisit: schedule owned browser slot next milestone"
-    },
-    {
-      "d": "Classic-script globals with selective module.exports (BondSystem, WorldState, ZONES)",
-      "why": "gradual boundary exposure without converting the whole app to modules",
-      "status": "good"
+      "id": "arch-11",
+      "title": "Navigation error recovery",
+      "description": "navigation.js wraps gScene; invalid routes fall back to 'ashram' with error params. recovery.js retries with backoff via gScene.go.",
+      "rationale": "A failed/missing scene must never leave a painted-but-dead screen with inert buttons.",
+      "files": [
+        "src/engine/navigation.js",
+        "src/engine/recovery.js",
+        "src/engine/game.js"
+      ]
     }
+  ],
+  "coding_conventions": [
+    "No comments added unless asked (per project convention)",
+    "Read codemap.md and nested src/*/codemap.md before architecture/subsystem changes",
+    "Use node --check <file> and git diff --check for focused validation",
+    "Clear/unregister service worker before validating changed scripts"
   ]
 }

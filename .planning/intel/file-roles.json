@@ -1,140 +1,1161 @@
 {
   "_meta": {
-    "updated_at": "2026-12-02T10:21:59.986Z",
-    "source": "codemap.md files + AGENTS.md boundaries + restored src/ tree + gsd-sdk intel.extract-exports",
-    "version": 4
+    "updated_at": "2026-12-24T10:30:01.989Z",
+    "source": "gsd-sdk query intel.extract-exports on all src/ files + directory conventions",
+    "project_root": "/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima",
+    "version": 1
   },
-  "root": {
-    "index.html": "sync entrypoint + script order + load tracker",
-    "src/main.js": "scene registry + boot",
-    "sw.js/manifest.json": "PWA offline shell",
-    "styles/game.css": "boot splash/container only (Canvas-first)",
-    "tools/": "verify_matrix.py, check_ui_invariants.sh, diag_click.py, combat_sim.js, layout_harness",
-    "tests/": "node --test files co-located by feature (bond/beast/living_zones/navigation/lifecycle/combat/matrix); browser matrices *_browser_matrix + final_acceptance",
-    "codemap.md": "root repository atlas"
-  },
-  "src/engine/": "globals + loop: game.js(G/loop/Fade/Notify/gScene), scene.js/lifecycle.js guards, navigation.js/routes seams, renderer.js/backgrounds.js Canvas, input.js/audio.js, diagnostics.js opt-in, deprecation.js removal log, auth.js/firebase-config bridge, viewport.js",
-  "src/data/": "declarative only: heroes/enemies/zones/map_layout/landmarks/perks/auras/items(HERO_GIFTS)/classes/cultivation/alchemy_recipes/spirit_beasts/quests/achievements/journeys/encounters/zone_variants(bondReq)/bonds/narrative_echoes/world_events/influence_rules; zones.js/map_layout.js/landmarks.js/zone_variants.js/bonds.js/world_events.js/influence_rules.js export via module.exports",
-  "src/systems/": "authoritative rules mutating G.state: save(world truth+persistence), world_state(WorldState)/influence(Influence)/landmarks/narrative_echoes/world_events/living_zones, progression/combat/duel/economy/zone_rewards, quest/achievements/journey/encounter(exactly-once), bond(BondSystem)/beastBond single authority, cultivation_sys/alchemy/farm loops, hints guidance, tour/gloss/zoneArt/enemyPortraits/combatFx",
-  "src/scenes/": "screens (enter/update/render/leave): title/characterCreate/welcome onboarding; ashram hub; travelMap/zoneExploration/map_helpers world; combatScene/tournament/trials fights; party/equipment/forge/cultivationScene/alchemyScene/punarjanma/spiritBeast/farm/fishing/bazaar/questLog/journeyScene/encounterScene/achievementsScene/settings/debug",
-  "src/ui/": "reusable immediate-mode factories (render/update/click/contains): button/panel/progressBar/text/list/tabbar/modal/card/heroSurface(read-only VM)/feedback(mutation-free)",
-  "docs": "codemap.md (root + src/*/codemap.md) = subsystem boundaries; .planning/PROJECT.md = decisions/requirements; .planning/intel/ = this intelligence layer",
-  "entries": {
-    "src/systems/bond.js": {
-      "role": "system",
+  "roles": {
+    "src/main.js": {
+      "role": "boot entrypoint",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "registers scenes into G.scenes",
+        "defines ensureSceneLoaded/LAZY_SCENES",
+        "boots game via gInit() on window.load"
+      ]
+    },
+    "src/engine/game.js": {
+      "role": "game core / global state",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "owns G, rAF loop, gScene, Fade, Notify, error recovery, global timing"
+      ]
+    },
+    "src/engine/scene.js": {
+      "role": "scene factory & registry",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "Scene.create(def), registerScene(name, scene)"
+      ]
+    },
+    "src/engine/renderer.js": {
+      "role": "render surface & design tokens",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "R (colors, fonts, radius), reducedMotion(), noise, fluid fonts"
+      ]
+    },
+    "src/engine/input.js": {
+      "role": "input handling",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "pointer/touch/keyboard input"
+      ]
+    },
+    "src/engine/audio.js": {
+      "role": "audio subsystem",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "SFX, music, toast audio"
+      ]
+    },
+    "src/engine/viewport.js": {
+      "role": "viewport / DPR scaling",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "DPR-aware logical coordinate scaling"
+      ]
+    },
+    "src/engine/navigation.js": {
+      "role": "scene navigation / routing",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "gScene wrapper, route resolution, error fallback to ashram"
+      ]
+    },
+    "src/engine/navigation_routes.js": {
+      "role": "route definitions",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "legacy scene map, route->scene resolution"
+      ]
+    },
+    "src/engine/lifecycle.js": {
+      "role": "scene lifecycle guards",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "wrapEnter/wrapLeave, assertClean"
+      ]
+    },
+    "src/engine/recovery.js": {
+      "role": "error recovery",
+      "category": "engine",
       "exports": [
-        "BondSystem"
+        "Recovery"
       ],
-      "authority": "single-authority affinity/bonds"
+      "method": "module.exports",
+      "responsibilities": [
+        "crash recovery, retry with backoff, gScene.go fallback"
+      ]
+    },
+    "src/engine/errorReporter.js": {
+      "role": "error reporting",
+      "category": "engine",
+      "exports": [
+        "ErrorReporter"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "capture/report runtime errors"
+      ]
+    },
+    "src/engine/analytics.js": {
+      "role": "analytics",
+      "category": "engine",
+      "exports": [
+        "Analytics"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "Analytics.init(), reporting"
+      ]
+    },
+    "src/engine/diagnostics.js": {
+      "role": "diagnostics",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "runtime diagnostics, G state inspection"
+      ]
+    },
+    "src/engine/backgrounds.js": {
+      "role": "background rendering",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "scene backgrounds, window.R.Backgrounds"
+      ]
+    },
+    "src/engine/deprecation.js": {
+      "role": "deprecation helpers",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "deprecation warnings"
+      ]
+    },
+    "src/engine/raycaster.js": {
+      "role": "raycasting",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "2D raycasting for input/hit"
+      ]
+    },
+    "src/engine/tinyraycaster.js": {
+      "role": "tiny raycaster",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "lightweight raycasting"
+      ]
+    },
+    "src/engine/scene-helpers.js": {
+      "role": "scene helpers",
+      "category": "engine",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "shared scene navigation helpers"
+      ]
+    },
+    "src/ui/component.js": {
+      "role": "base UI component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "component factory base"
+      ]
+    },
+    "src/ui/button.js": {
+      "role": "button component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "immediate-mode button"
+      ]
+    },
+    "src/ui/panel.js": {
+      "role": "panel component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "immediate-mode panel"
+      ]
+    },
+    "src/ui/card.js": {
+      "role": "card component",
+      "category": "ui",
+      "exports": [
+        "UI"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "immediate-mode card"
+      ]
+    },
+    "src/ui/list.js": {
+      "role": "list component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "immediate-mode list"
+      ]
+    },
+    "src/ui/tabbar.js": {
+      "role": "tab bar component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "bottom tab navigation"
+      ]
+    },
+    "src/ui/modal.js": {
+      "role": "modal component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "modal dialogs"
+      ]
+    },
+    "src/ui/progressBar.js": {
+      "role": "progress bar component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "progress bars"
+      ]
+    },
+    "src/ui/text.js": {
+      "role": "text component",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "text rendering"
+      ]
+    },
+    "src/ui/fab.js": {
+      "role": "quick-save FAB",
+      "category": "ui",
+      "exports": [
+        "QuickSaveFAB"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "floating quick-save button"
+      ]
+    },
+    "src/ui/heroSurface.js": {
+      "role": "hero surface",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "hero portrait surface"
+      ]
+    },
+    "src/ui/feedback.js": {
+      "role": "feedback UI",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "feedback toasts/messages"
+      ]
+    },
+    "src/ui/hud.js": {
+      "role": "HUD",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "heads-up display"
+      ]
+    },
+    "src/ui/loadingOverlay.js": {
+      "role": "loading overlay",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "boot load overlay"
+      ]
+    },
+    "src/ui/errorBoundary.js": {
+      "role": "error boundary",
+      "category": "ui",
+      "exports": [
+        "ErrorBoundary"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "per-scene error boundaries"
+      ]
+    },
+    "src/ui/design-tokens.js": {
+      "role": "design tokens",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "token definitions consumed by R"
+      ]
+    },
+    "src/ui/themeKit.js": {
+      "role": "theme kit",
+      "category": "ui",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "theme application, radius/transitions"
+      ]
+    },
+    "src/systems/save.js": {
+      "role": "save persistence",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "single owner of save persistence, migrations, legacy normalization"
+      ]
+    },
+    "src/systems/combat.js": {
+      "role": "combat rules",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "authoritative combat, mutates G.state"
+      ]
+    },
+    "src/systems/progression.js": {
+      "role": "progression rules",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "leveling/progression, mutates G.state"
+      ]
     },
     "src/systems/world_state.js": {
-      "role": "system",
+      "role": "world state",
+      "category": "systems",
       "exports": [
         "WorldState"
       ],
-      "authority": "persistent world truth"
+      "method": "module.exports",
+      "responsibilities": [
+        "world state management"
+      ]
+    },
+    "src/systems/bond.js": {
+      "role": "bond system",
+      "category": "systems",
+      "exports": [
+        "BondSystem"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "hero bond/affinity"
+      ]
     },
     "src/systems/influence.js": {
-      "role": "system",
+      "role": "influence system",
+      "category": "systems",
       "exports": [
         "Influence"
       ],
-      "authority": "faction influence"
-    },
-    "src/systems/living_zones.js": {
-      "role": "system",
-      "exports": [
-        "LivingZones"
-      ],
-      "authority": "companion-gated zone variants"
-    },
-    "src/systems/world_events.js": {
-      "role": "system",
-      "exports": [
-        "WorldEvents"
-      ],
-      "authority": "deterministic timed world events"
+      "method": "module.exports",
+      "responsibilities": [
+        "influence rules"
+      ]
     },
     "src/systems/landmarks.js": {
-      "role": "system",
+      "role": "landmarks system",
+      "category": "systems",
       "exports": [
         "Landmarks"
       ],
-      "authority": "landmark references"
+      "method": "module.exports",
+      "responsibilities": [
+        "landmark tracking"
+      ]
+    },
+    "src/systems/living_zones.js": {
+      "role": "living zones",
+      "category": "systems",
+      "exports": [
+        "LivingZones"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "living zone behavior"
+      ]
+    },
+    "src/systems/world_events.js": {
+      "role": "world events",
+      "category": "systems",
+      "exports": [
+        "WorldEvents"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "world event system"
+      ]
+    },
+    "src/systems/alchemy.js": {
+      "role": "alchemy system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "alchemy crafting"
+      ]
+    },
+    "src/systems/duel.js": {
+      "role": "duel system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "1v1 duels"
+      ]
+    },
+    "src/systems/economy.js": {
+      "role": "economy system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "gold/currency economy"
+      ]
+    },
+    "src/systems/quest.js": {
+      "role": "quest system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "quest tracking"
+      ]
+    },
+    "src/systems/achievements.js": {
+      "role": "achievements system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "achievement unlocks"
+      ]
+    },
+    "src/systems/journey.js": {
+      "role": "journey system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "journey progression"
+      ]
+    },
+    "src/systems/tour.js": {
+      "role": "tour system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "guided tour/onboarding steps"
+      ]
+    },
+    "src/systems/onboarding.js": {
+      "role": "onboarding",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "new player onboarding"
+      ]
+    },
+    "src/systems/farm.js": {
+      "role": "farm system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "farm mechanics"
+      ]
+    },
+    "src/systems/cultivation_sys.js": {
+      "role": "cultivation system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "cultivation/realms"
+      ]
+    },
+    "src/systems/encounter.js": {
+      "role": "encounter system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "random encounters"
+      ]
+    },
+    "src/systems/enemyAI.js": {
+      "role": "enemy AI",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "enemy behavior"
+      ]
+    },
+    "src/systems/enemyPortraits.js": {
+      "role": "enemy portraits",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "enemy portrait assets"
+      ]
+    },
+    "src/systems/combatFx.js": {
+      "role": "combat effects",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "combat visual effects"
+      ]
+    },
+    "src/systems/narrative_echoes.js": {
+      "role": "narrative echoes",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "narrative flavor text"
+      ]
+    },
+    "src/systems/zoneArt.js": {
+      "role": "zone art",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "zone visual assets"
+      ]
+    },
+    "src/systems/zone_rewards.js": {
+      "role": "zone rewards",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "zone completion rewards"
+      ]
+    },
+    "src/systems/hints.js": {
+      "role": "hints system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "contextual hints"
+      ]
+    },
+    "src/systems/gloss.js": {
+      "role": "gloss system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "gloss/terms"
+      ]
+    },
+    "src/systems/positioning.js": {
+      "role": "positioning",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "entity positioning"
+      ]
+    },
+    "src/systems/mapGenerator.js": {
+      "role": "map generator",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "procedural map generation"
+      ]
+    },
+    "src/systems/fogOfWar.js": {
+      "role": "fog of war",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "fog of war reveal"
+      ]
+    },
+    "src/systems/stealth.js": {
+      "role": "stealth system",
+      "category": "systems",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "stealth mechanics"
+      ]
     },
     "src/data/zones.js": {
-      "role": "data",
+      "role": "zones data",
+      "category": "data",
       "exports": [
         "ZONES"
       ],
-      "authority": "zone definitions"
+      "method": "module.exports",
+      "responsibilities": [
+        "declarative zone definitions"
+      ]
     },
     "src/data/map_layout.js": {
-      "role": "data",
+      "role": "map layout data",
+      "category": "data",
       "exports": [
         "MapLayout"
       ],
-      "authority": "map layout"
+      "method": "module.exports",
+      "responsibilities": [
+        "travel map layout"
+      ]
     },
     "src/data/landmarks.js": {
-      "role": "data",
+      "role": "landmarks data",
+      "category": "data",
       "exports": [
         "LANDMARKS"
       ],
-      "authority": "landmark refs"
-    },
-    "src/data/zone_variants.js": {
-      "role": "data",
-      "exports": [
-        "ZONE_VARIANTS"
-      ],
-      "authority": "zone variants"
+      "method": "module.exports",
+      "responsibilities": [
+        "landmark definitions"
+      ]
     },
     "src/data/bonds.js": {
-      "role": "data",
+      "role": "bonds data",
+      "category": "data",
       "exports": [
         "BOND_EVENTS"
       ],
-      "authority": "bond events"
-    },
-    "src/data/world_events.js": {
-      "role": "data",
-      "exports": [
-        "WORLD_EVENTS"
-      ],
-      "authority": "world events"
+      "method": "module.exports",
+      "responsibilities": [
+        "bond event definitions"
+      ]
     },
     "src/data/influence_rules.js": {
-      "role": "data",
+      "role": "influence rules data",
+      "category": "data",
       "exports": [
         "INFLUENCE_RULES"
       ],
-      "authority": "influence rules"
+      "method": "module.exports",
+      "responsibilities": [
+        "influence rule definitions"
+      ]
     },
-    "src/main.js": {
-      "role": "boot",
-      "exports": [],
-      "authority": "scene registry + gInit"
+    "src/data/world_events.js": {
+      "role": "world events data",
+      "category": "data",
+      "exports": [
+        "WORLD_EVENTS"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "world event definitions"
+      ]
     },
-    "src/engine/game.js": {
-      "role": "engine",
-      "exports": [],
-      "authority": "G/loop/Fade/Notify/gScene"
+    "src/data/zone_variants.js": {
+      "role": "zone variants data",
+      "category": "data",
+      "exports": [
+        "ZONE_VARIANTS"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "zone variant definitions"
+      ]
     },
-    "src/engine/navigation.js": {
-      "role": "engine",
+    "src/data/heroes.js": {
+      "role": "heroes data",
+      "category": "data",
       "exports": [],
-      "authority": "canonical routes"
+      "method": "none",
+      "responsibilities": [
+        "hero definitions"
+      ]
     },
-    "src/ui/component.js": {
-      "role": "ui",
+    "src/data/enemies.js": {
+      "role": "enemies data",
+      "category": "data",
       "exports": [],
-      "authority": "UI factory base"
+      "method": "none",
+      "responsibilities": [
+        "enemy definitions"
+      ]
     },
-    "src/ui/feedback.js": {
-      "role": "ui",
+    "src/data/items.js": {
+      "role": "items data",
+      "category": "data",
       "exports": [],
-      "authority": "toast/hint/badge library"
+      "method": "none",
+      "responsibilities": [
+        "item definitions"
+      ]
+    },
+    "src/data/classes.js": {
+      "role": "classes data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "class definitions"
+      ]
+    },
+    "src/data/cultivation.js": {
+      "role": "cultivation data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "cultivation realm definitions"
+      ]
+    },
+    "src/data/alchemy_recipes.js": {
+      "role": "alchemy recipes data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "alchemy recipe definitions"
+      ]
+    },
+    "src/data/spirit_beasts.js": {
+      "role": "spirit beasts data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "spirit beast definitions"
+      ]
+    },
+    "src/data/quests.js": {
+      "role": "quests data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "quest definitions"
+      ]
+    },
+    "src/data/achievements.js": {
+      "role": "achievements data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "achievement definitions"
+      ]
+    },
+    "src/data/journeys.js": {
+      "role": "journeys data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "journey definitions"
+      ]
+    },
+    "src/data/encounters.js": {
+      "role": "encounters data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "encounter definitions"
+      ]
+    },
+    "src/data/perks.js": {
+      "role": "perks data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "perk definitions"
+      ]
+    },
+    "src/data/auras.js": {
+      "role": "auras data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "aura definitions"
+      ]
+    },
+    "src/data/narrative_echoes.js": {
+      "role": "narrative echoes data",
+      "category": "data",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "narrative echo definitions"
+      ]
+    },
+    "src/scenes/title.js": {
+      "role": "title scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "title screen"
+      ]
+    },
+    "src/scenes/characterCreate.js": {
+      "role": "character creation scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "new character creation"
+      ]
+    },
+    "src/scenes/ashram.js": {
+      "role": "ashram scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "ashram hub"
+      ]
+    },
+    "src/scenes/travelMap.js": {
+      "role": "travel map scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "world travel map"
+      ]
+    },
+    "src/scenes/zoneExploration.js": {
+      "role": "zone exploration scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "zone exploration"
+      ]
+    },
+    "src/scenes/party.js": {
+      "role": "party scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "party management"
+      ]
+    },
+    "src/scenes/cultivationScene.js": {
+      "role": "cultivation scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "cultivation screen"
+      ]
+    },
+    "src/scenes/alchemyScene.js": {
+      "role": "alchemy scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "alchemy screen"
+      ]
+    },
+    "src/scenes/punarjanma.js": {
+      "role": "punarjanma (rebirth) scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "rebirth screen"
+      ]
+    },
+    "src/scenes/spiritBeast.js": {
+      "role": "spirit beast scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "spirit beast screen"
+      ]
+    },
+    "src/scenes/forge.js": {
+      "role": "forge scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "forge/equipment"
+      ]
+    },
+    "src/scenes/tournament.js": {
+      "role": "tournament scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "tournament screen"
+      ]
+    },
+    "src/scenes/trials.js": {
+      "role": "trials scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "trials screen"
+      ]
+    },
+    "src/scenes/farm.js": {
+      "role": "farm scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "farm screen"
+      ]
+    },
+    "src/scenes/fishing.js": {
+      "role": "fishing scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "fishing screen"
+      ]
+    },
+    "src/scenes/settings.js": {
+      "role": "settings scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "settings"
+      ]
+    },
+    "src/scenes/questLog.js": {
+      "role": "quest log scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "quest log"
+      ]
+    },
+    "src/scenes/equipment.js": {
+      "role": "equipment scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "equipment screen"
+      ]
+    },
+    "src/scenes/achievementsScene.js": {
+      "role": "achievements scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "achievements screen"
+      ]
+    },
+    "src/scenes/debug.js": {
+      "role": "debug scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "debug tools (?debug only)"
+      ]
+    },
+    "src/scenes/welcome.js": {
+      "role": "welcome scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "welcome/tutorial"
+      ]
+    },
+    "src/scenes/journeyScene.js": {
+      "role": "journey scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "journey screen"
+      ]
+    },
+    "src/scenes/encounterScene.js": {
+      "role": "encounter scene",
+      "category": "scenes",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "encounter screen"
+      ]
+    },
+    "src/scenes/map_helpers.js": {
+      "role": "map helpers",
+      "category": "scenes",
+      "exports": [
+        "MapHelpers"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "shared map/navigation helpers"
+      ]
+    },
+    "src/scenes/bazaar.js": {
+      "role": "bazaar scene (lazy)",
+      "category": "scenes",
+      "exports": [
+        "bazaarScene"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "bazaar/shop, lazy-loaded"
+      ]
+    },
+    "src/scenes/saveLoad.js": {
+      "role": "save/load scene (lazy)",
+      "category": "scenes",
+      "exports": [
+        "SaveLoadScene"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "save/load UI, lazy-loaded"
+      ]
+    },
+    "src/scenes/combatScene.js": {
+      "role": "combat scene (lazy)",
+      "category": "scenes",
+      "exports": [
+        "combatScene"
+      ],
+      "method": "module.exports",
+      "responsibilities": [
+        "combat screen, lazy-loaded"
+      ]
+    },
+    "index.html": {
+      "role": "synchronous dependency-ordered entrypoint",
+      "category": "entrypoint",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "classic script load order (runtime contract), PWA service worker registration, load overlay"
+      ]
+    },
+    "sw.js": {
+      "role": "service worker",
+      "category": "pwa",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "offline fallback, PWA cache"
+      ]
+    },
+    "styles/game.css": {
+      "role": "game styles",
+      "category": "styles",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "CSS for game container/overlay"
+      ]
+    },
+    "manifest.json": {
+      "role": "PWA manifest",
+      "category": "pwa",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "installable PWA metadata"
+      ]
+    },
+    "tests/": {
+      "role": "Node test suite",
+      "category": "tests",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "node --test tests/*.test.js"
+      ]
+    },
+    "tools/": {
+      "role": "build/QA/diagnostics scripts",
+      "category": "tools",
+      "exports": [],
+      "method": "none",
+      "responsibilities": [
+        "check_ui_invariants.sh, verify_matrix.py, audits"
+      ]
     }
+  },
+  "export_summary": {
+    "module_exports_count": 26,
+    "classic_globals_count": 83,
+    "total_js_files": 109
   }
 }

@@ -1,101 +1,159 @@
 {
   "_meta": {
-    "updated_at": "2026-12-02T10:21:58.732Z",
-    "source": "engine/systems/ui/data globals + gsd-sdk intel.extract-exports",
-    "version": 4
+    "updated_at": "2026-12-24T10:30:01.013Z",
+    "source": "manual-analysis of src/ files",
+    "project_root": "/Users/admin/Documents/Deepankar Project/dragonSword_EXPMinima",
+    "version": 1
   },
-  "engine": {
-    "G": "global state (G.state, G.scenes, G.W/H, gScene/gInit/gLoop in game.js)",
-    "R": "renderer tokens (R.colors/fonts/radius/roundRect/textCenter, R.Backgrounds, R.reducedMotion)",
-    "Scene": "Scene.create lifecycle auto-wrap; registerScene registry",
-    "Navigation": "canonical routes (Navigation.go) + legacy gScene wrapper; navigation_routes.js",
-    "Lifecycle": "scene enter/update/render/leave guards, leak prevention",
-    "Diagnostics": "opt-in bounded collectors behind Settings debug toggle",
-    "Input": "touch-first unified input chain (&selftest)",
-    "Audio": "Web Audio SFX (Audio.levelUp etc)",
-    "Notify": "toast queue (show/wrap/update/render, max 3) + achievement banners",
-    "Fade": "scene transition fades via gScene/Fade",
-    "Auth": "optional Firebase auth bridge (auth.js, window.firebase* globals)"
+  "globals": {
+    "G": {
+      "owner_file": "src/engine/game.js",
+      "description": "Core game state and loop holder. Holds canvas, ctx, state, scenes, systems, ui registries, frameCount, dt, currentScene.",
+      "key_props": [
+        "W",
+        "H",
+        "canvas",
+        "ctx",
+        "state",
+        "createDefaultState",
+        "frameCount",
+        "dt",
+        "lastTime",
+        "currentScene",
+        "scenes",
+        "systems",
+        "ui",
+        "_sceneErrorBoundaries"
+      ],
+      "key_methods": [
+        "gInit (rAF loop, canvas, input, audio)",
+        "createDefaultGameState()"
+      ],
+      "notes": "Owned by game.js; the rAF loop, gScene/Fade, error recovery, and global timing live here."
+    },
+    "R": {
+      "owner_file": "src/engine/renderer.js",
+      "description": "Render / design-token surface. Spreads design tokens, flat fonts, legacy colors, plus rendering primitives (noise, reducedMotion, spring, etc.).",
+      "key_props": [
+        "colors",
+        "fonts",
+        "radius",
+        "transitions",
+        "noiseCanvas"
+      ],
+      "key_methods": [
+        "reducedMotion()",
+        "initNoise()",
+        "renderNoise(ctx)",
+        "applyFluidFontScale()",
+        "perf (frame budget monitoring)"
+      ],
+      "notes": "Backward-compatible flat surface over design tokens; scenes use R.colors, R.fonts, R.radius."
+    },
+    "UI": {
+      "owner_file": "src/ui/*.js (component.js, button.js, panel.js, etc.)",
+      "description": "Reusable immediate-mode Canvas 2D component factories. Each returns render/update/click/contains objects.",
+      "key_components": [
+        "button",
+        "card",
+        "panel",
+        "list",
+        "tabbar",
+        "modal",
+        "progressBar",
+        "text",
+        "fab",
+        "heroSurface",
+        "feedback",
+        "loadingOverlay",
+        "errorBoundary"
+      ],
+      "notes": "UI factories return render/update/click/contains objects; avoid raw colors and ad-hoc hit testing."
+    },
+    "Scene": {
+      "owner_file": "src/engine/scene.js",
+      "description": "Scene factory and registry. Scene.create(def) builds enter/leave/update/render/data; registerScene(name, scene) registers into G.scenes.",
+      "key_methods": [
+        "Scene.create(def)",
+        "registerScene(name, scene)"
+      ],
+      "notes": "Scenes implement enter/update/render/leave; lifecycle guards wrap enter/leave via Lifecycle."
+    },
+    "Input": {
+      "owner_file": "src/engine/input.js",
+      "description": "Input handling subsystem (pointer/touch/keyboard). _ready flag set by main.js after boot.",
+      "key_props": [
+        "_ready"
+      ],
+      "notes": "Classic global; consumed by scenes and UI components."
+    },
+    "Audio": {
+      "owner_file": "src/engine/audio.js",
+      "description": "Audio subsystem (SFX, music, toast).",
+      "key_methods": [
+        "toast()",
+        "levelUp()"
+      ],
+      "notes": "Optional; guarded by typeof checks."
+    },
+    "Notify": {
+      "owner_file": "src/engine/game.js",
+      "description": "Toast / notification queue and achievement banners. queue holds regular toasts; achievements holds banners (untouched by clearScene).",
+      "key_methods": [
+        "show(msg, duration, color)",
+        "clearScene()",
+        "achievement(name, desc, icon)",
+        "wrap(ctx, msg)",
+        "update(dt)",
+        "render(ctx)"
+      ],
+      "notes": "Scene-scoped clearing drops queue but never achievements."
+    },
+    "Fade": {
+      "owner_file": "src/engine/game.js",
+      "description": "Scene transition fader. toScene(name, enterOptions) sets pendingScene and performs fade.",
+      "key_methods": [
+        "toScene(name, enterOptions)"
+      ],
+      "notes": "Navigation calls Fade.toScene directly, bypassing gScene."
+    },
+    "Combat": {
+      "owner_file": "src/systems/combat.js",
+      "description": "Authoritative combat rules; mutates G.state.",
+      "key_props": [
+        "CRIT_MULTIPLIER"
+      ],
+      "notes": "Part of the systems layer; route rewards/quests through canonical systems."
+    },
+    "Progression": {
+      "owner_file": "src/systems/progression.js",
+      "description": "Progression / leveling rules; mutates G.state.",
+      "notes": "Part of the systems layer."
+    },
+    "SaveSystem": {
+      "owner_file": "src/systems/save.js",
+      "description": "Save persistence, migrations, and legacy normalization. Single owner of save state; scenes/systems must not write save branches directly.",
+      "key_methods": [
+        "save/load/migrate/hydrate"
+      ],
+      "notes": "Preserve unrelated save state; do not overwrite inventory/party/world branches during hydration."
+    },
+    "Analytics": {
+      "owner_file": "src/engine/analytics.js",
+      "description": "Analytics init/reporting (PWA Foundation v24.0).",
+      "key_methods": [
+        "init()"
+      ],
+      "exports": [
+        "Analytics"
+      ],
+      "notes": "One of the few files using module.exports."
+    }
   },
-  "systems": {
-    "SaveSystem": "persistence/migrate/normalize; owns defaults, legacy healing (affinity/linger/combo/gifts/beastBond)",
-    "Progression": "XP/levels/cultivation gating, calcHeroStats",
-    "Combat": "turn math, clones-only for bond buffs; Duel = PvP variant",
-    "Economy": "currency ownership; generateLoot; ZoneRewardSystem zone payouts",
-    "QuestSystem": "getAllQuests, chains, persistent flags",
-    "AchievementSystem": "unlocks via Notify.achievement",
-    "JourneySystem/JourneyAccess": "journeys, getAvailableJourneys",
-    "EncounterSystem/EncounterTrigger": "encounterAvailable, exactly-once ledger",
-    "WorldState": "persistent world truth (influence/landmarks/echoes/events inputs); exported as module.exports WorldState (world_state.js)",
-    "Influence/INFLUENCE_RULES": "faction influence from influence_rules.js data; Influence exported via module.exports (influence.js)",
-    "Landmarks/LandmarkDefs": "landmark refs within zones; Landmarks exported via module.exports (landmarks.js)",
-    "NarrativeEchoes": "environmental storytelling from encounter flags",
-    "WorldEvents": "local deterministic timed events; WorldEvents exported via module.exports (world_events.js)",
-    "LivingZones": "companion-gated variants (bondReq), no new zone IDs; LivingZones exported via module.exports (living_zones.js)",
-    "BondSystem": "single-authority affinity/arcs/combat bonuses/combos/gifts; exported as module.exports BondSystem (bond.js)",
-    "BeastBond": "hearts, feed/train care, potency/passive, evolution assist (canEvolve/evolveBeast)",
-    "AlchemySystem/CultivationSystem/FarmSystem": "recipes/rates/herbs gameplay loops",
-    "Hints": "locked/blocked guidance",
-    "enemyAI/enemyPortraits/positioning/stealth/fogOfWar/mapGenerator/zoneArt/combatFx/tour/gloss": "combat/scene support systems"
-  },
-  "ui": {
-    "UI": "factory namespace: Button/Panel/ProgressBar/Text/List/TabBar/Modal/Card/HeroSurface/Feedback",
-    "contract": "factories return render/update/click/contains; use R tokens, no ad-hoc hit testing",
-    "UI.HeroSurface": "read-only hero view-model incl. affinity meter/tiers",
-    "UI.Feedback": "toast/hint/badge/blocker library, mutation-free, drained in game loop"
-  },
-  "data": [
-    "HEROES/HERO_IDS/HERO_GIFTS",
-    "ENEMIES/ENEMY_ABILITIES/ENEMY_PATTERNS",
-    "ZONES/ZONE_ENEMIES/ZONE_VARIANTS (ZONES exported via module.exports in zones.js)",
-    "MAP_LAYOUT/LANDMARKS/ZONE_LANDMARKS (MapLayout via module.exports in map_layout.js)",
-    "PERKS/AURAS/ITEMS/EQUIPMENT_POOL",
-    "CLASSES/CULTIVATION_RATES/ALCHEMY_RECIPES/HERB_GROWTH",
-    "SPIRIT_BEASTS/BEAST_EVOLUTIONS",
-    "QUESTS/QUEST_CHAINS/ACHIEVEMENTS/JOURNEYS/ENCOUNTERS",
-    "BONDS/NARRATIVE_ECHOES/WORLD_EVENTS/REALMS (BOND_EVENTS via bonds.js, WORLD_EVENTS via world_events.js)",
-    "INFLUENCE_RULES via module.exports (influence_rules.js)"
-  ],
-  "export_findings": {
-    "src/systems/bond.js": [
-      "BondSystem"
-    ],
-    "src/systems/world_state.js": [
-      "WorldState"
-    ],
-    "src/systems/influence.js": [
-      "Influence"
-    ],
-    "src/systems/living_zones.js": [
-      "LivingZones"
-    ],
-    "src/systems/world_events.js": [
-      "WorldEvents"
-    ],
-    "src/systems/landmarks.js": [
-      "Landmarks"
-    ],
-    "src/data/zones.js": [
-      "ZONES"
-    ],
-    "src/data/map_layout.js": [
-      "MapLayout"
-    ],
-    "src/data/landmarks.js": [
-      "LANDMARKS"
-    ],
-    "src/data/zone_variants.js": [
-      "ZONE_VARIANTS"
-    ],
-    "src/data/bonds.js": [
-      "BOND_EVENTS"
-    ],
-    "src/data/world_events.js": [
-      "WORLD_EVENTS"
-    ],
-    "src/data/influence_rules.js": [
-      "INFLUENCE_RULES"
-    ],
-    "classic_scripts": "method 'none' (globals attached to window; no ES modules/CJS)"
-  }
+  "consumption_rules": [
+    "Preserve the intentional global API unless every consumer is migrated.",
+    "UI factories return render/update/click/contains objects.",
+    "Use R.reducedMotion() for new animation; route scene changes through gScene/Fade.",
+    "Save persistence/migrations belong in src/systems/save.js, not scenes or systems."
+  ]
 }

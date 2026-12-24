@@ -174,16 +174,19 @@ const titleScene = Scene.create({
       this.data.titleSprite = spr;
       this.data.titleSpriteW = sprW;
       this.data.titleSpritePad = shadowPad / dpr;
+      this.data.titleSpriteDpr = dpr;
     }
     const dpr = (typeof G !== 'undefined' && G.dpr) || (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
     if (this.data.titleSprite) {
       const spriteW = this.data.titleSpriteW || Math.min(260, G.W - 32);
       const spriteX = Math.max(16, G.W / 2 - spriteW / 2);
       const pad = this.data.titleSpritePad || 0;
+      const sourceX = Math.round(pad * this.data.titleSpriteDpr);
+      const sourceW = Math.min(spriteW * dpr, this.data.titleSprite.width - sourceX);
       ctx.drawImage(
         this.data.titleSprite,
-        pad * dpr, pad * dpr,          // source x,y (skip shadow padding)
-        spriteW * dpr, 56 * dpr,       // source w,h (text-only region)
+        sourceX, Math.round(pad * this.data.titleSpriteDpr),  // source x,y (skip shadow padding)
+        sourceW, 56 * dpr,           // source w,h (text-only region, clamped)
         spriteX, ty + 84,              // dest x,y
         spriteW, 56                    // dest w,h
       );
