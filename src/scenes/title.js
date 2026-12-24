@@ -21,7 +21,6 @@ const titleScene = Scene.create({
     OnboardingSystem.init();
     OnboardingSystem.currentScene = 'title';
     OnboardingSystem.currentHintIndex = 0;
-    this.data.layout = Scene.responsive();
     Audio.playAmbient('title');
     this.data.particles = [];
     for (let i = 0; i < 40; i++) {
@@ -41,15 +40,28 @@ const titleScene = Scene.create({
     this.data.titleSpriteW = null;
     this.data.buttons = [];
 
-    const bw = 200, bh = 38, gap = 14;
+    const bw = 200, bh = 34, gap = 10;
     const cx = G.W / 2 - bw / 2;
-    const btnY = G.H - 120;
-    const newBtn = { x: cx, y: btnY, w: bw, h: bh, label: tk.ensureLabel('NEW GAME', 'NEW GAME'), _kind: 'primary' };
+    const btnY = G.H - 175;
+    const tk = this._getTK();
+    const newBtn = {
+      x: cx, y: btnY, w: bw, h: bh,
+      label: tk.ensureLabel('NEW GAME', 'NEW GAME'), _kind: 'primary',
+      contains: function(px, py) {
+        return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+      }
+    };
     newBtn.onClick = function() { gScene('characterCreate', true); };
     this.data.buttons.push(newBtn);
 
     if (SaveSystem.hasSave()) {
-      const loadBtn = { x: cx, y: btnY + bh + gap, w: bw, h: bh, label: tk.ensureLabel('CONTINUE', 'CONTINUE'), _kind: 'secondary' };
+      const loadBtn = {
+        x: cx, y: btnY + bh + gap, w: bw, h: bh,
+        label: tk.ensureLabel('CONTINUE', 'CONTINUE'), _kind: 'secondary',
+        contains: function(px, py) {
+          return px >= this.x && px <= this.x + this.w && py >= this.y && py <= this.y + this.h;
+        }
+      };
       loadBtn.onClick = function() {
         SaveSystem.load();
         gScene('ashram', true);
@@ -57,8 +69,10 @@ const titleScene = Scene.create({
       this.data.buttons.push(loadBtn);
     }
 
-    const footerY = G.H - 40;
+    const footerY = G.H - 83;
+    const versionY = footerY + 14;
     this.data._footerY = footerY;
+    this.data._versionY = versionY;
   },
 
   leave: function() {
@@ -159,19 +173,15 @@ const titleScene = Scene.create({
     if (this.data.titleSprite) {
       const spriteW = this.data.titleSpriteW || Math.min(260, G.W - 32);
       const spriteX = Math.max(16, G.W / 2 - spriteW / 2);
-      ctx.shadowBlur = glowBlur;
       ctx.drawImage(this.data.titleSprite, 0, 0, spriteW, 56, spriteX, ty + 84, spriteW, 56);
       ctx.shadowBlur = 0;
     }
 
-    // Title subtitle
+    // Title subtitle (plain, no orange shadow bars across the header)
     const subTitle = 'ECHOES OF THE DIVINE';
     const subW = ctx.measureText(subTitle).width;
     const subX = Math.max(12, Math.min(G.W / 2 - subW / 2, G.W - subW - 12));
-    ctx.shadowColor = R.colors.orange;
-    ctx.shadowBlur = glowBlur;
     R.text(ctx, subTitle, subX, ty + 150, R.colors.textDim, R.fonts.md);
-    ctx.shadowBlur = 0;
 
     // Tagline
     const tagline = 'A Mythic Idle RPG';
@@ -216,10 +226,9 @@ const titleScene = Scene.create({
       ctx.restore();
     }
 
-    // Bottom footer: Enter the Cosmos / version (inside bottom border with padding)
-    const footerY = G.H - 34;
-    R.textCenter(ctx, 'Enter the Cosmos', G.W / 2, footerY, R.colors.textDim, R.fonts.sm);
-    R.textCenter(ctx, 'v26.0', G.W / 2, footerY + 16, R.colors.textMuted, R.fonts.xs);
+    // Bottom footer: Enter the Cosmos / version (inside bottom border with padding, above the dock)
+    R.textCenter(ctx, 'Enter the Cosmos', G.W / 2, this.data._footerY, R.colors.textDim, R.fonts.sm);
+    R.textCenter(ctx, 'v26.0', G.W / 2, this.data._versionY, R.colors.textMuted, R.fonts.xs);
 
     // Title is pre-game
   }
