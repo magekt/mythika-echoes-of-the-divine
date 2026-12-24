@@ -175,6 +175,7 @@ const titleScene = Scene.create({
       this.data.titleSpriteW = sprW;
       this.data.titleSpritePad = shadowPad / dpr;
     }
+    const dpr = (typeof G !== 'undefined' && G.dpr) || (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
     if (this.data.titleSprite) {
       const spriteW = this.data.titleSpriteW || Math.min(260, G.W - 32);
       const spriteX = Math.max(16, G.W / 2 - spriteW / 2);
