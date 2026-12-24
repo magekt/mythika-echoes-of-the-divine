@@ -246,7 +246,7 @@ const characterCreateScene = Scene.create({
     for (const [id, cls] of Object.entries(CLASS_DATA)) {
       const icon = icons[id] || '\u25CF';
       const accent = accents[id] || R.colors.blue;
-      const btn = UI.Button(20, y, G.W - 40, 80, tk.ensureLabel(cls.name, cls.name), R.colors.btn);
+      const btn = UI.Button(12, y, 376, 80, tk.ensureLabel(cls.name, cls.name), R.colors.btn);
       btn._id = id;
       btn.render = function(ctx) {
         const bx = this.x, by = this.y, bw = this.w, bh = this.h;
@@ -412,6 +412,16 @@ const characterCreateScene = Scene.create({
       y += 178; // 88 (button) + 90 (skill cards)
     }
     y += 8;
+    const nextBtn = UI.BtnGold((G.W - 280) / 2, y, 280, 44, tk.ensureLabel('Next: Choose Hero', 'Next: Choose Hero'));
+    nextBtn.textColor = '#0b0e18';
+    nextBtn.onClick = function() {
+      if (characterCreateScene.data.selectedClass) {
+        characterCreateScene.data.step = 1;
+        characterCreateScene.buildHeroButtons();
+      }
+    };
+    this.data.buttons.push(nextBtn);
+    y += 54;
     const back = UI.Button(60, y, 280, 36, '\u2190  Back to Title');
     back.onClick = function() { gScene('title'); };
     this.data.buttons.push(back);
@@ -596,7 +606,8 @@ const characterCreateScene = Scene.create({
 
     let y = panelY + panelH + 14;
 
-    const confirm = UI.BtnGold((G.W - 280) / 2, y, 280, 44, 'Begin Journey', R.colors.btnGold);
+    const confirm = UI.BtnGold((G.W - 280) / 2, y, 280, 44, tk.ensureLabel('Begin Journey', 'Begin Journey'));
+    confirm.textColor = '#0b0e18';
     confirm.onClick = function() {
       characterCreateScene.confirmCreate();
     };

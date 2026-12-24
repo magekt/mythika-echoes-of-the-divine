@@ -157,13 +157,14 @@ const titleScene = Scene.create({
     ctx.restore();
 
     // Bake the glowing wordmark once (lazy: needs G.dpr, set after boot)
-    if (!this.data.titleSprite && typeof document !== 'undefined' && G.dpr) {
+    if (!this.data.titleSprite && typeof document !== 'undefined') {
+      const dpr = G.dpr || 1;
       const sprW = Math.min(260, G.W - 32);
       const spr = document.createElement('canvas');
-      spr.width = sprW * G.dpr;
-      spr.height = 56 * G.dpr;
+      spr.width = sprW * dpr;
+      spr.height = 56 * dpr;
       const sc = spr.getContext('2d');
-      sc.scale(G.dpr, G.dpr);
+      sc.scale(dpr, dpr);
       sc.shadowColor = R.colors.orange;
       sc.shadowBlur = glowBlur;
       R.pixelText(sc, 'MYTHIKA', 4, 16, R.colors.gold, 7);
@@ -173,7 +174,7 @@ const titleScene = Scene.create({
     if (this.data.titleSprite) {
       const spriteW = this.data.titleSpriteW || Math.min(260, G.W - 32);
       const spriteX = Math.max(16, G.W / 2 - spriteW / 2);
-      ctx.drawImage(this.data.titleSprite, 0, 0, spriteW, 56, spriteX, ty + 84, spriteW, 56);
+      ctx.drawImage(this.data.titleSprite, 0, 0, this.data.titleSprite.width, this.data.titleSprite.height, spriteX, ty + 84, spriteW, 56);
       ctx.shadowBlur = 0;
     }
 
