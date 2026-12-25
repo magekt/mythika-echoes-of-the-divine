@@ -540,7 +540,7 @@ UI.ErrorBoundary = function(opts) {
             onGoHome: function() {
               b.reset();
               if (typeof gScene !== 'undefined') {
-                gScene('ashram', false);
+                gScene('sanctuary', false);
               }
             }
           });
@@ -652,7 +652,7 @@ UI.ErrorBoundary = function(opts) {
         boundary._recoveryDialog = null;
         boundary.reset();
         if (typeof gScene !== 'undefined') {
-          gScene('ashram', false);
+          gScene('sanctuary', false);
         }
       },
       onDismiss: function() {

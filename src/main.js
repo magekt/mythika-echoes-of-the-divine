@@ -125,6 +125,7 @@
     ['title', typeof titleScene !== 'undefined' ? titleScene : null],
     ['characterCreate', typeof characterCreateScene !== 'undefined' ? characterCreateScene : null],
     ['ashram', typeof ashramScene !== 'undefined' ? ashramScene : null],
+    ['sanctuary', typeof sanctuaryScene !== 'undefined' ? sanctuaryScene : null],
     ['travelMap', typeof travelMapScene !== 'undefined' ? travelMapScene : null],
     ['zoneExploration', typeof zoneExplorationScene !== 'undefined' ? zoneExplorationScene : null],
     ['party', typeof partyScene !== 'undefined' ? partyScene : null],

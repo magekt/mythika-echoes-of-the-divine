@@ -64,7 +64,7 @@ const titleScene = Scene.create({
       };
       loadBtn.onClick = function() {
         SaveSystem.load();
-        gScene('ashram', true);
+        gScene('sanctuary', true);
       };
       this.data.buttons.push(loadBtn);
     }

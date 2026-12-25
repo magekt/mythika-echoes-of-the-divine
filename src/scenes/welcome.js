@@ -125,7 +125,7 @@ const welcomeScene = Scene.create({
   // consumed by characterCreate.enter() (and pinned by welcome_transition.test.js).
   _goPostIntro: function() {
     if (G.state.party && G.state.party.length > 0) {
-      gScene('ashram', true);
+      gScene('sanctuary', true);
     } else {
       gScene('characterCreate', false, { transitionEnter: true });
     }

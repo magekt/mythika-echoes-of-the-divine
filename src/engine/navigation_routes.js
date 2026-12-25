@@ -7,6 +7,18 @@
   if (typeof Navigation === 'undefined' || !Navigation.register) return;
 
   var routes = {
+    sanctuary: {
+      scene: 'sanctuary',
+      contextSchema: { partySummary: 'array', zoneStatus: 'object', realmProgress: 'object' },
+      commandSchema: {
+        startZone: 'ZoneAccess.enter',
+        openParty: 'PartySystem.open',
+        openEquipment: 'EquipmentSystem.open',
+        openCultivation: 'CultivationSystem.open',
+        openMap: 'MapHelpers.open',
+        openSettings: 'SettingsSystem.open'
+      }
+    },
     ashram: {
       scene: 'ashram',
       contextSchema: { partySummary: 'array', zoneStatus: 'object', realmProgress: 'object' },

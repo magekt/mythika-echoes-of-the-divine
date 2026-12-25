@@ -148,19 +148,19 @@
   };
 
   // Standard bottom-of-list back button.
-  // opts: { label: 'Back to Ashram', target: 'ashram', fade: false }
+  // opts: { label: 'Back to Sanctuary', target: 'sanctuary', fade: false }
   Scene.backButton = function(y, opts) {
     const o = opts || {};
-    const target = o.target || 'ashram';
-    const btn = UI.Button(60, y, G.W - 120, 30, o.label || 'Back to Ashram', R.colors.btnGold);
+    const target = o.target || 'sanctuary';
+    const btn = UI.Button(60, y, G.W - 120, 30, o.label || 'Back to Sanctuary', R.colors.btnGold);
     btn.onClick = function() {
-      Scene.navigate(target, { fade: !!o.fade, enterOptions: target === 'ashram' ? { restoreScroll: true } : undefined });
+      Scene.navigate(target, { fade: !!o.fade, enterOptions: target === 'sanctuary' ? { restoreScroll: true } : undefined });
     };
     return btn;
   };
   Scene.navigate = function(target, opts) {
-    const o = opts || {}, known = target && G.scenes && G.scenes[target] ? target : 'ashram';
-    if (target !== known && typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Ashram.', 2, R.colors.red);
+    const o = opts || {}, known = target && G.scenes && G.scenes[target] ? target : 'sanctuary';
+    if (target !== known && typeof Notify !== 'undefined') Notify.show('Destination unavailable — returning to Sanctuary.', 2, R.colors.red);
     gScene(known, !!o.fade, o.enterOptions);
     return known;
   };

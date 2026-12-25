@@ -114,7 +114,7 @@ Toast.render = function(ctx) {
   // Offset toast start Y by HUD height on gameplay scenes so toasts never
   // overlap the top HUD bar; pre-game scenes (title/welcome/characterCreate)
   // have no HUD so toasts stay at their normal position.
-  const gameplayScenes = ['ashram', 'travelMap', 'party', 'cultivationScene', 'alchemyScene', 'spiritBeast', 'bazaar', 'farm', 'fishing', 'tournament', 'questLog', 'achievements', 'settings'];
+  const gameplayScenes = ['ashram', 'sanctuary', 'travelMap', 'party', 'cultivationScene', 'alchemyScene', 'spiritBeast', 'bazaar', 'farm', 'fishing', 'tournament', 'questLog', 'achievements', 'settings'];
   const hudY = (G.state && G.state.scene && gameplayScenes.includes(G.state.scene)) ? R.responsiveScale(R.spacing.xxl) : 0;
   let ty = 470 + hudY;
   const count = Math.min(toastQueue.length, MAX_TOASTS);

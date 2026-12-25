@@ -34,6 +34,8 @@ const Navigation = (function() {
     'questLog': 'questLog',
     'achievements': 'achievements',
     'achievementsScene': 'achievements',
+    'sanctuary': 'sanctuary',
+    'sanctuaryScene': 'sanctuary',
     'debug': 'debug',
     'journeyScene': 'journeyScene',
     'encounterScene': 'encounterScene'
@@ -164,7 +166,7 @@ const Navigation = (function() {
     if (!route) {
       console.warn('[Navigation] Invalid route:', routeId);
       Notify.show('Destination unavailable', 2, R.colors.red);
-      gScene('ashram', true, { error: true, message: 'Invalid route: ' + routeId });
+      gScene('sanctuary', true, { error: true, message: 'Invalid route: ' + routeId });
       return false;
     }
 
@@ -172,7 +174,7 @@ const Navigation = (function() {
     if (!G.scenes[sceneName] && !(window.LAZY_SCENE_NAMES && window.LAZY_SCENE_NAMES.has(sceneName))) {
       console.warn('[Navigation] Scene not found:', sceneName);
       Notify.show('Destination unavailable', 2, R.colors.red);
-      gScene('ashram', true, { error: true, message: 'Scene not found: ' + sceneName });
+      gScene('sanctuary', true, { error: true, message: 'Scene not found: ' + sceneName });
       return false;
     }
 

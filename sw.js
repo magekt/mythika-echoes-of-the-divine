@@ -12,7 +12,7 @@
 // extends too many concurrent fetch events and triggers
 // net::ERR_NETWORK_CHANGED in Chrome. All critical assets are precached
 // in install(), so runtime cache writes are non-critical.
-const CACHE = 'mythika-v27';
+const CACHE = 'mythika-v28';
 
 // Lazily opened cache reference to avoid repeated caches.open() calls
 // during parallel asset loads (IndexedDB-backed Cache API chokes on
@@ -117,6 +117,7 @@ const ASSETS = [
   'src/scenes/title.js',
   'src/scenes/characterCreate.js',
   'src/scenes/ashram.js',
+  'src/scenes/sanctuary.js',
   'src/scenes/map_helpers.js',
   'src/scenes/travelMap.js',
   'src/scenes/zoneExploration.js',

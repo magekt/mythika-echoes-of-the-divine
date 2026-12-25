@@ -88,7 +88,7 @@
     try {
       if (typeof root.gScene === 'function') {
         var scenes = (root.G && root.G.scenes) || {};
-        var fallback = scenes.ashram ? 'ashram' : (scenes.title ? 'title' : null);
+        var fallback = scenes.sanctuary ? 'sanctuary' : (scenes.ashram ? 'ashram' : (scenes.title ? 'title' : null));
         if (fallback && route !== fallback) root.gScene(fallback, true, { error: true, message: String((error && error.message) || error) });
       }
     } catch (e3) {}

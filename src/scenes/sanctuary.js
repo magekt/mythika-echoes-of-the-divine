@@ -57,7 +57,7 @@ const sanctuaryScene = Scene.create({
       { text: 'Sanctuary', scene: 'sanctuary', icon: '\u2699' },
       { text: 'Cultivation', scene: 'cultivationScene', icon: '\u2727' },
       { text: 'Forge', scene: 'forge', icon: '\u2694' },
-      { text: 'Quest', scene: 'questLog', icon: '\u2734' },
+      { text: 'Progression', scene: 'journeyScene', icon: '\u2734' },
       { text: 'Menu', scene: 'settings', icon: '\u2630' }
     ];
     const navY = G.H - this.navBarHeight;
